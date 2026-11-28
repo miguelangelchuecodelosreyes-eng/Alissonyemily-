@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v229">
+<meta name="app-version" content="2026-11-28 v230">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1431,19 +1431,19 @@ button[onclick="exportarDatos()"]{
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">💵 Base.c</span>
         <input type="number" id="input-base" placeholder="0" inputmode="numeric"
-          style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
+          style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="recalcularCuentas()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;font-weight:800;color:#6d28d9;white-space:nowrap">🤝 Base.p</span>
         <input type="number" id="input-basep" placeholder="0" inputmode="numeric"
-          style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
+          style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="recalcularCuentas()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap">⚖️ Descuadre</span>
+        <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap;flex:none">⚖️ Descuadre</span>
         <input type="number" id="input-dscd" placeholder="0" inputmode="numeric"
-          style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
+          style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="recalcularCuentas()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;background:#e0fff0">
@@ -6166,7 +6166,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v229';
+const APP_VERSION = '2026-11-28 v230';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
