@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v227">
+<meta name="app-version" content="2026-11-28 v229">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1429,14 +1429,22 @@ button[onclick="exportarDatos()"]{
         <span style="font-size:11px;font-weight:800;color:#cc00aa" id="vista-fecha">—</span>
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:700;color:#555">💵 Base</span>
+        <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">💵 Base.c</span>
         <input type="number" id="input-base" placeholder="0" inputmode="numeric"
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="recalcularCuentas()" autocomplete="off">
       </div>
-      <div id="base-tipo-row" style="padding:3px 8px 5px;border-bottom:1px solid #f0f0f0;display:flex;gap:6px;align-items:center">
-        <button type="button" id="base-tipo-cobro" onclick="baseTipoSet('')" style="flex:1;padding:4px 2px;border-radius:10px;border:1.5px solid #d1d5db;background:#fff;color:#6b7280;font-family:'Nunito',sans-serif;font-size:10px;font-weight:900">💵 De cobro</button>
-        <button type="button" id="base-tipo-prest" onclick="baseTipoSet('prestada')" style="flex:1;padding:4px 2px;border-radius:10px;border:1.5px solid #d1d5db;background:#fff;color:#6b7280;font-family:'Nunito',sans-serif;font-size:10px;font-weight:900">🤝 Prestada</button>
+      <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;font-weight:800;color:#6d28d9;white-space:nowrap">🤝 Base.p</span>
+        <input type="number" id="input-basep" placeholder="0" inputmode="numeric"
+          style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
+          oninput="recalcularCuentas()" autocomplete="off">
+      </div>
+      <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap">⚖️ Descuadre</span>
+        <input type="number" id="input-dscd" placeholder="0" inputmode="numeric"
+          style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
+          oninput="recalcularCuentas()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;background:#e0fff0">
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1444,14 +1452,6 @@ button[onclick="exportarDatos()"]{
           <span style="font-size:14px;font-weight:800;color:#111" id="vista-general">$0</span>
         </div>
         <div id="general-detalle" style="font-size:9px;font-weight:700;text-align:right;margin-top:1px"></div>
-      </div>
-      <div style="border-bottom:1px solid #f0f0f0">
-        <div style="padding:4px 8px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:12px;font-weight:700;color:#cc00aa">📋 Papelería <small style="font-size:9px;color:#94a3b8;font-weight:700">(no suma)</small></span>
-          <span style="font-size:14px;font-weight:800;color:#cc00aa" id="entradas-papeleria-total">$0</span>
-        </div>
-        <div id="entradas-papeleria-lista" style="display:none"></div>
-        <input type="hidden" id="input-papeleria" value="0">
       </div>
 
       <div style="padding:5px 8px;background:#e8f0fe;display:flex;justify-content:space-between;align-items:center">
@@ -1492,6 +1492,14 @@ button[onclick="exportarDatos()"]{
       <div style="padding:5px 8px;background:#ffe8e8;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:10px;font-weight:900;color:#ff1111">TOTAL</span>
         <span style="font-size:16px;font-weight:900;color:#ff1111" id="total-salidas">$0</span>
+      </div>
+      <div style="border-bottom:1px solid #f0f0f0">
+        <div style="padding:4px 8px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;font-weight:700;color:#cc00aa">📋 Papelería <small style="font-size:9px;color:#94a3b8;font-weight:700">(no suma)</small></span>
+          <span style="font-size:14px;font-weight:800;color:#cc00aa" id="entradas-papeleria-total">$0</span>
+        </div>
+        <div id="entradas-papeleria-lista" style="display:none"></div>
+        <input type="hidden" id="input-papeleria" value="0">
       </div>
     </div>
 
@@ -2890,11 +2898,11 @@ function cargarDesdeSupervisor(desdeHistorial){
   let manual = JSON.parse(lsGet('sup_manual_'+hoy)||'{}');
   // Al EDITAR un día ya guardado: si no hay datos sueltos (porque se guardó y limpió),
   // se recuperan base, neki, gasto y entregado desde lo que quedó guardado en el historial
-  if(desdeHistorial && !(manual.base||manual.neki||manual.negativo||manual.gasto||manual.entregado)){
+  if(desdeHistorial && !(manual.base||manual.basec||manual.basep||manual.dscd||manual.neki||manual.negativo||manual.gasto||manual.entregado)){
     try{
       const e = JSON.parse(lsGet('hist_v3')||'[]').find(x=>x.fecha===hoy);
       if(e && (e.base||e.neki||e.negativo||e.gasto||e.entregado)){
-        manual = Object.assign({}, manual, { base:e.base||0, neki:e.neki||0, negativo:e.negativo||0, gasto:e.gasto||0, entregado:e.entregado||0 });
+        manual = Object.assign({}, manual, { basec:(e.basec!=null?e.basec:(e.base||0)), basep:e.basep||0, dscd:e.dscd||0, base:e.base||0, neki:e.neki||0, negativo:e.negativo||0, gasto:e.gasto||0, entregado:e.entregado||0 });
         lsSet('sup_manual_'+hoy, JSON.stringify(manual));
         lsRemove('no_auto_'+hoy);
       }
@@ -2908,7 +2916,12 @@ function cargarDesdeSupervisor(desdeHistorial){
     if(totalGastos > 0) manual.gasto = totalGastos;
   } catch(e){}
 
-  document.getElementById('input-base').value      = manual.base      || '';
+  { let _bc,_bp,_ds;
+    if(manual.basec!=null||manual.basep!=null||manual.dscd!=null){ _bc=manual.basec||0; _bp=manual.basep||0; _ds=manual.dscd||0; }
+    else { _bc=manual.base||0; _bp=0; _ds=0; try{ if(_bc>0 && baseTipoGet()==='prestada'){ _bp=_bc; _bc=0; } }catch(e){} }
+    document.getElementById('input-base').value = _bc||'';
+    const _e1=document.getElementById('input-basep'); if(_e1) _e1.value=_bp||'';
+    const _e2=document.getElementById('input-dscd'); if(_e2) _e2.value=_ds||''; }
   document.getElementById('input-papeleria').value = manual.papeleria || '';
   document.getElementById('input-neki').value      = manual.neki      || '';
   { const _ne=document.getElementById('input-negativo'); if(_ne) _ne.value = manual.negativo || ''; }
@@ -2921,7 +2934,10 @@ function recalcularCuentas(){
   const hoy = getFechaActiva();
   const clientes = getClientes();
 
-  const base      = parseFloat(document.getElementById('input-base').value)||0;
+  const baseC = parseFloat(document.getElementById('input-base').value)||0;
+  const baseP = parseFloat((document.getElementById('input-basep')||{}).value)||0;
+  const dscd  = parseFloat((document.getElementById('input-dscd')||{}).value)||0;
+  const base  = baseC + baseP + dscd; /* base total = cobro + prestada + descuadre */
   // Papelería: calcular directo desde clientes activos (no desde localStorage)
   // así cuando se elimina un cliente la papelería se actualiza automáticamente
   let papeleria = 0;
@@ -2963,7 +2979,7 @@ function recalcularCuentas(){
   });
 
   // Guardar siempre (incluyendo días pasados editados)
-  const manual = { base, papeleria, neki, negativo, gasto, entregado, prestamos: prestamosDelDia };
+  const manual = { base, basec:baseC, basep:baseP, dscd, papeleria, neki, negativo, gasto, entregado, prestamos: prestamosDelDia };
   lsSet('sup_manual_'+hoy, JSON.stringify(manual));
 
   // General: misma lógica que renderDetalles
@@ -3096,7 +3112,7 @@ function recalcularCuentas(){
     }
   })();
 
-  window._datosHoy = {fecha:hoy,base,general,papeleria,prestamos,neki,negativo,gasto,entregado,cancelados,totalEntradas:ent,totalSalidas:sal,resultado:res};
+  window._datosHoy = {fecha:hoy,base,basec:baseC,basep:baseP,dscd,general,papeleria,prestamos,neki,negativo,gasto,entregado,cancelados,totalEntradas:ent,totalSalidas:sal,resultado:res};
   try{ autoGuardarDia(window._datosHoy); }catch(e){}
 }
 
@@ -3120,6 +3136,7 @@ function _calcularDiaPuro(fecha, clientes){
   const man = JSON.parse(lsGet('sup_manual_'+fecha)||'{}');
   let gasto = man.gasto||0;
   try{ const g=JSON.parse(lsGet('gastos_dia_'+fecha)||'[]'); const t=g.reduce((a,x)=>a+(x.valor||0),0); if(t>0) gasto=t; }catch(e){}
+  const basec=(man.basec!=null?man.basec:(man.base||0)), basep=man.basep||0, dscd=man.dscd||0;
   const base=man.base||0, neki=man.neki||0, negativo=man.negativo||0, entregado=man.entregado||0;
   let papeleria=0, general=0, prestamos=0, cancelados=0;
   clientes.forEach(c=>{
@@ -3137,7 +3154,7 @@ function _calcularDiaPuro(fecha, clientes){
     }
   });
   const ent=base+general, sal=prestamos+neki+negativo+gasto;
-  return {fecha,base,general,papeleria,prestamos,neki,negativo,gasto,entregado,cancelados,totalEntradas:ent,totalSalidas:sal,resultado:ent-sal};
+  return {fecha,base,basec,basep,dscd,general,papeleria,prestamos,neki,negativo,gasto,entregado,cancelados,totalEntradas:ent,totalSalidas:sal,resultado:ent-sal};
 }
 /* Guarda los días anteriores que se te olvidó guardar (solo los que tuvieron movimiento) */
 function rellenarDiasPerdidos(){
@@ -3200,7 +3217,7 @@ function guardarDia(limpiar){
       if(limpiar){
         lsRemove('sup_manual_'+d.fecha); lsRemove('sup_neg_'+d.fecha);
         lsSet('no_auto_'+d.fecha,'1');   // el dia ya quedo guardado: que el auto-guardado no lo pise con ceros
-        ['input-base','input-papeleria','input-neki','input-negativo','input-gasto','input-entregado'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+        ['input-base','input-basep','input-dscd','input-papeleria','input-neki','input-negativo','input-gasto','input-entregado'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
         recalcularCuentas();
         showToast('✅ Día guardado y campos limpiados');
       } else showToast('✅ Día guardado correctamente');
@@ -3630,6 +3647,7 @@ function limpiarCuentas(){
       lsRemove('sup_manual_'+hoy); lsRemove('sup_neg_'+hoy);
       lsSet('no_auto_'+hoy,'1');   // lo que ya estaba guardado no se pisa con ceros
       document.getElementById('input-base').value = '';
+      { const _a=document.getElementById('input-basep'); if(_a) _a.value=''; const _b=document.getElementById('input-dscd'); if(_b) _b.value=''; }
       document.getElementById('input-papeleria').value = '';
       document.getElementById('input-neki').value = '';
       { const _ne=document.getElementById('input-negativo'); if(_ne) _ne.value=''; }
@@ -3655,11 +3673,12 @@ function renderNuevosRenovacionesHoy(){
   if(renovaciones.length){bloqueRenovaciones.style.display='block';document.getElementById('lista-renovaciones-hoy').innerHTML=renovaciones.map(c=>`<div class="cliente-nuevo-row renovacion"><div class="cliente-nuevo-nombre">👤 ${c.nombre}</div><div class="cliente-nuevo-monto renovacion">${fmt(c.capital||0)}</div></div>`).join('');}else{bloqueRenovaciones.style.display='none';}
 }
 
+function _baseTotalIn(){ const g=id=>parseFloat((document.getElementById(id)||{}).value)||0; return g('input-base')+g('input-basep')+g('input-dscd'); }
 function getDatos(){
   if(window._datosHoy) return window._datosHoy;
   // Fallback: leer directo de inputs si están disponibles
   const hoy = fechaHoy();
-  const base      = parseFloat(document.getElementById('input-base')?.value)||0;
+  const base      = _baseTotalIn();
   const papeleria = parseFloat(document.getElementById('input-papeleria')?.value)||0;
   const neki      = parseFloat(document.getElementById('input-neki')?.value)||0;
   const negativo  = parseFloat(document.getElementById('input-negativo')?.value)||0;
@@ -3672,7 +3691,7 @@ function generarTexto(h){
   const rs=h.resultado>=0?fmt(h.resultado):'-'+fmt(h.resultado);
   let dt='';
   if(h.entregado>0){const d=h.resultado-h.entregado;if(d===0)dt='\n   ✅ Cuadra perfecto';else if(d>0)dt=`\n   ⚠️ Falta entregar: ${fmt(d)}`;else dt=`\n   ⚠️ Descuadre: -${fmt(d)}`;}
-  return `📒 *MIS CUENTAS DEL DÍA*\n📅 *${fechaBonita(h.fecha)}*\n━━━━━━━━━━━━━━━━━━━━\n💰 *ENTRADAS*\n   💵 Base:          ${fmt(h.base)}\n   📦 General:       ${fmt(h.general)}\n   📋 Papelería:     ${fmt(h.papeleria)}\n   ➕ *TOTAL:        ${fmt(h.totalEntradas)}*\n━━━━━━━━━━━━━━━━━━━━\n📤 *SALIDAS*\n   📤 Préstamos:     ${fmt(h.prestamos)}\n${(h.negativo>0?'   ➖ Negativo:      '+fmt(h.negativo)+'\n':'')}   💳 Neki:          ${fmt(h.neki)}\n   💸 Gasto:         ${fmt(h.gasto)}\n   ➖ *TOTAL:        ${fmt(h.totalSalidas)}*\n━━━━━━━━━━━━━━━━━━━━\n📊 *RESULTADO: ${rs}*${h.cancelados>0?`\n❌ *Cancelados: ${fmt(h.cancelados)}*\n🎯 *Pleno: ${h.general-h.cancelados>=0?fmt(h.general-h.cancelados):'-'+fmt(h.general-h.cancelados)}*`:''}${h.entregado>0?`\n🏦 *Entregado: ${fmt(h.entregado)}*${dt}`:''}`;
+  return `📒 *MIS CUENTAS DEL DÍA*\n📅 *${fechaBonita(h.fecha)}*\n━━━━━━━━━━━━━━━━━━━━\n💰 *ENTRADAS*\n${h.basec!=null&&(h.basep||h.dscd)?'   💵 Base.c:        '+fmt(h.basec)+'\n'+(h.basep?'   🤝 Base.p:        '+fmt(h.basep)+'\n':'')+(h.dscd?'   ⚖️ Descuadre:     '+fmt(h.dscd)+'\n':''):'   💵 Base:          '+fmt(h.base)+'\n'}   📦 General:       ${fmt(h.general)}\n   📋 Papelería:     ${fmt(h.papeleria)}\n   ➕ *TOTAL:        ${fmt(h.totalEntradas)}*\n━━━━━━━━━━━━━━━━━━━━\n📤 *SALIDAS*\n   📤 Préstamos:     ${fmt(h.prestamos)}\n${(h.negativo>0?'   ➖ Negativo:      '+fmt(h.negativo)+'\n':'')}   💳 Neki:          ${fmt(h.neki)}\n   💸 Gasto:         ${fmt(h.gasto)}\n   ➖ *TOTAL:        ${fmt(h.totalSalidas)}*\n━━━━━━━━━━━━━━━━━━━━\n📊 *RESULTADO: ${rs}*${h.cancelados>0?`\n❌ *Cancelados: ${fmt(h.cancelados)}*\n🎯 *Pleno: ${h.general-h.cancelados>=0?fmt(h.general-h.cancelados):'-'+fmt(h.general-h.cancelados)}*`:''}${h.entregado>0?`\n🏦 *Entregado: ${fmt(h.entregado)}*${dt}`:''}`;
 }
 
 function compartirWA(h){const d=h||getDatos();window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(generarTexto(d)),'_blank');}
@@ -6147,7 +6166,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v227';
+const APP_VERSION = '2026-11-28 v229';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -10755,7 +10774,7 @@ function _orbeRecolectarStats(){
 
   // Lectura de inputs del día
   const v = id => { const x = document.getElementById(id); return x ? parseFloat(x.value)||0 : 0; };
-  const base = v('input-base'), neki = v('input-neki');
+  const base = _baseTotalIn(), neki = v('input-neki');
   gastosHoy = v('input-gasto');
   papeleriaHoy = v('input-papeleria');
   const entregado = v('input-entregado');
@@ -13604,6 +13623,7 @@ function _jAliasIntent(texto,t){
   let alias=null, nom=null, explicito=false;
   if((m=/^(?:jarvis )?(?:aprende|recuerda|acuerdate|apunta|anota)\w* (?:que )?(?:(?:el|la|los|las|al) )?(.{2,40}?) (?:es|son|se llama|es el cliente|es la clienta) (?:el cliente |la clienta |el |la )?(.{3,})$/.exec(t))){ alias=m[1]; nom=m[2]; }
   else if((m=/^(?:a |al )?(.{3,}?) (?:le digo|le decimos|le dicen|lo llamo|la llamo|se le dice|lo conocen como|la conocen como|le puse de apodo|le pongo de apodo)(?: de)? (?:el |la )?(.{2,40})$/.exec(t))){ nom=m[1]; alias=m[2]; explicito=true; }
+  else if((m=/^(?:el |un )?apodo (?:de |del |para |a )(.{3,}?) (?:es|sera|seria|va a ser)(?: de)? (?:el |la )?(.{2,40})$/.exec(t))){ nom=m[1]; alias=m[2]; explicito=true; }
   else if((m=/^((?:el|la|al) (?:de|del|que|con|cliente de) .{2,40}?|(?:el|la) [a-z]{3,15}) (?:es|son) (?:el cliente |la clienta |el |la )?(.{3,})$/.exec(t))){
     alias=m[1].replace(/^(el|la|al) /,''); nom=m[2];
     if(/\b(viene|sigue|siguiente|ultim\w*|primer\w*|nuev\w*|cliente|clienta|mejor|peor|total|saldo|pleno|dia|dias|semana|mes|cuota|pago|gasto|resumen|reporte)\b/.test(alias)) return null;
@@ -15020,7 +15040,7 @@ function _orbeRespuestaLocal(pregunta, s){
 
   if (has('entregar','entrega','debo entregar','cuentas hoy','dame las cuentas','cuanto entrego','resumen cuentas')) {
     try {
-      const base2      = parseFloat(document.getElementById('input-base')?.value)||0;
+      const base2      = _baseTotalIn();
       const papeleria2 = parseFloat(document.getElementById('input-papeleria')?.value)||0;
       const neki2      = parseFloat(document.getElementById('input-neki')?.value)||0;
       const gasto2     = parseFloat(document.getElementById('input-gasto')?.value)||0;
@@ -17873,9 +17893,9 @@ setTimeout(function(){ try{ _metaRender(); }catch(e){} },1200);
 /* ── JARVIS ── */
 function _jBaseAplicar(n,tipo){
   var f=getFechaActiva();
-  var el=document.getElementById('input-base'); if(el) el.value=n>0?n:'';
-  try{ var man=JSON.parse(lsGet('sup_manual_'+f)||'{}'); man.base=n; lsSet('sup_manual_'+f,JSON.stringify(man)); }catch(e){}
-  try{ baseTipoSet(tipo==='prestada'?'prestada':''); }catch(e){}
+  var pr=(tipo==='prestada');
+  var el=document.getElementById(pr?'input-basep':'input-base'); if(el) el.value=n>0?n:'';
+  try{ recalcularCuentas(); }catch(e){}
   try{ recalcularCuentas(); }catch(e){}
   window._jAcc=null;
   return (tipo==='prestada'?'🤝 Listo jefe, base prestada de ':'💵 Listo jefe, base de cobro de ')+_jFm(n)+' puesta en Cuentas.';
@@ -18116,7 +18136,9 @@ function _jDialIntent(texto,t){
   }
   return null;
 }
-(function(){ var f=window._jAcciones; if(typeof f==='function' && !f.__dial){ var w=function(texto){ var t2=texto; try{ t2=_jPrepararTexto(texto); }catch(e){ t2=texto; }
+(function(){ var f=window._jAcciones; if(typeof f==='function' && !f.__dial){ var w=function(texto){ var t2=texto;
+  try{ if(!(window._jAcc && window._jAcc.tipo)){ var al0=_jAliasIntent(texto,_jNorm(texto).trim()); if(al0){ window._jAcc=null; return al0; } } }catch(e){}
+  try{ t2=_jPrepararTexto(texto); }catch(e){ t2=texto; }
   try{ if(!(window._jAcc && window._jAcc.tipo) && !/\b(nota|notas|anota\w*|apunta\w*)\b/i.test(t2)){ var d=_jDialIntent(t2,_jNorm(t2)); if(d) return d; } }catch(e){}
   return f.call(this,t2); }; w.__dial=1; window._jAcciones=w; } })();
 </script>
@@ -18124,16 +18146,14 @@ function _jDialIntent(texto,t){
 /* ══════════ 🤝 BASE: DE COBRO o PRESTADA (solo etiqueta por día; NO cambia ningún total ni dato guardado) ══════════ */
 function _baseTipoKey(){ return 'jrv_basetipo_'+String(getFechaActiva()||fechaHoy()).slice(0,10); }
 function baseTipoGet(){ try{ return localStorage.getItem(_baseTipoKey())==='prestada'?'prestada':''; }catch(e){ return ''; } }
-function baseTipoSet(t){ try{ if(t==='prestada') localStorage.setItem(_baseTipoKey(),'prestada'); else localStorage.removeItem(_baseTipoKey()); }catch(e){} _baseTipoRender(); if(typeof showToast==='function') showToast(t==='prestada'?'🤝 Base marcada como prestada':'💵 Base marcada como de cobro'); }
+function baseTipoSet(t){ try{ var c=document.getElementById('input-base'), p=document.getElementById('input-basep'); if(!c||!p) return;
+  if(t==='prestada'){ var v=(parseFloat(c.value)||0); if(v>0){ p.value=(parseFloat(p.value)||0)+v; c.value=''; } }
+  else { var w=(parseFloat(p.value)||0); if(w>0){ c.value=(parseFloat(c.value)||0)+w; p.value=''; } }
+  recalcularCuentas(); }catch(e){} if(typeof showToast==='function') showToast(t==='prestada'?'🤝 Base pasada a Base.p':'💵 Base pasada a Base.c'); }
 function _baseTipoRender(){
-  var t=baseTipoGet(), b=document.getElementById('input-base'), v=b?(parseFloat(b.value)||0):0;
-  var c=document.getElementById('base-tipo-cobro'), p=document.getElementById('base-tipo-prest');
-  if(c&&p){
-    c.style.cssText+=';'+(t===''?'background:#dcfce7;border-color:#22c55e;color:#166534':'background:#fff;border-color:#d1d5db;color:#6b7280');
-    p.style.cssText+=';'+(t==='prestada'?'background:#ede9fe;border-color:#8b5cf6;color:#5b21b6':'background:#fff;border-color:#d1d5db;color:#6b7280');
-  }
+  var p=document.getElementById('input-basep'), v=p?(parseFloat(p.value)||0):0;
   var box=document.getElementById('cuentas-base-prestada'), val=document.getElementById('cuentas-base-prestada-val');
-  if(box){ box.style.display=(t==='prestada'&&v>0)?'flex':'none'; if(val) val.textContent=fmt(v); }
+  if(box){ box.style.display=(v>0)?'flex':'none'; if(val) val.textContent=fmt(v); }
 }
 (function(){ var f=window.recalcularCuentas; if(typeof f==='function' && !f.__bt){ var w=function(){ var r=f.apply(this,arguments); try{ _baseTipoRender(); }catch(e){} return r; }; w.__bt=1; window.recalcularCuentas=w; } })();
 setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
@@ -18189,15 +18209,31 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
     }catch(e){}
     return out;
   }
+  function prestadosHoy(){
+    var out={lista:[],total:0};
+    try{
+      var hoy=getFechaActiva();
+      getClientes().forEach(function(c){
+        if(!c) return;
+        var nuevo=(c.fechaCreado===hoy&&!(c.renovaciones>0)), ren=(c.fechaRenovacion===hoy);
+        if(!nuevo&&!ren) return;
+        var q=c.capital||0; out.lista.push({n:String(c.nombre||'').toLowerCase().replace(/(^|\s)\S/g,function(x){return x.toUpperCase();}),q:q}); out.total+=q;
+      });
+    }catch(e){}
+    return out;
+  }
   function mostrar(pleno,general){
     if(!on()||!window.Notification||Notification.permission!=='granted') return;
     ult=[pleno,general];
     clearTimeout(tm); tm=setTimeout(function(){
       var hh=new Date(); var h=hh.getHours()%12||12, m=String(hh.getMinutes()).padStart(2,'0');
       var sem=semanalesHoy();
-      var l1='Cobrado hoy '+fm(general)+(sem.lista.length?' · semanales hoy: '+sem.lista.length+' ('+fm(sem.total)+')':'');
-      var cuerpo=l1+' · '+h+':'+m;
-      if(sem.lista.length){ cuerpo=l1+'\n📅 Semanales de hoy:\n'+sem.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(sem.lista.length>8?'\n… y '+(sem.lista.length-8)+' más':'')+'\nActualizado '+h+':'+m; }
+      var pre=prestadosHoy();
+      var l1='Prestado hoy '+fm(pre.total);
+      var cuerpo=l1;
+      if(pre.lista.length) cuerpo+='\n💸 Préstamos de hoy:\n'+pre.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(pre.lista.length>8?'\n… y '+(pre.lista.length-8)+' más':'');
+      if(sem.lista.length) cuerpo+='\n📅 Semanales de hoy:\n'+sem.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(sem.lista.length>8?'\n… y '+(sem.lista.length-8)+' más':'');
+      cuerpo+='\nActualizado '+h+':'+m;
       var tit='🎯 Pleno '+(pleno<0?'-':'')+fm(Math.abs(pleno)), op={body:cuerpo,tag:'pleno-dia',renotify:false,silent:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',actions:[{action:'reply',type:'text',title:'💬 Escríbele a Jarvis',placeholder:'Pregúntale a Jarvis…'},{action:'jarvis',title:'🤖 Abrir Jarvis'}]};
       try{
         if(navigator.serviceWorker&&navigator.serviceWorker.ready){ navigator.serviceWorker.ready.then(function(r){ r.showNotification(tit,op); }).catch(function(){ try{ new Notification(tit,op); }catch(e){} }); }
