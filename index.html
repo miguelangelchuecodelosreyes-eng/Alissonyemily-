@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v230">
+<meta name="app-version" content="2026-11-28 v231">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1227,6 +1227,67 @@ button[onclick="exportarDatos()"]{
 .foto-quitar{display:none;width:100%;margin-top:6px;padding:7px;border:1.5px solid #fca5a5;background:#fef2f2;color:#ef4444;border-radius:12px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer}
 .foto-av{width:36px;height:36px;flex-shrink:0;border-radius:50%;border:2px solid #a855f7;background:#f3e8ff center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 2px 6px rgba(168,85,247,.3)}
 </style>
+<style id="tema-azul">
+/* ===== TEMA AZUL FUERTE ===== */
+/* Clientes */
+.rd-chip{background:#fff!important;border:2px solid #2563eb!important;border-radius:22px!important;box-shadow:0 3px 10px rgba(29,78,216,.2)!important}
+.rd-chip .rd-label{color:#64748b!important}.rd-chip .rd-value{font-size:17px!important}
+.rd-chip.clientes .rd-value{color:#1d4ed8!important}
+#mini-chart-7d .bar{background:#2563eb!important;border-radius:8px 8px 3px 3px!important}
+#mini-chart-7d .bar.today{background:#059669!important;box-shadow:0 0 10px rgba(5,150,105,.5)!important}
+#mini-chart-7d .bar .val{color:#1d4ed8!important}#mini-chart-7d .bar.today .val{color:#059669!important}
+.clientes-titulo{color:#0f172a!important}
+#btn-vista-compacta{border:2px solid #2563eb!important;color:#1d4ed8!important;border-radius:999px!important;background:#fff!important}
+.btn-nuevo-cliente{background:linear-gradient(135deg,#1d4ed8,#2563eb)!important;box-shadow:0 3px 10px rgba(29,78,216,.4)!important;border-radius:999px!important}
+#buscar-cliente{border:2px solid #2563eb!important;border-radius:999px!important;background:#fff!important}
+.ftipo-chip{border:2px solid #2563eb!important;border-radius:18px!important;color:#1d4ed8!important;background:#fff!important}
+.ftipo-chip b{color:#0f172a!important}
+.ftipo-chip.activo{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 3px 10px rgba(29,78,216,.45)!important}
+.ftipo-chip.activo b{color:#fff!important}
+#pantalla-clientes div[style*="border:1px solid #e8ccf5"]{border:2px solid #2563eb!important;border-radius:22px!important;box-shadow:0 3px 10px rgba(29,78,216,.2)}
+#pantalla-clientes div[style*="background:#f8eeff"]{background:#fff!important;border:2px solid #2563eb!important;border-radius:22px!important}
+#clientes-count{color:#1d4ed8!important}
+#pantalla-clientes div[style*="background:#e8fff2"]{border-radius:22px!important}
+#pantalla-clientes button[onclick^="abrirImpresionRuta"]{background:#0b2a8a!important;border-radius:999px!important}
+#pantalla-clientes button[onclick^="descargarBackupDirecto"]{background:#2563eb!important;border-radius:999px!important}
+#pantalla-clientes button[onclick^="abrirNotasDia"]{background:#3b82f6!important;border-radius:999px!important}
+#pantalla-clientes button[onclick^="abrirCobroWA"]{border-radius:999px!important}
+#pantalla-clientes button[onclick^="subirFotosANube"]{background:#dbeafe!important;color:#1d4ed8!important;border:2px solid #2563eb!important;border-radius:999px!important}
+#meta-dia-card button[onclick^="metaCambiar"]{border-radius:999px!important}
+/* Gastos */
+#pantalla-gastos > div > div[style*="border:1.5px solid #ffc5c5"]{border:2px solid #2563eb!important;border-radius:22px!important;box-shadow:0 3px 10px rgba(29,78,216,.2)!important}
+#pantalla-gastos div[style*="linear-gradient(135deg,#ff4444,#cc0000)"]{background:#1d4ed8!important}
+#pantalla-gastos div[style*="background:#1a1a2e"]{background:#0b2a8a!important}
+#pantalla-gastos div[style*="linear-gradient(135deg,#8b00ff,#cc00aa)"]{background:#2563eb!important}
+#pantalla-gastos button[id^="btn-gasto-"]{border-radius:999px!important}
+#pantalla-gastos div[style*="background:#fff8f5"]{background:#fff!important;border:2px solid #2563eb!important;border-radius:22px!important}
+#pantalla-gastos span[style*="color:#cc4400"],#input-gasto-valor{color:#1d4ed8!important}
+#input-gasto-desc,#input-gasto-otros-texto{border:2px solid #2563eb!important;border-radius:999px!important;background:#fff!important}
+#pantalla-gastos button[onclick="registrarGasto()"]{background:#1d4ed8!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(29,78,216,.4)!important}
+#gasto-tipo-seleccionado{background:#dbeafe!important;border-color:#2563eb!important;border-radius:999px!important}
+#gasto-tipo-texto{color:#1d4ed8!important}
+/* Cuentas */
+#cu-hero{margin:10px 12px 0;padding:16px;text-align:center;color:#fff;border-radius:24px;background:linear-gradient(135deg,#1d4ed8,#2563eb);box-shadow:0 4px 14px rgba(29,78,216,.35)}
+#cu-hero.neg{background:linear-gradient(135deg,#b91c1c,#dc2626)}
+#cu-hero small{letter-spacing:2px;font-size:11px;font-weight:800;opacity:.92}
+#cu-hero .n{font-size:44px;font-weight:900;line-height:1.1}
+#cu-hero .m{display:flex;gap:8px;margin-top:10px}
+#cu-hero .m div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:6px;font-size:11px;font-weight:800}
+#cu-hero .m b{display:block;font-size:16px}
+#cu-grid{grid-template-columns:1fr!important;gap:0!important;padding:8px 12px 0!important}
+#cu-grid > div{border:none!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
+#cu-grid > div > div:first-child{background:none!important;color:#1d4ed8!important;font-size:12px!important;letter-spacing:2px!important;padding:12px 4px 6px!important}
+#cu-grid > div > div:not(:first-child){background:#fff!important;border:2px solid #2563eb!important;border-radius:999px!important;margin:0 0 8px!important;padding:8px 18px!important;box-shadow:0 2px 8px rgba(29,78,216,.15)}
+#cu-grid span[style*="font-size:12px"]{font-size:14px!important}
+#cu-grid input{font-size:17px!important}
+#vista-general,#vista-prestamos,#entradas-papeleria-total{font-size:17px!important}
+#cu-grid > div > div[style*="background:#e8f0fe"]{background:#1d4ed8!important}
+#cu-grid > div > div[style*="background:#e8f0fe"] span{color:#fff!important}
+#cu-grid > div > div[style*="background:#ffe8e8"]{background:#dc2626!important}
+#cu-grid > div > div[style*="background:#ffe8e8"] span{color:#fff!important}
+#cu-grid input{border:none!important;box-shadow:none!important;outline:none!important;background:transparent!important}
+#pantalla-cuentas .resultado-linea,#pantalla-cuentas #caja-resultado{display:none!important}
+</style>
 </head>
 <body class="panel-manual-oculto">
 
@@ -1419,7 +1480,10 @@ button[onclick="exportarDatos()"]{
 <!-- ======= CUENTAS ======= -->
 <div class="pantalla" id="pantalla-cuentas">
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 0">
+  <div id="cu-hero"><small id="cu-hero-l">✅ LO QUE QUEDA</small><div class="n" id="cu-hero-n">$0</div>
+    <div class="m"><div>ENTRADAS<b id="cu-hero-e">$0</b></div><div>SALIDAS<b id="cu-hero-s">$0</b></div></div></div>
+
+  <div id="cu-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 0">
 
     <!-- ENTRADAS -->
     <div style="background:white;border-radius:14px;overflow:hidden;border:1.5px solid #c7d7fd">
@@ -1650,27 +1714,27 @@ button[onclick="exportarDatos()"]{
         <div style="font-size:11px;font-weight:900;color:#888;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">Tipo de gasto</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <button onclick="seleccionarTipoGasto('Merienda')" id="btn-gasto-merienda"
-            style="padding:13px 8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(168,85,247,0.3)">
+            style="padding:13px 8px;background:#fff;color:#1d4ed8;border:2px solid #2563eb;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(29,78,216,0.2)">
             Merienda
           </button>
           <button onclick="seleccionarTipoGasto('Gasolina')" id="btn-gasto-gasolina"
-            style="padding:13px 8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(168,85,247,0.3)">
+            style="padding:13px 8px;background:#fff;color:#1d4ed8;border:2px solid #2563eb;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(29,78,216,0.2)">
             Gasolina
           </button>
           <button onclick="seleccionarTipoGasto('Arreglo de moto')" id="btn-gasto-arreglo"
-            style="padding:13px 8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(168,85,247,0.3)">
+            style="padding:13px 8px;background:#fff;color:#1d4ed8;border:2px solid #2563eb;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(29,78,216,0.2)">
             Arreglo moto
           </button>
           <button onclick="seleccionarTipoGasto('Aceite')" id="btn-gasto-aceite"
-            style="padding:13px 8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(168,85,247,0.3)">
+            style="padding:13px 8px;background:#fff;color:#1d4ed8;border:2px solid #2563eb;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;transition:all 0.2s;box-shadow:0 4px 12px rgba(29,78,216,0.2)">
             Aceite
           </button>
           <button onclick="seleccionarTipoGasto('Sueldo')" id="btn-gasto-sueldo"
-            style="padding:13px 8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;grid-column:1/-1;transition:all 0.2s;box-shadow:0 4px 12px rgba(168,85,247,0.3)">
+            style="padding:13px 8px;background:#fff;color:#1d4ed8;border:2px solid #2563eb;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;grid-column:1/-1;transition:all 0.2s;box-shadow:0 4px 12px rgba(29,78,216,0.2)">
             Sueldo
           </button>
           <button onclick="seleccionarTipoGastoOtros()" id="btn-gasto-otros"
-            style="padding:13px 8px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;grid-column:1/-1;transition:all 0.2s;box-shadow:0 4px 12px rgba(168,85,247,0.3)">
+            style="padding:13px 8px;background:#fff;color:#1d4ed8;border:2px solid #2563eb;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;text-align:center;width:100%;grid-column:1/-1;transition:all 0.2s;box-shadow:0 4px 12px rgba(29,78,216,0.2)">
             Otros
           </button>
           <input type="text" id="input-gasto-otros-texto" placeholder="Escribe el tipo de gasto..."
@@ -3242,9 +3306,9 @@ function seleccionarTipoGasto(tipo){
   Object.values(idMap).forEach(btnId => {
     const btn = document.getElementById(btnId);
     if(btn){
-      btn.style.background = 'linear-gradient(135deg,#a855f7,#ec4899)';
-      btn.style.color = 'white';
-      btn.style.boxShadow = '0 4px 12px rgba(168,85,247,0.3)';
+      btn.style.background = '#fff';
+      btn.style.color = '#1d4ed8';
+      btn.style.boxShadow = '0 2px 8px rgba(29,78,216,0.2)';
       btn.style.opacity = '1';
       btn.style.transform = 'scale(1)';
     }
@@ -3255,8 +3319,9 @@ function seleccionarTipoGasto(tipo){
   // Destacar el seleccionado — más brillante y escalado
   const sel = document.getElementById(idMap[tipo]);
   if(sel){
-    sel.style.background = 'linear-gradient(135deg,#7c3aed,#be185d)';
-    sel.style.boxShadow = '0 6px 20px rgba(124,58,237,0.55)';
+    sel.style.background = '#1d4ed8';
+    sel.style.color = '#fff';
+    sel.style.boxShadow = '0 6px 18px rgba(29,78,216,0.45)';
     sel.style.transform = 'scale(1.04)';
   }
   // Mostrar label
@@ -3271,17 +3336,18 @@ function seleccionarTipoGastoOtros(){
   ['btn-gasto-merienda','btn-gasto-gasolina','btn-gasto-arreglo','btn-gasto-aceite','btn-gasto-sueldo','btn-gasto-otros'].forEach(btnId => {
     const btn = document.getElementById(btnId);
     if(btn){
-      btn.style.background = 'linear-gradient(135deg,#a855f7,#ec4899)';
-      btn.style.color = 'white';
-      btn.style.boxShadow = '0 4px 12px rgba(168,85,247,0.3)';
+      btn.style.background = '#fff';
+      btn.style.color = '#1d4ed8';
+      btn.style.boxShadow = '0 2px 8px rgba(29,78,216,0.2)';
       btn.style.transform = 'scale(1)';
     }
   });
   // Destacar Otros
   const btnOtros = document.getElementById('btn-gasto-otros');
   if(btnOtros){
-    btnOtros.style.background = 'linear-gradient(135deg,#7c3aed,#be185d)';
-    btnOtros.style.boxShadow = '0 6px 20px rgba(124,58,237,0.55)';
+    btnOtros.style.background = '#1d4ed8';
+    btnOtros.style.color = '#fff';
+    btnOtros.style.boxShadow = '0 6px 18px rgba(29,78,216,0.45)';
     btnOtros.style.transform = 'scale(1.04)';
   }
   // Mostrar input de texto
@@ -3355,7 +3421,7 @@ function registrarGasto(){
       _tipoGastoSeleccionado = '';
       ['btn-gasto-merienda','btn-gasto-gasolina','btn-gasto-arreglo','btn-gasto-aceite','btn-gasto-sueldo'].forEach(btnId => {
         const btn = document.getElementById(btnId);
-        if(btn){ btn.style.background='#f8eeff'; btn.style.color='#555'; btn.style.borderColor='#e8ccf5'; }
+        if(btn){ btn.style.background='#fff'; btn.style.color='#1d4ed8'; btn.style.borderColor='#2563eb'; }
       });
       const box = document.getElementById('gasto-tipo-seleccionado');
       if(box) box.style.display='none';
@@ -6166,7 +6232,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v230';
+const APP_VERSION = '2026-11-28 v231';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -17861,12 +17927,12 @@ function metaQuien(){ _metaVerQuien=!_metaVerQuien; _metaRender(); }
 function _metaRender(){
   var box=document.getElementById('meta-dia-card'); if(!box) return;
   var F=_xF(), meta=_metaGet(F), cob=_xCobrado(F), esp=_xEsperadoTotal(F), h='';
-  var st='background:white;border:2px solid #fed7aa;border-radius:20px;padding:12px 14px;box-shadow:0 3px 10px rgba(249,115,22,.12)';
+  var st='background:white;border:2px solid #2563eb;border-radius:20px;padding:12px 14px;box-shadow:0 3px 10px rgba(29,78,216,.2)';
   if(!meta||_metaEdit){
-    h='<div style="'+st+'"><div style="font-size:14px;font-weight:900;color:#c2410c">🎯 Meta de hoy</div><div style="font-size:11px;font-weight:700;color:#9a3412;margin:4px 0 8px">Según las cuotas, hoy se espera cobrar '+fmt(esp)+'. ¿Cuánto quieres cobrar tú?</div><div style="display:flex;gap:8px"><input id="meta-input" type="number" inputmode="decimal" value="'+(meta||'')+'" placeholder="Ej: '+Math.round(esp)+'" style="flex:1;min-width:0;border:2px solid #fed7aa;border-radius:12px;padding:10px;font-size:16px;font-family:inherit;font-weight:800;outline:none"><button onclick="metaGuardar()" style="border:none;border-radius:12px;background:#f97316;color:white;font-weight:900;padding:0 14px;font-family:inherit">Guardar</button></div><button onclick="metaGuardar(true)" style="width:100%;margin-top:8px;padding:10px;border:none;border-radius:12px;background:#ffedd5;color:#c2410c;font-weight:900;font-size:12px;font-family:inherit">Usar lo esperado ('+fmt(esp)+')</button>'+(meta?'<button onclick="metaQuitar()" style="width:100%;margin-top:6px;padding:8px;border:none;background:none;color:#9ca3af;font-weight:800;font-size:11px;font-family:inherit">Quitar la meta de hoy</button>':'')+'</div>';
+    h='<div style="'+st+'"><div style="font-size:14px;font-weight:900;color:#1d4ed8">🎯 Meta de hoy</div><div style="font-size:11px;font-weight:700;color:#1e40af;margin:4px 0 8px">Según las cuotas, hoy se espera cobrar '+fmt(esp)+'. ¿Cuánto quieres cobrar tú?</div><div style="display:flex;gap:8px"><input id="meta-input" type="number" inputmode="decimal" value="'+(meta||'')+'" placeholder="Ej: '+Math.round(esp)+'" style="flex:1;min-width:0;border:2px solid #2563eb;border-radius:12px;padding:10px;font-size:16px;font-family:inherit;font-weight:800;outline:none"><button onclick="metaGuardar()" style="border:none;border-radius:12px;background:#f97316;color:white;font-weight:900;padding:0 14px;font-family:inherit">Guardar</button></div><button onclick="metaGuardar(true)" style="width:100%;margin-top:8px;padding:10px;border:none;border-radius:12px;background:#dbeafe;color:#1d4ed8;font-weight:900;font-size:12px;font-family:inherit">Usar lo esperado ('+fmt(esp)+')</button>'+(meta?'<button onclick="metaQuitar()" style="width:100%;margin-top:6px;padding:8px;border:none;background:none;color:#9ca3af;font-weight:800;font-size:11px;font-family:inherit">Quitar la meta de hoy</button>':'')+'</div>';
   } else {
-    var pc=Math.min(100,Math.round(cob/meta*100)), ok=cob>=meta, col=ok?'#16a34a':(pc>=60?'#f59e0b':'#f97316');
-    h='<div style="'+st+'"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;font-weight:900;color:#c2410c">🎯 Meta de hoy: '+fmt(meta)+'</div><button onclick="metaCambiar()" style="border:none;background:#ffedd5;color:#c2410c;border-radius:10px;padding:5px 10px;font-weight:900;font-size:11px;font-family:inherit">✏️ Cambiar</button></div><div style="height:16px;background:#ffedd5;border-radius:10px;overflow:hidden;margin:8px 0 6px"><div style="height:100%;width:'+pc+'%;background:'+col+';border-radius:10px;transition:width .4s"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900"><span style="color:#16a34a">💰 '+fmt(cob)+' ('+Math.round(cob/meta*100)+'%)</span><span style="color:'+(ok?'#16a34a':'#c2410c')+'">'+(ok?'🎉 ¡Meta cumplida!':'⏳ Faltan '+fmt(meta-cob))+'</span></div>'+(ok?'':'<button onclick="metaQuien()" style="width:100%;margin-top:8px;padding:9px;border:none;border-radius:12px;background:#fff7ed;border:1.5px solid #fed7aa;color:#c2410c;font-weight:900;font-size:12px;font-family:inherit">🧭 '+(_metaVerQuien?'Ocultar':'¿A quién cobro primero?')+'</button>')+(_metaVerQuien&&!ok?'<div style="margin-top:8px;font-size:12px;font-weight:800;color:#7c2d12;white-space:pre-wrap;line-height:1.5">'+_metaQuienTexto().replace(/</g,'&lt;')+'</div>':'')+'</div>';
+    var pc=Math.min(100,Math.round(cob/meta*100)), ok=cob>=meta, col=ok?'#16a34a':(pc>=60?'#2563eb':'#1d4ed8');
+    h='<div style="'+st+'"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;font-weight:900;color:#1d4ed8">🎯 Meta de hoy: '+fmt(meta)+'</div><button onclick="metaCambiar()" style="border:none;background:#dbeafe;color:#1d4ed8;border-radius:10px;padding:5px 10px;font-weight:900;font-size:11px;font-family:inherit">✏️ Cambiar</button></div><div style="height:16px;background:#dbeafe;border-radius:10px;overflow:hidden;margin:8px 0 6px"><div style="height:100%;width:'+pc+'%;background:'+col+';border-radius:10px;transition:width .4s"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900"><span style="color:#16a34a">💰 '+fmt(cob)+' ('+Math.round(cob/meta*100)+'%)</span><span style="color:'+(ok?'#16a34a':'#1d4ed8')+'">'+(ok?'🎉 ¡Meta cumplida!':'⏳ Faltan '+fmt(meta-cob))+'</span></div>'+(ok?'':'<button onclick="metaQuien()" style="width:100%;margin-top:8px;padding:9px;border:none;border-radius:12px;background:#fff7ed;border:1.5px solid #2563eb;color:#1d4ed8;font-weight:900;font-size:12px;font-family:inherit">🧭 '+(_metaVerQuien?'Ocultar':'¿A quién cobro primero?')+'</button>')+(_metaVerQuien&&!ok?'<div style="margin-top:8px;font-size:12px;font-weight:800;color:#7c2d12;white-space:pre-wrap;line-height:1.5">'+_metaQuienTexto().replace(/</g,'&lt;')+'</div>':'')+'</div>';
   }
   box.innerHTML=h;
 }
@@ -18318,6 +18384,18 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
   var orig=window.recalcularCuentas;
   if(typeof orig==='function'){ window.recalcularCuentas=function(){ var r=orig.apply(this,arguments); try{ render(); }catch(e){} return r; }; }
   setTimeout(render,1500);
+})();
+</script>
+<script>
+(function(){ function pintar(){ try{
+  var q=document.getElementById('resultado-num'); if(!q) return;
+  var $=function(i){return document.getElementById(i);};
+  $('cu-hero-n').textContent=q.textContent; $('cu-hero-e').textContent=($('r-entradas')||{}).textContent||'$0'; $('cu-hero-s').textContent=($('r-salidas')||{}).textContent||'$0';
+  var l=$('resultado-label'); if(l) $('cu-hero-l').textContent=l.textContent;
+  $('cu-hero').classList.toggle('neg',/^[-−]/.test(q.textContent.trim()));
+ }catch(e){} }
+ var f=window.recalcularCuentas; if(typeof f==='function' && !f.__hero){ var w=function(){ var r=f.apply(this,arguments); pintar(); return r; }; w.__hero=1; try{ window.recalcularCuentas=recalcularCuentas=w; }catch(e){ window.recalcularCuentas=w; } }
+ setTimeout(pintar,800);
 })();
 </script>
 </body>
