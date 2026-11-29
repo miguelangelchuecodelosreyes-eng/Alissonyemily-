@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v232">
+<meta name="app-version" content="2026-11-28 v234">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1268,20 +1268,35 @@ button[onclick="exportarDatos()"]{
 #gasto-tipo-texto{color:#1d4ed8!important}
 /* Orbe Jarvis más pequeño */
 #pleno-fab{transform:scale(.68)!important;transform-origin:top left!important}
+/* Tarjeta de cliente (vista completa) — diseño B azul */
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card{position:relative!important;border:2px solid #2563eb!important;border-radius:26px!important;box-shadow:0 4px 12px rgba(29,78,216,.25)!important;background:#fff!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card::before{content:"";display:block;position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;width:auto!important;height:46px;border-radius:0!important;opacity:1!important;background:linear-gradient(135deg,#1d4ed8,#2563eb)!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type{flex-direction:column!important;align-items:stretch!important;padding:0 10px 4px!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:first-child{text-align:center}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:first-child > div:first-child{flex-direction:column!important;align-items:center!important;margin-top:-34px!important;gap:2px!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:first-child > div:first-child > div:first-child{position:absolute!important;left:14px;top:10px;background:#fff!important;color:#1d4ed8!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card .foto-av{position:relative!important;z-index:2!important;width:64px!important;height:64px!important;border:3px solid #fff!important;box-shadow:0 0 0 3px #2563eb!important;border-radius:50%!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:first-child > div:first-child > div:last-child > div:first-child{font-size:17px!important;font-weight:900!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:first-child > div:not(:first-child){justify-content:center!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:last-child{flex-direction:row!important;gap:6px!important;margin-top:6px}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card > div:first-of-type > div:last-child > button{flex:1!important;flex-direction:row!important;justify-content:center!important;gap:4px!important;border-radius:999px!important;padding:8px 4px!important;font-size:11px!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card button[onclick^="verAbonosCliente"],#clientes-lista:not(.compacta):not(.delgada) .cliente-card button[onclick^="abrirRenovar"]{background:#dbeafe!important;color:#1d4ed8!important;box-shadow:none!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card button[onclick^="compartirClienteWA"]{background:#dcfce7!important;color:#15803d!important;box-shadow:none!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card [id^="saldo-display-"]{font-size:40px!important;line-height:1.1!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card .cuota-input{border-radius:999px!important;border:2px solid #cbd5e1!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card button[onclick^="pagarCuota"],#clientes-lista:not(.compacta):not(.delgada) .cliente-card button[onclick^="abrirCarton"]{border-radius:999px!important}
 /* Cuentas */
-#cu-hero{margin:10px 12px 0;padding:16px;text-align:center;color:#fff;border-radius:24px;background:linear-gradient(135deg,#1d4ed8,#2563eb);box-shadow:0 4px 14px rgba(29,78,216,.35)}
+#cu-hero{margin:12px 12px 0;padding:12px;text-align:center;color:#fff;border-radius:24px;background:linear-gradient(135deg,#1d4ed8,#2563eb);box-shadow:0 4px 14px rgba(29,78,216,.35)}
 #cu-hero.neg{background:linear-gradient(135deg,#b91c1c,#dc2626)}
 #cu-hero small{letter-spacing:2px;font-size:11px;font-weight:800;opacity:.92}
-#cu-hero .n{font-size:44px;font-weight:900;line-height:1.1}
-#cu-hero .m{display:flex;gap:8px;margin-top:10px}
-#cu-hero .m div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:6px;font-size:11px;font-weight:800}
-#cu-hero .m b{display:block;font-size:16px}
+#cu-hero .n{font-size:40px;font-weight:900;line-height:1.1}
+#cu-hero .f{font-size:12px;font-weight:800;opacity:.92}
 #cu-grid{grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding:8px 12px 0!important}
 #cu-grid > div{border:none!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
-#cu-grid > div > div:first-child{background:none!important;color:#1d4ed8!important;font-size:12px!important;letter-spacing:2px!important;padding:12px 4px 6px!important}
-#cu-grid > div > div:not(:first-child){box-sizing:border-box!important;max-width:100%!important;background:#fff!important;border:2px solid #2563eb!important;border-radius:999px!important;margin:0 0 8px!important;padding:8px 18px!important;box-shadow:0 2px 8px rgba(29,78,216,.15)}
+#cu-grid > div > div:first-child{background:none!important;color:#1d4ed8!important;font-size:12px!important;letter-spacing:2px!important;padding:8px 4px 4px!important}
+#cu-grid > div > div:not(:first-child){box-sizing:border-box!important;max-width:100%!important;background:#fff!important;border:2px solid #2563eb!important;border-radius:999px!important;margin:0 0 6px!important;padding:5px 16px!important;box-shadow:0 2px 8px rgba(29,78,216,.15)}
 #cu-grid span[style*="font-size:12px"]{font-size:14px!important}
-#cu-grid input{font-size:17px!important}
+#cu-grid input{font-size:16px!important}
 #vista-general,#vista-prestamos,#entradas-papeleria-total{font-size:17px!important}
 #cu-grid > div > div[style*="background:#e8f0fe"]{background:#1d4ed8!important}
 #cu-grid > div > div[style*="background:#e8f0fe"] span{color:#fff!important}
@@ -1482,9 +1497,6 @@ button[onclick="exportarDatos()"]{
 <!-- ======= CUENTAS ======= -->
 <div class="pantalla" id="pantalla-cuentas">
 
-  <div id="cu-hero"><small id="cu-hero-l">✅ LO QUE QUEDA</small><div class="n" id="cu-hero-n">$0</div>
-    <div class="m"><div>ENTRADAS<b id="cu-hero-e">$0</b></div><div>SALIDAS<b id="cu-hero-s">$0</b></div></div></div>
-
   <div id="cu-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 0">
 
     <!-- ENTRADAS -->
@@ -1570,6 +1582,9 @@ button[onclick="exportarDatos()"]{
     </div>
 
   </div>
+
+  <div id="cu-hero"><small id="cu-hero-l">✅ LO QUE QUEDA</small><div class="n" id="cu-hero-n">$0</div>
+    <div class="f"><span id="cu-hero-e">$0</span> entradas − <span id="cu-hero-s">$0</span> salidas</div></div>
 
   <!-- IDs ocultos para compatibilidad -->
   <span id="vista-base" style="display:none">$0</span>
@@ -6234,7 +6249,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v232';
+const APP_VERSION = '2026-11-28 v234';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
