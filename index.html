@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v231">
+<meta name="app-version" content="2026-11-28 v232">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1266,6 +1266,8 @@ button[onclick="exportarDatos()"]{
 #pantalla-gastos button[onclick="registrarGasto()"]{background:#1d4ed8!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(29,78,216,.4)!important}
 #gasto-tipo-seleccionado{background:#dbeafe!important;border-color:#2563eb!important;border-radius:999px!important}
 #gasto-tipo-texto{color:#1d4ed8!important}
+/* Orbe Jarvis más pequeño */
+#pleno-fab{transform:scale(.68)!important;transform-origin:top left!important}
 /* Cuentas */
 #cu-hero{margin:10px 12px 0;padding:16px;text-align:center;color:#fff;border-radius:24px;background:linear-gradient(135deg,#1d4ed8,#2563eb);box-shadow:0 4px 14px rgba(29,78,216,.35)}
 #cu-hero.neg{background:linear-gradient(135deg,#b91c1c,#dc2626)}
@@ -1274,10 +1276,10 @@ button[onclick="exportarDatos()"]{
 #cu-hero .m{display:flex;gap:8px;margin-top:10px}
 #cu-hero .m div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:6px;font-size:11px;font-weight:800}
 #cu-hero .m b{display:block;font-size:16px}
-#cu-grid{grid-template-columns:1fr!important;gap:0!important;padding:8px 12px 0!important}
+#cu-grid{grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding:8px 12px 0!important}
 #cu-grid > div{border:none!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
 #cu-grid > div > div:first-child{background:none!important;color:#1d4ed8!important;font-size:12px!important;letter-spacing:2px!important;padding:12px 4px 6px!important}
-#cu-grid > div > div:not(:first-child){background:#fff!important;border:2px solid #2563eb!important;border-radius:999px!important;margin:0 0 8px!important;padding:8px 18px!important;box-shadow:0 2px 8px rgba(29,78,216,.15)}
+#cu-grid > div > div:not(:first-child){box-sizing:border-box!important;max-width:100%!important;background:#fff!important;border:2px solid #2563eb!important;border-radius:999px!important;margin:0 0 8px!important;padding:8px 18px!important;box-shadow:0 2px 8px rgba(29,78,216,.15)}
 #cu-grid span[style*="font-size:12px"]{font-size:14px!important}
 #cu-grid input{font-size:17px!important}
 #vista-general,#vista-prestamos,#entradas-papeleria-total{font-size:17px!important}
@@ -6232,7 +6234,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v231';
+const APP_VERSION = '2026-11-28 v232';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18367,7 +18369,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
   }
   window.negQuitar=function(i){ var l=items(); l.splice(i,1); guardar(l); if(typeof showToast==='function') showToast('Pago quitado'); };
   window.negAgregar=function(){
-    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:80px 20px 20px';
     ov.innerHTML='<div style="background:#fff;border-radius:22px;padding:18px;width:100%;max-width:340px;font-family:Nunito,sans-serif"><div style="font-size:16px;font-weight:900;color:#b91c1c;margin-bottom:10px">− Pago a un cliente</div><div style="font-size:12px;font-weight:700;color:#6b7280">A quién y por qué</div><input id="neg-desc" type="text" placeholder="Ej: Ana Méndez · deuda" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #e5e7eb;border-radius:14px;font-size:15px;margin:4px 0 10px"><div style="font-size:12px;font-weight:700;color:#6b7280">Valor</div><input id="neg-val" type="number" inputmode="numeric" placeholder="0" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #e5e7eb;border-radius:14px;font-size:15px;margin:4px 0 14px"><div style="display:flex;gap:10px"><button id="neg-no" type="button" style="flex:1;padding:12px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800;font-size:14px">Cancelar</button><button id="neg-ok" type="button" style="flex:2;padding:12px;border:none;border-radius:14px;background:#dc2626;color:#fff;font-weight:900;font-size:14px">Agregar a salidas</button></div></div>';
     document.body.appendChild(ov);
     var cerrar=function(){ ov.remove(); };
