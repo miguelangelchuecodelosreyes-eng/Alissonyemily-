@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v242">
+<meta name="app-version" content="2026-11-28 v243">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6251,7 +6251,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v242';
+const APP_VERSION = '2026-11-28 v243';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18867,6 +18867,11 @@ html.pin-lock #app,html.pin-lock #pantalla-login{visibility:hidden!important}
      var up=window._jUltPago, sig2=siguienteDe(up.id);
      if(sig2){ window._jAcc=null; texto='cobrale '+up.monto+' a '+sig2.nombre; } else return '🤔 No encuentro quién sigue en la lista, jefe.';
     }
+    /* errores de escritura comunes en gastos + "gasto de 32 en aceite" */
+    var tx=String(texto).replace(/\b(gatos|gasots|gsatos|gastso|gasstos|gasto s)\b/gi,'gastos');
+    var mg=/^\s*(?:jarvis[, ]*)?(?:el |un |otro )?gastos?\s+(?:de\s+)?\$?(\d[\d.]*)\s*(?:mil)?\s+(?:en|por|de|para)\s+(.+?)\s*$/i.exec(tx);
+    if(mg) tx='anota un gasto de '+mg[1]+' de '+mg[2];
+    texto=tx;
    }catch(e){ console.error(e); }
    return pa.call(this,texto);
   }; na._mj3=true; na._mj=true; na._mj2=true; window._jAcciones=na;
@@ -18909,6 +18914,51 @@ body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:150px}
  }
  setInterval(pintar,1500); setTimeout(pintar,800);
  document.addEventListener('click',function(e){var m=$('cl-menu'); if(m&&m.style.display==='block'&&!e.target.closest('#cl-menu')&&!e.target.closest('#cl-fab')) m.style.display='none'});
+})();
+</script>
+<style id="menu-hamb-v243">
+#app .nav-tabs{display:none!important}
+#mn-burger{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;cursor:pointer;flex:none;margin-right:10px;padding:0}
+#mn-burger i{display:block;width:22px;height:3px;background:#fff;border-radius:3px}
+.header-top{align-items:center!important}
+#mn-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99960;display:none}
+#mn-drawer{position:fixed;left:0;top:0;bottom:0;width:80%;max-width:320px;z-index:99961;transform:translateX(-105%);transition:transform .25s;overflow-y:auto;font-family:'Nunito',sans-serif;box-shadow:6px 0 30px rgba(0,0,0,.5)}
+#mn-drawer.on{transform:none}
+#mn-drawer .hd{text-align:center;padding:26px 16px 14px}
+#mn-drawer .lg{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-weight:900;font-size:26px}
+#mn-drawer .ho{font-size:19px;font-weight:900}#mn-drawer .fr{font-size:12px;font-weight:800;margin-top:2px}
+#mn-drawer button.it{display:flex;align-items:center;gap:14px;width:100%;padding:15px 20px;border:0;background:transparent;text-align:left;font:900 15px 'Nunito',sans-serif;cursor:pointer}
+#mn-drawer button.it i{font-style:normal;font-size:21px;width:28px;text-align:center}
+#mn-drawer.A{background:linear-gradient(180deg,#0b1d4d,#10306e);color:#fff}
+#mn-drawer.A .lg{border:3px solid #22d3ee;color:#22d3ee;box-shadow:0 0 20px #22d3ee66}#mn-drawer.A .fr{color:#22d3ee}
+#mn-drawer.A button.it{color:#fff;border-bottom:1px solid #ffffff22}#mn-drawer.A button.it.sel{background:#22d3ee22;box-shadow:inset 4px 0 0 #22d3ee}
+#mn-drawer.B{background:#fff;color:#0f172a}
+#mn-drawer.B .hd{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;text-align:left;padding:26px 18px 16px}
+#mn-drawer.B .lg{border:3px solid #fff;background:#ffffff22;margin:0 0 10px;width:64px;height:64px;font-size:20px;color:#fff}
+#mn-drawer.B button.it{color:#0f172a;border-bottom:1px solid #dbeafe}#mn-drawer.B button.it.sel{background:#dbeafe;color:#1d4ed8;box-shadow:inset 4px 0 0 #1d4ed8}
+body.mn-open #cl-fab{display:none!important}
+</style>
+<div id="mn-back" onclick="mnToggle(0)"></div>
+<div id="mn-drawer" class="A">
+ <div class="hd"><div class="lg">A&amp;E</div><div class="ho">Hola, Alisson &amp; Emily</div><div class="fr" id="mn-frase">Que el Señor sea tu escudo</div></div>
+ <button class="it" data-p="clientes" onclick="mnIr('clientes')"><i>👥</i>Clientes</button>
+ <button class="it" data-p="detalles" onclick="mnIr('detalles')"><i>📋</i>Detalles</button>
+ <button class="it" data-p="prestamos" onclick="mnIr('prestamos')"><i>💸</i>Préstamos</button>
+ <button class="it" data-p="cuentas" onclick="mnIr('cuentas')"><i>💰</i>Cuentas</button>
+ <button class="it" data-p="gastos" onclick="mnIr('gastos')"><i>🧾</i>Gasto</button>
+ <button class="it" data-p="ajustes" onclick="mnIr('ajustes')"><i>⚙️</i>Ajustes</button>
+</div>
+<script id="menu-hamb-js">
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ function actual(){var p=document.querySelector('.pantalla.activa');return p?p.id.replace('pantalla-',''):'clientes'}
+ window.mnToggle=function(v){var d=$('mn-drawer'),b=$('mn-back'); if(!d)return; var on=(v===undefined)?!d.classList.contains('on'):!!v;
+  d.classList[on?'add':'remove']('on'); b.style.display=on?'block':'none'; document.body.classList[on?'add':'remove']('mn-open');
+  if(on){ Array.prototype.forEach.call(d.querySelectorAll('.it'),function(x){x.classList[x.dataset.p===actual()?'add':'remove']('sel')}); var f=$('header-versiculo-text'); if(f&&f.textContent.trim()) $('mn-frase').textContent=f.textContent.trim().slice(0,60); } };
+ window.mnIr=function(p){ mnToggle(0); try{ irA(p) }catch(e){} };
+ function burger(){ var t=document.querySelector('.header-top'); if(!t||$('mn-burger'))return; var b=document.createElement('button'); b.id='mn-burger'; b.setAttribute('aria-label','Menú'); b.innerHTML='<i></i><i></i><i></i>'; b.onclick=function(){mnToggle()}; t.insertBefore(b,t.firstChild); }
+ burger(); setTimeout(burger,1500);
+ try{ var q=new URLSearchParams(location.search).get('est'); if(q==='B') $('mn-drawer').className='B'; }catch(e){}
 })();
 </script>
 </body>
