@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v234">
+<meta name="app-version" content="2026-11-28 v236">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1305,6 +1305,7 @@ button[onclick="exportarDatos()"]{
 #cu-grid input{border:none!important;box-shadow:none!important;outline:none!important;background:transparent!important}
 #pantalla-cuentas .resultado-linea,#pantalla-cuentas #caja-resultado{display:none!important}
 </style>
+<script>try{if(localStorage.getItem('pin_app_v1')&&localStorage.getItem('cobrador_sesion')==='ok')document.documentElement.classList.add('pin-lock')}catch(e){}</script>
 </head>
 <body class="panel-manual-oculto">
 
@@ -6249,7 +6250,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v234';
+const APP_VERSION = '2026-11-28 v236';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18415,5 +18416,323 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
  setTimeout(pintar,800);
 })();
 </script>
+<style id="mejoras-v235-css">
+html.pin-lock #app,html.pin-lock #pantalla-login{visibility:hidden!important}
+.mj-btn{background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:16px;padding:5px 10px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;flex:none}
+.mj-btn[disabled]{opacity:.4}
+#mj-offline{position:fixed;top:0;left:0;right:0;z-index:100000;display:none;text-align:center;font:900 12px 'Nunito',sans-serif;padding:6px 10px;color:#fff;background:#dc2626}
+#mj-offline.ok{background:#16a34a}
+#mj-buscar,#mj-lock{position:fixed;inset:0;z-index:100001;display:none}
+#mj-buscar{background:rgba(15,23,42,.78);align-items:flex-start;justify-content:center;padding:50px 14px}
+#mj-buscar .caja{width:100%;max-width:520px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 40px #0008}
+#mj-q{width:100%;border:2px solid #2563eb;border-radius:999px;padding:12px 16px;font:800 16px 'Nunito',sans-serif;outline:none;box-sizing:border-box}
+#mj-res{max-height:55vh;overflow:auto;margin-top:10px}
+.mj-it{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #e2e8f0;cursor:pointer;font-family:'Nunito',sans-serif}
+.mj-it b{font-size:14px;color:#0f172a}.mj-it small{display:block;color:#64748b;font-weight:700;font-size:11px}
+.mj-it .s{margin-left:auto;font-weight:900;color:#dc2626;font-size:16px}
+#mj-lock{background:linear-gradient(160deg,#0b1d4d,#1d4ed8);flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'Nunito',sans-serif}
+#mj-lock .pts{display:flex;gap:14px;margin:14px 0 20px}
+#mj-lock .pt{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+#mj-lock .pt.on{background:#fff}
+#mj-lock .pad{display:grid;grid-template-columns:repeat(3,70px);gap:12px}
+#mj-lock .pad button{height:70px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font:900 26px 'Nunito',sans-serif}
+#mj-lock .sh{animation:mjsh .35s}@keyframes mjsh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+</style>
+<div id="mj-offline"></div>
+<div id="mj-buscar" onclick="if(event.target===this)mjBuscarCerrar()"><div class="caja"><input id="mj-q" type="text" placeholder="🔍 Nombre o cédula del cliente..." autocomplete="off" oninput="mjBuscarPintar()"><div id="mj-res"></div></div></div>
+<div id="mj-lock"><div style="font-size:42px">🔒</div><div style="font-size:18px;font-weight:900;margin-top:6px">Escribe tu PIN</div><div class="pts" id="mj-pts"><i class="pt"></i><i class="pt"></i><i class="pt"></i><i class="pt"></i></div><div class="pad" id="mj-pad"></div><div id="mj-lock-msg" style="margin-top:14px;font-size:12px;font-weight:800;min-height:16px;color:#fecaca"></div><button onclick="mjLockOlvide()" style="margin-top:6px;background:none;border:none;color:#bfdbfe;font:800 12px 'Nunito',sans-serif;text-decoration:underline">Olvidé mi PIN</button></div>
+<script id="mejoras-v235">
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var money=function(n){try{return fmt(n)}catch(e){return '$'+n}};
+
+ /* ═══ 7) DESHACER ÚLTIMO CAMBIO (guarda los últimos 8 estados de clientes) ═══ */
+ var SN=[], LOCK=false;
+ function etiqueta(oldA,newA){
+  try{
+   if(newA.length>oldA.length) return 'Nuevo cliente '+(newA[newA.length-1].nombre||'');
+   if(newA.length<oldA.length){var f=oldA.find(function(o){return !newA.some(function(n){return n.id===o.id})});return 'Cliente borrado: '+(f&&f.nombre||'')}
+   var ch=[];
+   newA.forEach(function(n){var o=oldA.find(function(x){return x.id===n.id});if(!o||JSON.stringify(o)===JSON.stringify(n))return;
+    var dp=(n.pagos||[]).length-(o.pagos||[]).length;
+    if(dp>0){var p=n.pagos[n.pagos.length-1];ch.push('Cobro '+money(p&&p.monto||0)+' a '+n.nombre)}
+    else if(dp<0)ch.push('Cuota quitada a '+n.nombre);
+    else ch.push('Cambio en '+n.nombre)});
+   if(ch.length===1)return ch[0];
+   return ch.length?ch.length+' cambios':'Cambio';
+  }catch(e){return 'Último cambio'}
+ }
+ function btnUndo(){var b=$('mj-undo');if(b){b.disabled=!SN.length;b.title=SN.length?SN[SN.length-1].label:'Nada para deshacer'}}
+ function envolver(){
+  var prev=window.saveClientes; if(typeof prev!=='function'||prev._mj) return;
+  var nuevo=function(c){
+   if(!LOCK){try{
+     var raw=lsGet('clientes_v1')||'[]', now=JSON.stringify(c);
+     if(raw!==now){var o=JSON.parse(raw);
+      SN.push({raw:raw,label:etiqueta(o,c),ts:Date.now()}); if(SN.length>8)SN.shift(); btnUndo()}
+   }catch(e){}}
+   if(!navigator.onLine) off.pend++;
+   return prev.apply(this,arguments);
+  }; nuevo._mj=true; window.saveClientes=nuevo;
+ }
+ window.mjDeshacer=function(){
+  var s=SN[SN.length-1]; if(!s){showToast('Nada para deshacer');return}
+  confirmarAccion('↩️ Deshacer',s.label+'\n\nTodo vuelve a como estaba antes de eso.','#2563eb',function(){
+   LOCK=true;try{window.saveClientes(JSON.parse(s.raw));SN.pop();window._jUltPago=null;window._datosHoy=null;
+    try{recalcularCuentas()}catch(e){} try{renderClientes()}catch(e){}
+    showToast('↩️ Deshecho: '+s.label)}catch(e){showToast('❌ No se pudo deshacer')}finally{LOCK=false;btnUndo()}
+  });
+ };
+
+ /* ═══ 12) BUSCADOR RÁPIDO ═══ */
+ window.mjBuscarAbrir=function(){var o=$('mj-buscar');o.style.display='flex';$('mj-q').value='';mjBuscarPintar();setTimeout(function(){$('mj-q').focus()},80)};
+ window.mjBuscarCerrar=function(){$('mj-buscar').style.display='none'};
+ function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+ window.mjBuscarPintar=function(){
+  var q=norm($('mj-q').value).trim(), box=$('mj-res'), cs=[];
+  try{cs=getClientes()}catch(e){}
+  var r=cs.filter(function(c){return !q||norm(c.nombre).indexOf(q)>-1||norm(c.cedula).indexOf(q)>-1||norm(c.apodo).indexOf(q)>-1}).slice(0,25);
+  box.innerHTML=r.length?r.map(function(c){return '<div class="mj-it" onclick="mjIr(\''+String(c.id).replace(/'/g,"\\'")+'\')"><div><b>'+String(c.nombre||'').replace(/</g,'&lt;')+'</b><small>'+(c.tipo||c.frecuencia||'')+(c.cedula?' · '+String(c.cedula).replace(/</g,'&lt;'):'')+'</small></div><div class="s">'+money(c.saldo||0)+'</div></div>'}).join(''):'<div style="padding:14px;text-align:center;color:#64748b;font:800 13px Nunito,sans-serif">No encontré a nadie</div>';
+ };
+ window.mjIr=function(id){
+  var c=getClientes().find(function(x){return String(x.id)===String(id)}); mjBuscarCerrar(); if(!c)return;
+  try{irA('clientes')}catch(e){}
+  var b=$('buscar-cliente'); if(b){b.value=c.nombre; try{renderClientes()}catch(e){}}
+  setTimeout(function(){var l=$('clientes-lista');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},150);
+ };
+
+ /* ═══ 14) AVISO SIN INTERNET ═══ */
+ var off={pend:0,t:null};
+ function ofl(){
+  var b=$('mj-offline'); if(!b)return; clearTimeout(off.t);
+  if(!navigator.onLine){b.className='';b.style.display='block';b.textContent='📴 Sin internet — sigue trabajando, se guarda en tu celular'+(off.pend?' ('+off.pend+' cambio'+(off.pend>1?'s':'')+' por subir)':'')}
+  else if(off.fue){b.className='ok';b.style.display='block';b.textContent='✅ Volvió el internet — subiendo tus cambios...';off.pend=0;
+   try{window.syncFirebase&&window.syncFirebase(false)}catch(e){} off.t=setTimeout(function(){b.style.display='none'},4000)}
+  else b.style.display='none';
+ }
+ window.addEventListener('offline',function(){off.fue=true;ofl()});
+ window.addEventListener('online',ofl);
+
+ /* ═══ 13) BLOQUEO CON PIN ═══ */
+ var PK='pin_app_v1', buf='';
+ function pinApp(){try{return localStorage.getItem(PK)||''}catch(e){return ''}}
+ function logueado(){return lsGet('cobrador_sesion')==='ok'}
+ function pts(){var p=document.querySelectorAll('#mj-pts .pt');for(var i=0;i<p.length;i++)p[i].className='pt'+(i<buf.length?' on':'')}
+ function lockMostrar(){ if(!pinApp())return; buf='';pts();$('mj-lock-msg').textContent='';$('mj-lock').style.display='flex';document.documentElement.classList.add('pin-lock')}
+ function lockQuitar(){$('mj-lock').style.display='none';document.documentElement.classList.remove('pin-lock')}
+ function tecla(k){
+  if(k==='<'){buf=buf.slice(0,-1);pts();return} if(buf.length>=4)return; buf+=k;pts();
+  if(buf.length===4){ if(buf===pinApp()){lockQuitar();window._mjUlt=Date.now()} else {var m=$('mj-lock-msg');m.textContent='PIN incorrecto';var p=$('mj-pts');p.classList.add('sh');setTimeout(function(){p.classList.remove('sh');buf='';pts()},400)} }
+ }
+ window.mjLockOlvide=function(){
+  var c=''; try{c=(JSON.parse(lsGet('cobrador_credenciales')||'{}').clave)||''}catch(e){}
+  var x=prompt('Escribe la CLAVE con la que entras a la app (usuario y clave) para quitar el PIN:');
+  if(x!==null&&String(x).trim()===String(c).trim()&&c){try{localStorage.removeItem(PK)}catch(e){} lockQuitar();showToast('PIN quitado. Pon uno nuevo en Ajustes');ajRender()}
+  else if(x!==null)$('mj-lock-msg').textContent='Esa clave no es'
+ };
+ (function(){var pad=$('mj-pad'),h='';['1','2','3','4','5','6','7','8','9','','0','<'].forEach(function(k){h+=k===''?'<span></span>':'<button onclick="mjTecla(\''+k+'\')">'+(k==='<'?'⌫':k)+'</button>'});pad.innerHTML=h})();
+ window.mjTecla=tecla;
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden){window._mjOculto=Date.now()}
+  else if(pinApp()&&logueado()&&window._mjOculto&&Date.now()-window._mjOculto>60000) lockMostrar();
+ });
+ if(pinApp()&&logueado()) lockMostrar(); else document.documentElement.classList.remove('pin-lock');
+
+ /* ═══ 8) COPIA AUTOMÁTICA DIARIA (7 días, dentro de la app) ═══ */
+ var DBN='mj_copias',idb=null;
+ function abrirDB(){return new Promise(function(ok,no){if(idb)return ok(idb);var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore('c',{keyPath:'fecha'})};r.onsuccess=function(){idb=r.result;ok(idb)};r.onerror=function(){no(r.error)}})}
+ function dbAll(){return abrirDB().then(function(d){return new Promise(function(ok){var q=d.transaction('c').objectStore('c').getAll();q.onsuccess=function(){ok((q.result||[]).sort(function(a,b){return b.fecha<a.fecha?-1:1}))};q.onerror=function(){ok([])}})})}
+ function dbPut(o){return abrirDB().then(function(d){return new Promise(function(ok,no){var t=d.transaction('c','readwrite');t.objectStore('c').put(o);t.oncomplete=ok;t.onerror=no})})}
+ function dbDel(f){return abrirDB().then(function(d){return new Promise(function(ok){var t=d.transaction('c','readwrite');t.objectStore('c').delete(f);t.oncomplete=ok})})}
+ function hoyK(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function armar(){
+  var pap={},gas={},man={};
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;
+   try{ if(k.indexOf('papeleria_renovaciones_')===0)pap[k]=JSON.parse(localStorage.getItem(k));
+    else if(k.indexOf('gastos_dia_')===0)gas[k]=JSON.parse(localStorage.getItem(k));
+    else if(k.indexOf('sup_manual_')===0)man[k]=JSON.parse(localStorage.getItem(k));}catch(e){}}
+  return {version:'3',fechaExportacion:new Date().toISOString(),clientes:JSON.parse(lsGet('clientes_v1')||'[]'),historial:JSON.parse(lsGet('hist_v3')||'[]'),historial_cedulas:JSON.parse(lsGet('historial_cedulas_v1')||'[]'),manuales:man,papelerias:pap,gastos:gas};
+ }
+ function hacerCopia(forzar,prefijo){
+  if(!window.indexedDB||!logueado())return Promise.resolve();
+  var f=(prefijo||'')+hoyK();
+  return dbAll().then(function(l){
+   if(!forzar&&l.some(function(x){return x.fecha===f}))return;
+   var d=armar(); if(!d.clientes.length)return;
+   return dbPut({fecha:f,ts:Date.now(),n:d.clientes.length,json:JSON.stringify(d)}).then(function(){return dbAll()}).then(function(l2){
+    l2.slice(7).forEach(function(x){dbDel(x.fecha)});try{ajRender()}catch(e){}});
+  }).catch(function(){});
+ }
+ window.mjCopiaAhora=function(){hacerCopia(true).then(function(){showToast('✅ Copia guardada')})};
+ window.mjCopiaBajar=function(f){dbAll().then(function(l){var x=l.find(function(y){return y.fecha===f});if(x)_entregarCopia('copia-auto-'+f+'.json',x.json,false)})};
+ window.mjCopiaRestaurar=function(f){
+  dbAll().then(function(l){var x=l.find(function(y){return y.fecha===f});if(!x)return;
+   confirmarAccion('♻️ Restaurar copia','Tus clientes vuelven a como estaban el '+f+' ('+x.n+' clientes).\n\nAntes se guarda una copia de cómo estás ahora.','#2563eb',function(){
+    hacerCopia(true,'antes-').then(function(){
+     var d=JSON.parse(x.json);
+     lsSet('clientes_v1',JSON.stringify(d.clientes));lsSet('hist_v3',JSON.stringify(d.historial||[]));lsSet('historial_cedulas_v1',JSON.stringify(d.historial_cedulas||[]));
+     ['manuales','papelerias','gastos'].forEach(function(g){Object.keys(d[g]||{}).forEach(function(k){lsSet(k,JSON.stringify(d[g][k]))})});
+     localStorage.setItem('backup_restaurado_ts',Date.now().toString());
+     showToast('✅ Restaurado, reiniciando...');setTimeout(function(){location.reload()},900)});
+   })});
+ };
+
+ /* ═══ TARJETA EN AJUSTES (PIN de la app + copias automáticas) ═══ */
+ function ajRender(){
+  var cont=$('ajustes-contenido'); if(!cont)return; var c=$('mj-aj');
+  if(!c){c=document.createElement('div');c.id='mj-aj';c.className='seccion';c.style.marginTop='14px';var pr=cont.querySelector('.seccion');pr&&pr.nextSibling?cont.insertBefore(c,pr.nextSibling):cont.appendChild(c)}
+  var tiene=!!pinApp();
+  dbAll().then(function(l){
+   c.innerHTML='<div class="seccion-titulo" style="background:linear-gradient(135deg,#050510,#0d0d2e)"><span style="color:#00ffff;letter-spacing:2px">🔐 BLOQUEO Y COPIAS</span></div><div style="padding:14px 16px;background:#050510;color:#cfe">'+
+   '<div style="font-size:13px;font-weight:900;color:#00ffff;margin-bottom:6px">🔒 PIN para abrir la app '+(tiene?'<span style="color:#00ff88">(activado)</span>':'<span style="color:#ff8">(apagado)</span>')+'</div>'+
+   '<div style="font-size:11px;color:#9bd;margin-bottom:8px;font-weight:700">Pide el PIN al abrir la app y cuando vuelves a ella después de 1 minuto.</div>'+
+   '<div style="display:flex;gap:8px"><input id="mj-npin" type="tel" maxlength="4" inputmode="numeric" placeholder="0000" style="flex:1;min-width:0;border:2px solid #00ffff66;border-radius:12px;padding:10px;font:900 22px Nunito,sans-serif;background:#0a0a1e;color:#00ffff;text-align:center" oninput="this.value=this.value.replace(/[^0-9]/g,\'\').slice(0,4)">'+
+   '<button onclick="mjPinGuardar()" style="padding:10px 14px;border:none;border-radius:12px;background:linear-gradient(135deg,#00ffff,#a855f7);color:#050510;font:900 14px Nunito,sans-serif">Guardar</button>'+(tiene?'<button onclick="mjPinQuitar()" style="padding:10px 12px;border:none;border-radius:12px;background:#7f1d1d;color:#fff;font:900 13px Nunito,sans-serif">Quitar</button>':'')+'</div>'+
+   '<div style="font-size:13px;font-weight:900;color:#00ffff;margin:16px 0 6px">💾 Copias automáticas (1 por día, últimos 7)</div>'+
+   (l.length?l.map(function(x){return '<div style="display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid #ffffff22;font:800 12px Nunito,sans-serif"><span style="flex:1">'+x.fecha+' · '+x.n+' clientes</span><button onclick="mjCopiaBajar(\''+x.fecha+'\')" style="border:none;border-radius:10px;padding:6px 9px;background:#1e3a8a;color:#fff;font:900 11px Nunito,sans-serif">⬇️</button><button onclick="mjCopiaRestaurar(\''+x.fecha+'\')" style="border:none;border-radius:10px;padding:6px 9px;background:#16a34a;color:#fff;font:900 11px Nunito,sans-serif">♻️ Restaurar</button></div>'}).join(''):'<div style="font-size:11px;color:#9bd">Todavía no hay copias. Se crea la primera sola.</div>')+
+   '<button onclick="mjCopiaAhora()" style="margin-top:10px;width:100%;padding:11px;border:none;border-radius:14px;background:#0ea5e9;color:#fff;font:900 13px Nunito,sans-serif">➕ Guardar copia ahora</button></div>';
+  });
+ }
+ window.mjPinGuardar=function(){var v=($('mj-npin').value||'');if(!/^\d{4}$/.test(v)){showToast('⚠️ El PIN debe ser de 4 números');return}try{localStorage.setItem(PK,v)}catch(e){}showToast('✅ PIN de la app guardado');ajRender()};
+ window.mjPinQuitar=function(){try{localStorage.removeItem(PK)}catch(e){}showToast('PIN quitado');ajRender()};
+ var oi=window.abrirPinAjustes; // refrescar la tarjeta cada vez que abren Ajustes
+ var _irA=window.irA; if(typeof _irA==='function'&&!_irA._mj){window.irA=function(p){var r=_irA.apply(this,arguments);if(p==='ajustes')setTimeout(ajRender,400);return r};window.irA._mj=true}
+
+ /* ═══ BOTONES EN LA CABECERA ═══ */
+ function botones(){
+  var bd=$('sync-status-badge'); if(!bd||$('mj-bs'))return;
+  var w=document.createElement('span');w.id='mj-bs';w.style.cssText='display:flex;gap:6px';
+  w.innerHTML='<button class="mj-btn" onclick="mjBuscarAbrir()">🔍</button><button class="mj-btn" id="mj-undo" onclick="mjDeshacer()" disabled>↩️</button>';
+  bd.parentNode.insertBefore(w,bd.nextSibling); btnUndo();
+ }
+ function iniciar(){botones();envolver();ofl();hacerCopia(false);if(pinApp()&&logueado()&&!window._mjPinVisto){window._mjPinVisto=1}}
+ setTimeout(iniciar,1200); setTimeout(iniciar,4000); setInterval(function(){botones();hacerCopia(false)},30*60*1000);
+ if(!navigator.onLine){off.fue=true;ofl()}
+})();
+</script>
+
+<style id="jarvis-v236-css">
+.mj-jb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mj-jb button{border:2px solid #2563eb;background:#fff;color:#1d4ed8;border-radius:999px;padding:6px 12px;font:900 13px 'Nunito',sans-serif;cursor:pointer}
+.mj-jb button.si{background:#16a34a;border-color:#16a34a;color:#fff}.mj-jb button.no{border-color:#dc2626;color:#dc2626}
+.mj-jb button[disabled]{opacity:.45}
+</style>
+<script id="jarvis-v236">
+(function(){
+ var N=function(t){return (typeof _jNorm==='function')?_jNorm(t):String(t||'').toLowerCase()};
+ function ls(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
+ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ var fm=function(n){try{return _jFm(n)}catch(e){return '$'+n}};
+
+ /* ── A) Preferencias: si siempre eliges el mismo "Daniel", lo recuerda ── */
+ function toks(s){return N(s).split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>=3})}
+ function aprender(word,id,n){ if(!word)return; var P=ls('jrv_pref_cli'); var p=P[word]; P[word]=(p&&p.id===id&&!n)?{id:id,n:(p.n||1)+1}:{id:id,n:n||1}; sv('jrv_pref_cli',P); }
+ var ob=window._jBuscar;
+ if(typeof ob==='function'&&!ob._mj){
+  var nb=function(texto){
+   var r=ob.apply(this,arguments);
+   try{ if(r.length>1){ var P=ls('jrv_pref_cli'), tk=toks(texto);
+     for(var i=0;i<tk.length;i++){ var p=P[tk[i]]; if(!p||p.n<2)continue;
+      var ok=r.every(function(c){return toks(c.nombre).indexOf(tk[i])>-1}); var pc=r.filter(function(c){return c.id===p.id})[0];
+      if(ok&&pc){ window._mjAuto={word:tk[i],nombre:pc.nombre,ts:Date.now()}; return [pc]; } } } }catch(e){}
+   return r;
+  }; nb._mj=true; window._jBuscar=nb;
+ }
+ function lst(A){ return A.ids||((A.paso==='cliente'||A.paso==='elegir')&&A.lista)||null; }
+ function palabraComun(A,k){ /* palabra que dijo y que comparten los candidatos */
+  try{ var cs=lst(A).map(function(id){return _jCliente(id)}).filter(Boolean), ch=cs[k]; if(!ch)return null;
+   var dicho=toks(A.texto||window._mjAsk||''); var w=toks(ch.nombre).filter(function(x){return dicho.indexOf(x)>-1&&cs.every(function(c){return toks(c.nombre).indexOf(x)>-1})});
+   return w[0]||null }catch(e){return null}
+ }
+
+ /* ── B) Frases propias ── */
+ function frases(){return ls('jrv_frases')}
+ function aplicarFrase(texto){
+  var F=frases(), t=N(texto).trim(), ks=Object.keys(F); if(!ks.length)return texto;
+  for(var i=0;i<ks.length;i++){ var k=ks[i]; if(t===k) return F[k]; if(t.indexOf(k+' ')===0) return F[k]+' '+texto.trim().slice(k.length+1); }
+  return texto;
+ }
+ function intentFrases(texto,t){
+  var m;
+  if((m=/^(?:jarvis )?(?:olvida|borra|quita|elimina)\w* (?:la )?frase (.{2,40})$/.exec(t))){
+   var F=frases(), k=m[1].replace(/["']/g,'').trim(); if(F[k]){delete F[k];sv('jrv_frases',F);return '🧽 Listo jefe, olvidé la frase "'+k+'".'} return '🤔 No tengo esa frase, jefe. Dime "qué frases sabes".'; }
+  if(/\b(que|cuales|mis|ver|lista de) frases\b|\bfrases que (tienes|sabes)\b/.test(t)){
+   var F2=frases(), ks=Object.keys(F2); return ks.length?'🧠 Frases que sé, jefe:\n'+ks.map(function(k){return '• "'+k+'" = '+F2[k]}).join('\n'):'🧠 Todavía no me has enseñado frases. Dime por ejemplo: cuando diga cierre, cuadra el día.'; }
+  m=/^(?:jarvis )?(?:cuando|si) (?:yo )?(?:te )?(?:diga|digo|escriba|escribo|dijera)\s+["“']?(.{2,40}?)["”']?[,:]?\s+(?:quiero que|haz|haces|hazme|ejecuta|ejecutes|significa|signifique|es|entiende|entiendas|tomalo como|toma eso como)\s*(?:que )?(?:lo mismo que |como )?["“']?(.{3,120}?)["”']?$/.exec(texto.trim().replace(/\s+/g,' ').replace(/[̀-ͯ]/g,function(c){return c}))
+   || /^["“']?(.{2,30}?)["”']? (?:significa|quiere decir|es lo mismo que) ["“']?(.{3,120}?)["”']?$/.exec(texto.trim());
+  if(m && (!/^["“']/.test(texto.trim()) && /^(?:cuando|si|jarvis)/.test(t) || /["“']/.test(m[1]) || m[1].split(' ').length<=2)){
+   var de=N(m[1]).replace(/["'“”]/g,'').trim(), a=m[2].trim().replace(/^(?:que )/i,'');
+   if(de.length<2||de===N(a)||/\d/.test(de)) return null;
+   if(/\b(cliente|apodo)\b/.test(de)) return null;
+   var G=frases(); G[de]=a; sv('jrv_frases',G);
+   return '🧠 Guardado, jefe: cuando digas "'+de+'" entiendo: '+a+'. Pruébame.';
+  }
+  return null;
+ }
+
+ /* ── C) Corrección: "no, era Daniel López" ── */
+ function intentCorreccion(texto,t,prev){
+  var m=/^(?:no|ay no|no jefe|perdon|perdona|uy no|error)[,.\s]*(?:(?:me equivoque|me equivoqué)[,.\s]*)?(?:era|es|fue|quise decir|queria decir|dije|me referia a|le dije a)\s+(?:a |al |el |la )?(.{3,})$/.exec(t);
+  if(!m) return null;
+  var U=window._mjUlt, up=window._jUltPago;
+  if(!U||!up||Date.now()-U.ts>10*60*1000||Date.now()-up.ts>10*60*1000) return null;
+  var cand=window._jBuscar(m[1]); if(cand.length!==1) return cand.length?'🤔 Hay varios así, jefe. Dime nombre y apellido.':'🤔 No encontré a ese cliente, jefe.';
+  var nuevo=cand[0], malo=_jCliente(up.id); if(malo&&malo.id===nuevo.id) return '👍 Ya estaba en '+nuevo.nombre+', jefe.';
+  var d=_jDeshacerIntent('deshaz','deshaz'); if(!d||d.indexOf('↩️')!==0) return d||null;
+  window._jForzar={id:nuevo.id,ts:Date.now()}; var r; try{ r=prev(U.texto); }finally{ window._jForzar=null; }
+  if(r&&typeof r.then==='function') return r;
+  var aprendi=''; try{ if(malo){ var comun=toks(malo.nombre).filter(function(w){return toks(nuevo.nombre).indexOf(w)>-1 && toks(m[1]).indexOf(w)>-1})[0]||toks(nuevo.nombre).filter(function(w){return toks(malo.nombre).indexOf(w)>-1})[0];
+    if(comun){ aprender(comun,nuevo.id,2); aprendi='\n🧠 Anoté que cuando dices "'+comun+'" casi siempre es '+nuevo.nombre+'. Ya aprendí.'; } } }catch(e){}
+  return '👍 Corregido, jefe.\n'+d.replace(/^↩️\s*/,'↩️ ')+'\n'+(r||'')+aprendi;
+ }
+
+ /* ── envoltura de _jAcciones ── */
+ var prevA=window._jAcciones;
+ if(typeof prevA==='function'&&!prevA._mj){
+  var nuevaA=function(texto){
+   var t=N(texto).trim(), A0=window._jAcc, k=-1;
+   try{
+    var x=intentFrases(texto,t); if(x){ window._jAcc=null; return x; }
+    x=intentCorreccion(texto,t,prevA); if(x){ window._jAcc=null; return x; }
+    texto=aplicarFrase(texto);
+    if(A0&&lst(A0)&&Date.now()-A0.ts<10*60*1000){ var mn=/^\s*(?:el |la |numero |#)?(\d{1,2})\s*$/.exec(t); if(mn) k=+mn[1]-1; }
+   }catch(e){ console.error(e); }
+   window._mjAuto=null;
+   var r=prevA.apply(this,arguments);
+   try{
+    if(k>=0&&A0&&lst(A0)&&k<lst(A0).length){ var w=palabraComun(A0,k); if(w) aprender(w,lst(A0)[k]); }
+    if(typeof r==='string'){
+     if(window._mjAuto&&Date.now()-window._mjAuto.ts<2000) r='👉 '+window._mjAuto.nombre+' (como siempre)\n'+r;
+     if(/varios parecidos|Hay varios/.test(r)&&k<0) window._mjAsk=texto;
+     if(/^✅/.test(r)&&window._jUltPago) window._mjUlt={texto:(k>=0&&window._mjAsk)?window._mjAsk:texto,ts:Date.now()};
+    }
+   }catch(e){}
+   return r;
+  }; nuevaA._mj=true; window._jAcciones=nuevaA;
+ }
+
+ /* ── D) Botones en el chat ── */
+ function enviar(txt){ var i=document.getElementById('orb-input'); if(!i)return; i.value=txt; try{orbIAEnviarMensaje()}catch(e){} }
+ window._mjEnviar=function(btn,txt){ var p=btn.parentNode; Array.prototype.forEach.call(p.querySelectorAll('button'),function(b){b.disabled=true}); enviar(txt); };
+ function botones(div){
+  try{
+   var A=window._jAcc; if(!A||!div||Date.now()-A.ts>10*60*1000)return; var bs=[], L=lst(A);
+   if(L) L.slice(0,8).forEach(function(id,i){var c=_jCliente(id); if(c) bs.push(['',(c.nombre.split(/\s+/).slice(0,3).join(' '))+' · '+fm(c.saldo||0),String(i+1)])});
+   else if((A.tipo==='nuevoCli'&&A.paso==='confirmar')||A.tipo==='voladoConf'||A.tipo==='bkRestaurar') bs=[['si','✅ Sí, hazlo','si'],['no','❌ No','no']];
+   if(!bs.length)return;
+   var ais=document.querySelectorAll('#orb-chat .orb-msg.ai:not(.typing)'); if(ais.length&&ais[ais.length-1]!==div)return;
+   Array.prototype.forEach.call(document.querySelectorAll('.mj-jb'),function(e){e.remove()});
+   var w=document.createElement('div'); w.className='mj-jb';
+   bs.forEach(function(b){var e=document.createElement('button');e.className=b[0];e.textContent=b[1];e.onclick=function(){window._mjEnviar(e,b[2])};w.appendChild(e)});
+   div.appendChild(w); try{_orbeScrollFinal()}catch(e){}
+  }catch(e){}
+ }
+ var ot=window._orbeTypewriter;
+ if(typeof ot==='function'&&!ot._mj){
+  var nt=function(el,text,done){ return ot.call(this,el,text,function(){ if(done)done(); botones(el); }); }; nt._mj=true; window._orbeTypewriter=nt;
+ }
+})();
+</script>
+
 </body>
 </html>
