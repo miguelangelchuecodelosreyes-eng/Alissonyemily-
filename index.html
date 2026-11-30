@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v237">
+<meta name="app-version" content="2026-11-28 v239">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6250,7 +6250,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v237';
+const APP_VERSION = '2026-11-28 v239';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18316,7 +18316,8 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
   function tit0(p){ return (p<0?'-':'')+fm(Math.abs(p)); }
   function mostrar(pleno,general){
     if(!on()||!window.Notification||Notification.permission!=='granted') return;
-    ult=[pleno,general];
+    ult=[pleno,general]; window._plenoUltArgs=[pleno,general];
+    var _plenoF=!!window._plenoForzar; window._plenoForzar=false;
     clearTimeout(tm); tm=setTimeout(function(){
       var hh=new Date(); var h=hh.getHours()%12||12, m=String(hh.getMinutes()).padStart(2,'0');
       var sem=semanalesHoy();
@@ -18325,9 +18326,10 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
       var cuerpo=l1;
       if(pre.lista.length) cuerpo+='\n💸 Préstamos de hoy:\n'+pre.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(pre.lista.length>8?'\n… y '+(pre.lista.length-8)+' más':'');
       if(sem.lista.length) cuerpo+='\n📅 Semanales de hoy:\n'+sem.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(sem.lista.length>8?'\n… y '+(sem.lista.length-8)+' más':'');
-      var _firma=tit0(pleno)+'|'+cuerpo;
-      if(window._plenoUltFirma===_firma && Date.now()-(window._plenoUltTs||0)<10*60*1000) return;
-      if(Date.now()-(window._plenoUltTs||0)<20000) return;
+      try{ if(window._mjPorHacer) cuerpo+=window._mjPorHacer(); }catch(e){}
+      var _forz=_plenoF; var _firma=tit0(pleno)+'|'+cuerpo;
+      if(!_forz && window._plenoUltFirma===_firma && Date.now()-(window._plenoUltTs||0)<10*60*1000) return;
+      if(!_forz && Date.now()-(window._plenoUltTs||0)<20000) return;
       window._plenoUltFirma=_firma; window._plenoUltTs=Date.now();
       cuerpo+='\nActualizado '+h+':'+m;
       var tit='🎯 Pleno '+(pleno<0?'-':'')+fm(Math.abs(pleno)), op={body:cuerpo,tag:'pleno-dia',renotify:false,silent:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',actions:[{action:'reply',type:'text',title:'💬 Escríbele a Jarvis',placeholder:'Pregúntale a Jarvis…'},{action:'jarvis',title:'🤖 Abrir Jarvis'}]};
@@ -18743,6 +18745,89 @@ html.pin-lock #app,html.pin-lock #pantalla-login{visibility:hidden!important}
  if(typeof ot==='function'&&!ot._mj){
   var nt=function(el,text,done){ return ot.call(this,el,text,function(){ if(done)done(); botones(el); }); }; nt._mj=true; window._orbeTypewriter=nt;
  }
+})();
+</script>
+
+<script id="recordatorios-v238">
+(function(){
+ var N=function(t){return _jNorm(t)};
+ function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+ function refrescar(){ try{ if(window._plenoUltArgs&&window._plenoNotif){ window._plenoForzar=true; window._plenoNotif.apply(null,window._plenoUltArgs); } else if(typeof recalcularCuentas==='function'){ window._plenoForzar=true; recalcularCuentas(); } }catch(e){} }
+ function marcarOk(id){ try{ _jRecSet(_jRecGet().map(function(x){return x.id===id?Object.assign({},x,{ok:true,hecho:true}):x})); }catch(e){} refrescar(); }
+
+ /* sonido de alarma (si la app está abierta) */
+ function pitar(){ try{ var C=new (window.AudioContext||window.webkitAudioContext)(), t=C.currentTime;
+  for(var i=0;i<8;i++){ var o=C.createOscillator(), g=C.createGain(); o.type='square'; o.frequency.value=(i%2)?880:660;
+   g.gain.setValueAtTime(.0001,t+i*.4); g.gain.exponentialRampToValueAtTime(.28,t+i*.4+.03); g.gain.exponentialRampToValueAtTime(.0001,t+i*.4+.36);
+   o.connect(g); g.connect(C.destination); o.start(t+i*.4); o.stop(t+i*.4+.38); }
+  setTimeout(function(){try{C.close()}catch(e){}},4000); }catch(e){} }
+
+ /* al llegar la hora: sonido + notificación con sonido/vibración + queda "por hacer" hasta marcarlo */
+ var od=window._jRecDisparar;
+ if(typeof od==='function'&&!od._mj){
+  var nd=function(r,tarde){
+   var x=od.apply(this,arguments);
+   try{ r.hecho=true; pitar(); }catch(e){}
+   try{
+    var b=document.getElementById('jrv-rec-banner');
+    if(b&&b.children[2]){
+     var bt=b.children[2].children; var oSnooze=bt[1].onclick;
+     bt[0].textContent='✅ Hecho'; bt[0].onclick=function(){ marcarOk(r.id); b.remove(); try{_jarvisCallIarStop()}catch(e){} };
+     bt[1].onclick=function(){ marcarOk(r.id); if(oSnooze) oSnooze.call(this); refrescar(); };
+    }
+   }catch(e){}
+   try{
+    if(window.Notification&&Notification.permission==='granted'&&document.hidden&&navigator.serviceWorker){
+     var d=new Date(r.ts), hh=d.getHours()%12||12, mm=String(d.getMinutes()).padStart(2,'0'), ap=d.getHours()>=12?'p. m.':'a. m.';
+     navigator.serviceWorker.ready.then(function(reg){ reg.showNotification('⏰ Ya es la hora, jefe',{body:cap(_jRecTercera(r.texto))+' ('+hh+':'+mm+' '+ap+')',tag:'jrv-rec-'+r.id,silent:false,vibrate:[400,150,400,150,700],requireInteraction:true,renotify:true,icon:'icon-192.png',badge:'icon-192.png'}); });
+    }
+   }catch(e){}
+   refrescar(); return x;
+  }; nd._mj=true; window._jRecDisparar=nd;
+ }
+ ['_jRecCrear','_jRecBorrar'].forEach(function(n){ var o=window[n]; if(typeof o==='function'&&!o._mj){ var w=function(){ var r=o.apply(this,arguments); refrescar(); return r; }; w._mj=true; window[n]=w; } });
+
+ /* Jarvis: "programa…", "ya fui donde X", y un "sí" suelto */
+ var pa=window._jAcciones;
+ if(typeof pa==='function'&&!pa._mj2){
+  var na=function(texto){
+   var t=N(texto).trim();
+   try{
+    if(/\b(program\w*|agend\w*|alarma|ponme (un )?recordatorio|pon(me)? (un )?recordatorio)\b/.test(t) && (/\ba las? \d|\bmedio ?dia\b|\ben (\d{1,3}|una|media|dos|tres) (minutos?|horas?)\b/.test(t)) && !/gasto|renov/.test(t)){
+      var lim=String(texto).replace(/^\s*(?:jarvis[, ]*)?(?:por favor[, ]*)?(?:program\w*|agend\w*|ponme|pon)\s+(?:un |una )?(?:recordatorio|alarma)?\s*(?:de |para |que )?(?:que )?(?:yo )?(?:tengo que |debo |me toca )?/i,'').trim();
+      var r=_jRecCrear('recuérdame '+(lim||texto)); if(r){ window._jAcc=null; return r; }
+    }
+    var m=/^(?:ya |listo[, ]*)?(?:fui|hice|cobre|pase|llegue|termine|cumpli|visite|le cobre)\b(.*)$/.exec(t);
+    if(m){ var ws=N(m[1]).split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>=4&&!/^(donde|para|ahora|hoy|cobrarle|cobrar)$/.test(w)});
+      var pend=_jRecGet().filter(function(x){return !x.ok}); var hit=pend.filter(function(x){var tx=N(x.texto); return ws.some(function(w){return tx.indexOf(w)>-1})});
+      if(hit.length===1){ marcarOk(hit[0].id); return '✅ Listo jefe, taché: “'+cap(_jRecTercera(hit[0].texto))+'”.'; }
+      if(!ws.length&&pend.length===1){ marcarOk(pend[0].id); return '✅ Listo jefe, taché: “'+cap(_jRecTercera(pend[0].texto))+'”.'; } }
+    if(/^(si|sí|dale|ok|vale|gracias|listo|perfecto)[.!]?$/.test(t) && !window._jAcc && !window._jRuta) return '👍 Listo, jefe.';
+   }catch(e){ console.error(e); }
+   return pa.apply(this,arguments);
+  }; na._mj2=true; na._mj=true; window._jAcciones=na;
+ }
+
+ /* notificación G: lista "Por hacer" */
+ window._mjPorHacer=function(){
+  try{ var fin=new Date(); fin.setHours(23,59,59,999);
+   var l=_jRecGet().filter(function(r){return !r.ok&&r.ts<=fin.getTime()}).sort(function(a,b){return a.ts-b.ts}).slice(0,6);
+   if(!l.length) return '';
+   return '\n📝 Por hacer:\n'+l.map(function(r){var d=new Date(r.ts),hh=d.getHours()%12||12,mm=String(d.getMinutes()).padStart(2,'0'),ap=d.getHours()>=12?'p. m.':'a. m.';
+     return (r.ts<Date.now()-60000?'⚠️':'☐')+' '+hh+':'+mm+' '+ap+' '+cap(_jRecTercera(r.texto))}).join('\n');
+  }catch(e){return ''}
+ };
+})();
+</script>
+
+<script id="meta-refresco-v239">
+(function(){
+ var tm=null;
+ function ref(){ clearTimeout(tm); tm=setTimeout(function(){ try{ if(typeof _metaRender==='function') _metaRender(); }catch(e){} },250); }
+ function env(){ var p=window.saveClientes; if(typeof p!=='function'||p._mjm) return;
+  var n=function(){ var r=p.apply(this,arguments); ref(); return r; }; n._mjm=true; for(var k in p){try{n[k]=p[k]}catch(e){}} window.saveClientes=n; }
+ setTimeout(env,2500); setTimeout(env,6000);
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden) ref(); });
 })();
 </script>
 
