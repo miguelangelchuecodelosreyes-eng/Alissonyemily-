@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v236">
+<meta name="app-version" content="2026-11-28 v237">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6250,7 +6250,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v236';
+const APP_VERSION = '2026-11-28 v237';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -10196,6 +10196,12 @@ function abrirPanelDiagnostico() {
       const tamañoMB = (jsonStr.length / 1024 / 1024).toFixed(2);
       addLog('📊 Tamaño: ' + tamañoMB + ' MB');
       if (jsonStr.length > 10 * 1024 * 1024) addLog('⚠️ Datos >10MB, puede haber problemas');
+      const _sig = usuarioKey + '|' + jsonStr.replace(/"fecha_backup":"[^"]*"/, '');
+      if (!forzado && !_syncPendiente && window._lastSyncSig === _sig) {
+        addLog('⏭️ Sin cambios desde la última subida — no se gasta internet');
+        actualizarIndicadorSync('ok');
+        return true;
+      }
       const rutaFirebase = 'usuarios/' + usuarioKey;
       actualizarIndicadorSync('syncing');
       try {
@@ -10209,6 +10215,7 @@ function abrirPanelDiagnostico() {
         }
       } catch (e) { addLog('⚠️ No se pudo verificar fecha: ' + e.message); }
       await set(ref(db, rutaFirebase), backup);
+      window._lastSyncSig = _sig;
       _syncReintentos = 0;
       _syncPendiente = false;
       actualizarIndicadorSync('ok');
@@ -18306,6 +18313,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
     }catch(e){}
     return out;
   }
+  function tit0(p){ return (p<0?'-':'')+fm(Math.abs(p)); }
   function mostrar(pleno,general){
     if(!on()||!window.Notification||Notification.permission!=='granted') return;
     ult=[pleno,general];
@@ -18317,6 +18325,10 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
       var cuerpo=l1;
       if(pre.lista.length) cuerpo+='\n💸 Préstamos de hoy:\n'+pre.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(pre.lista.length>8?'\n… y '+(pre.lista.length-8)+' más':'');
       if(sem.lista.length) cuerpo+='\n📅 Semanales de hoy:\n'+sem.lista.slice(0,8).map(function(x){ return '• '+x.n+' '+fm(x.q); }).join('\n')+(sem.lista.length>8?'\n… y '+(sem.lista.length-8)+' más':'');
+      var _firma=tit0(pleno)+'|'+cuerpo;
+      if(window._plenoUltFirma===_firma && Date.now()-(window._plenoUltTs||0)<10*60*1000) return;
+      if(Date.now()-(window._plenoUltTs||0)<20000) return;
+      window._plenoUltFirma=_firma; window._plenoUltTs=Date.now();
       cuerpo+='\nActualizado '+h+':'+m;
       var tit='🎯 Pleno '+(pleno<0?'-':'')+fm(Math.abs(pleno)), op={body:cuerpo,tag:'pleno-dia',renotify:false,silent:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',actions:[{action:'reply',type:'text',title:'💬 Escríbele a Jarvis',placeholder:'Pregúntale a Jarvis…'},{action:'jarvis',title:'🤖 Abrir Jarvis'}]};
       try{
