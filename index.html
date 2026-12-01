@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v245">
+<meta name="app-version" content="2026-11-28 v246">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6264,7 +6264,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v245';
+const APP_VERSION = '2026-11-28 v246';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -17209,6 +17209,17 @@ function lupaClickItem(id){
   try{ var c=(getClientes()||[]).find(function(x){return x.id===id;}); if(window.UPG&&UPG.pushReciente) UPG.pushReciente(id,(c&&c.nombre)||''); }catch(e){}
   lupaResumenCliente(id);
 }
+function _lrPagar(id){
+  var m=parseFloat((document.getElementById('lr-monto')||{}).value)||0;
+  if(m<=0){ showToast('⚠️ Ingresa un valor mayor a 0'); return; }
+  var c=(getClientes()||[]).find(function(x){return x.id===id;}); if(!c) return;
+  var idEl=c.volado?'vcuota-'+id:'cuota-input-'+id, fn=c.volado?registrarCuotaVolada:pagarCuota;
+  var el=document.getElementById(idEl), tmp=null;
+  if(!el){ tmp=document.createElement('input'); tmp.id=idEl; tmp.style.display='none'; document.body.appendChild(tmp); el=tmp; }
+  el.value=m;
+  try{ fn(id); }finally{ if(tmp) tmp.remove(); }
+  lupaResumenCliente(id);
+}
 function lupaResumenCliente(id){
   var c=(getClientes()||[]).find(function(x){return x.id===id;});
   if(!c) return;
@@ -17223,9 +17234,9 @@ function lupaResumenCliente(id){
     if(isNaN(d)) return f;
     return dias[d.getDay()]+' '+p[2]+' '+meses[d.getMonth()]+' '+p[0];
   };
-  var prestamo=c.prestamo||0, saldo=c.saldo||0, capital=c.capital||0;
+  var prestamo=c.prestamo||0, saldo=c.volado?(c.saldoPerdido||c.saldo||0):(c.saldo||0), capital=c.capital||0;
   var interes=c.interes!=null?c.interes:Math.max(0,prestamo-capital);
-  var dado=Math.max(0,prestamo-saldo);
+  var dado=(c.pagos||[]).reduce(function(a,p){return a+(p.monto||0);},0); if(!dado) dado=Math.max(0,prestamo-saldo);
   var pagos=(c.pagos||[]).slice().sort(function(a,b){return String(b.fecha||'')>String(a.fecha||'')?1:-1;});
   var desde=c.fechaRenovacion||c.fechaCreado||'';
   var fila=function(lbl,val,col,big){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:'+(big?'12':'8')+'px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="color:rgba(255,255,255,.65);font-weight:700;font-size:13px">'+lbl+'</span><span style="color:'+(col||'white')+';font-weight:900;font-size:'+(big?'22':'15')+'px">'+val+'</span></div>';};
@@ -17254,7 +17265,8 @@ function lupaResumenCliente(id){
     +'</div>'
     +'<div style="color:#c4b5fd;font-size:12px;font-weight:900;letter-spacing:1.5px;margin:4px 2px 8px">📋 ABONOS ('+pagos.length+')</div>'
     +lista
-    +'<button onclick="(function(){var a=document.getElementById(\'lupa-resumen\');if(a)a.remove();lupaIrACliente(\''+c.id+'\');})()" style="width:100%;margin-top:14px;padding:14px;border:none;border-radius:18px;background:linear-gradient(135deg,#a855f7,#ec4899);color:white;font-family:Nunito,sans-serif;font-size:15px;font-weight:900;cursor:pointer">💵 Ir al cliente / Cobrar</button>'
+    +(saldo>0?'<div style="display:flex;gap:8px;margin-top:14px"><input id="lr-monto" type="number" inputmode="numeric" placeholder="Cuota $" value="'+(c.cuotaSugerida>0?Math.min(c.cuotaSugerida,saldo):'')+'" style="flex:1;min-width:0;padding:13px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:white;font-size:18px;font-weight:900;font-family:Nunito,sans-serif"><button onclick="_lrPagar(\''+c.id+'\')" style="padding:13px 18px;border:none;border-radius:16px;background:linear-gradient(135deg,#16a34a,#22c55e);color:white;font-family:Nunito,sans-serif;font-size:15px;font-weight:900;cursor:pointer">✅ Anotar cuota</button></div>':'')
+    +'<button onclick="(function(){var a=document.getElementById(\'lupa-resumen\');if(a)a.remove();lupaIrACliente(\''+c.id+'\');})()" style="width:100%;margin-top:10px;padding:11px;border:none;border-radius:16px;background:rgba(255,255,255,.12);color:white;font-family:Nunito,sans-serif;font-size:13px;font-weight:900;cursor:pointer">Ir a la tarjeta del cliente</button>'
     +'</div>';
   document.body.appendChild(ov);
 }
@@ -18908,12 +18920,12 @@ body:has(#pantalla-clientes.activa) #cl-fab{display:flex}
 #cl-menu button:last-child{border-bottom:0}
 body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:150px}
 </style>
-<div id="cl-menu"><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
+<div id="cl-menu"><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
 <button id="cl-fab" onclick="clMenu()">⋯</button>
 <script id="menu-clientes-js">
 (function(){
  var $=function(i){return document.getElementById(i)};
- window.clMenu=function(v){var m=$('cl-menu'); if(!m)return; m.style.display=(v===0||(v===undefined&&m.style.display==='block'))?'none':'block'};
+ window.clMenu=function(v){var m=$('cl-menu'); if(!m)return; m.style.display=(v===0||(v===undefined&&m.style.display==='block'))?'none':'block'; try{var l=$('cl-vista-lbl'),b=document.getElementById('btn-vista-compacta'); if(l&&b) l.textContent=b.textContent.replace(/^\S+\s*/,'');}catch(e){}};
  window.clAbrir=function(v){var p=$('pantalla-clientes'); if(!p)return; p.classList[v?'add':'remove']('cl-abierto'); pintar()};
  window.clTogglePanel=function(){var p=$('pantalla-clientes'); if(p) clAbrir(!p.classList.contains('cl-abierto'))};
  function pintar(){
@@ -18929,6 +18941,7 @@ body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:150px}
  document.addEventListener('click',function(e){var m=$('cl-menu'); if(m&&m.style.display==='block'&&!e.target.closest('#cl-menu')&&!e.target.closest('#cl-fab')) m.style.display='none'});
 })();
 </script>
+<style id="vista-v246">#btn-vista-compacta,.clientes-header .btn-nuevo-cliente{display:none!important}</style>
 <style id="menu-hamb-v243">
 #app .nav-tabs{display:none!important}
 #mn-burger{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);display:flex;flex-direction:column;gap:5px;justify-content:center;align-items:center;cursor:pointer;flex:none;margin-right:10px;padding:0}
