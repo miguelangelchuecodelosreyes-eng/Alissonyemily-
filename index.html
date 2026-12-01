@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v244">
+<meta name="app-version" content="2026-11-28 v245">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -4863,12 +4863,25 @@ function eliminarSinCedula(id){
   showToast('🗑️ Cliente eliminado (sin historial)');
 }
 
+function _waEsMujer(c){
+  if(c.genero==='M') return true; if(c.genero==='H') return false;
+  var n=String(c.nombre||'').trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var mu=['carmen','luz','beatriz','ruth','mercedes','yuliet','yurani','leidy','leidi','johanny','yorley','maryuri','dalis','dayanis','ingrid','esther','noemi','raquel','judith','nohora','yenny','jenny','yeni','karen','lizeth','liseth','paola','nury','nuri','sandy','shirley','yaneth','janeth','marisol','rocio','pilar','soledad','consuelo','lucero','milady','maribel','yesenia','yomaira','yohana'];
+  var ho=['josua','joshua','elias','jose','luca','nicolas','tomas','matias','andrea_h'];
+  if(mu.indexOf(n)>=0) return true; if(ho.indexOf(n)>=0) return false;
+  return /a$/.test(n);
+}
+function _waMsgCobro(c){
+  var h=new Date().getHours(), sal=h<12?'Buenos días':(h<19?'Buenas tardes':'Buenas noches');
+  var nom=String(c.nombre||'').trim().split(/\s+/)[0]; nom=nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase();
+  var ini=_waEsMujer(c)?(sal+' Señora '+nom+','):(sal+', qué más compa,');
+  return ini+' pendiente con la transferencia'+(h<12?' temprano':'')+'\nNEKI\n3011724172\nMIG... CH...\nAtento a la transferencia';
+}
 function compartirClienteWA(id){
   const c=getClientes().find(x=>x.id===id);
   if(!c)return;
   if(!c.tel){ showToast('⚠️ Este cliente no tiene teléfono guardado'); return; }
-  const pagado=c.prestamo-c.saldo;
-  const texto=`Hola ${c.nombre}, su saldo pendiente es *${fmt(c.saldo)}*. Ha abonado *${fmt(pagado)}* de *${fmt(c.prestamo)}*. Gracias 🙏`;
+  const texto=_waMsgCobro(c);
   window.location.href='https://api.whatsapp.com/send?phone=57'+c.tel.replace(/\D/g,'')+  '&text='+encodeURIComponent(texto);
 }
 
@@ -6251,7 +6264,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v244';
+const APP_VERSION = '2026-11-28 v245';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18895,7 +18908,7 @@ body:has(#pantalla-clientes.activa) #cl-fab{display:flex}
 #cl-menu button:last-child{border-bottom:0}
 body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:150px}
 </style>
-<div id="cl-menu"><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
+<div id="cl-menu"><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
 <button id="cl-fab" onclick="clMenu()">⋯</button>
 <script id="menu-clientes-js">
 (function(){
