@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v249">
+<meta name="app-version" content="2026-11-28 v251">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6265,7 +6265,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v249';
+const APP_VERSION = '2026-11-28 v251';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -13436,6 +13436,8 @@ async function _jAgenteRun(texto,prov){
   const K=_jAgKeys(), H=_jAgHerramientas(), ctx={pendiente:false,ordenes:[]};
   const hoy=new Date(), dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   const sis='Eres JARVIS, el asistente del cobrador de la app "Alisson & Emily" (Colombia). Hablas español informal y le dices "jefe". Respondes SOLO lo necesario, corto, sin relleno ni frases como "dime si necesitas algo".\n'
+   +'REGLA IMPORTANTE: tú NO puedes registrar pagos ni modificar datos en esta conversación. NUNCA digas que anotaste, registraste, cobraste o ingresaste algo, ni inventes saldos. Si el usuario da una orden de pago que no quedó clara, pídele que la diga así: "métele 30 a Eduardo" (varias a la vez: "30 a Eduardo y 15 a Ana").\n'
+   +'PERSONALIDAD: eres suelto, divertido y espontáneo, como un parcero de confianza (sin exagerar ni ser grosero). Puedes soltar un chiste corto o un comentario simpático (máx. una frase) y usar algún emoji, pero SIEMPRE con los números y datos exactos y sin inventar nada. Si no entiendes algo, dilo con gracia, por ejemplo: "Disculpa jefe, es que apenas estoy aprendiendo el lenguaje humano 🤖 ¿me lo dices de otra forma?".\n'
    +'Hoy es '+dias[hoy.getDay()]+' '+_jIso(hoy)+'. Fecha de trabajo activa: '+getFechaActiva()+'. Los montos de la app están en MILES de pesos ("30" = 30 mil; "20 lucas" = 20; "1 millón" = 1000).\n'
    +'DIALECTO colombiano y errores de voz/escritura: "cuando debe"/"cuanto debe" = CUÁNTO debe (saldo); "a dado" = ha dado; "lucas" = miles; "plata/billete/mono" = dinero; "parce/llave/mano" = relleno; "fiao" = fiado; "cuadre" = cuentas del día; "pa" = para; "q" = que. Si el mensaje es corto y sin cliente ("y cuánto debe", "y la cuota", "y ese?") se refiere al ÚLTIMO cliente de la charla. "Y Fulano" repite la pregunta anterior con ese cliente. Prefiere interpretar con sentido antes que preguntar.\n'
    +'Tú NO inventas números ni datos: los obtienes con las herramientas. Para hacer cualquier cosa usas ejecutar_orden con una frase del catálogo y el nombre COMPLETO del cliente (búscalo antes con buscar_clientes si no lo tienes exacto).\n'
@@ -13751,6 +13753,7 @@ function _jAliasIntent(texto,t){
 function _jMultiPartir(texto){
   if(!/^\s*[\p{L}\d$]/u.test(texto)) return null;
   if(window._jAcc && Date.now()-window._jAcc.ts<15*60*1000) return null;
+  { const _pm=_jParesMonto(texto); if(_pm) return _pm; }
   const piezas=texto.split(/\s*(?:(?<!\d),|,(?!\d)|;|\s+y luego\s+|\s+luego\s+|\s+despu[eé]s\s+|\s+tambi[eé]n\s+|\s+adem[aá]s\s+|\s+y (?=(?:m[eé]t\w*|ingres\w*|ponle|pon|cobr\w*|anot\w*|registr\w*|abon\w*|apunt\w*|dime|dame|muestr\w*|cu[aá]nto|borra\w*|anula\w*|deshaz\w*|guarda\w*|imprim\w*|\$?\d)))\s*/i).filter(x=>x&&x.trim());
   if(piezas.length<2) return null;
   const ACT=/^(?:y\s+)?(?:met\w*|ingres\w*|ponle|pon|cobr\w*|anot\w*|registr\w*|abon\w*|apunt\w*|dime|dame|muestr\w*|cu[aá]nto|cu[aá]ntos|borra\w*|anula\w*|deshaz\w*|guarda\w*|imprim\w*|sum\w*|rest\w*)\b/i;
@@ -13764,12 +13767,30 @@ function _jMultiPartir(texto){
     segs[segs.length-1]+=' '+p; /* sigue hablando de lo mismo (ej. nombre con "y") */
   });
   const cmd=segs.filter(sg=>ACT.test(_jNorm(sg))||/^\$?\d/.test(sg));
-  return (segs.length>=2 && cmd.length>=2)?segs:null;
+  const _r0=(segs.length>=2 && cmd.length>=2)?segs:null;
+  return _r0||_jParesMonto(texto);
+}
+function _jParesMonto(texto){
+  var t0=String(texto||'').trim().replace(/^(?:m[eé]t\w*|ingres\w*|ponle(?:s)?|pon|cobr\w*|abon\w*|anot\w*|registr\w*)\s+(?:les?\s+)?(?:(?:la|las)\s+)?(?:cuotas?\s+)?/i,'');
+  var re=/(\$?\d+(?:[.,]\d{3})*)\s*(?:mil\b)?\s*(?:pesos\s+)?(?:(?:a|al|para)\s+(?:(?:la|el)\s+)?)?([^\d,;]+?)(?=\s+y\s+\$?\d|\s*[,;]\s*|\s+\$?\d|\s*$)/giu;
+  var ms=[],m; while((m=re.exec(t0))){ ms.push([m[1],m[2].trim().replace(/\s+y$/i,'')]); }
+  if(ms.length<2) return null;
+  if(t0.replace(re,'').replace(/\s*(?:y|,|;)\s*/gi,'').trim()!=='') return null;
+  var segs=[],prev='';
+  for(var i=0;i<ms.length;i++){
+    var amt=ms[i][0].replace(/[$\s]/g,''), nm=ms[i][1];
+    if(!nm) return null;
+    var sg=/^(?:cliente\s+|clienta\s+)?que sigue(?:\s+(?:despu[eé]s|luego)\s+de\s+(.+))?$/i.exec(nm);
+    if(sg){ var ref=(sg[1]||prev||'').trim(); if(!ref) return null; segs.push('metele '+amt+' a la clienta que sigue despues de '+ref); prev=ref; continue; }
+    if(!_jBuscar(nm).length) return null;
+    segs.push('metele '+amt+' a '+nm); prev=nm;
+  }
+  return segs;
 }
 function _jMultiEjecutar(segs){
   const out=[]; let pausa=null;
   for(let i=0;i<segs.length;i++){
-    let r; try{ r=_jAcciones1(segs[i]); }catch(e){ r='⚠️ No pude con esta: '+segs[i]; }
+    let r; try{ window._jEnMulti=1; r=(typeof window._jAcciones==='function'?window._jAcciones:_jAcciones1)(segs[i]); if(r&&typeof r.then==='function') r=null; }catch(e){ r='⚠️ No pude con esta: '+segs[i]; } finally{ window._jEnMulti=0; }
     if(r===null||r===undefined){ out.push((i+1)+') 🤔 No entendí: "'+segs[i]+'"'); continue; }
     if(typeof r!=='string') r=String(r);
     out.push((i+1)+') '+(/^✅/.test(r)?r.split('\n')[0]:r.replace(/\n{2,}/g,'\n')));
@@ -14577,7 +14598,7 @@ async function _orbeChatResponder(){
   }
 
   // Llamada real a Claude
-  const sistema = `Eres el asistente IA del cobrador en la app "Alisson & Emily". Hablas español, cercano, con emojis moderados. Tus respuestas son CORTAS (máx 5 frases) y accionables.${window._jBrief?' MODO VOZ: responde en MÁXIMO 2 frases cortas, sin listas ni emojis, como si hablaras.':''} Usa los datos en vivo del usuario:
+  const sistema = `Eres el asistente IA del cobrador en la app "Alisson & Emily". Hablas español, cercano, con emojis moderados. REGLA IMPORTANTE: tú NO puedes registrar pagos ni modificar datos en esta conversación. NUNCA digas que anotaste, registraste, cobraste o ingresaste algo, ni inventes saldos. Si el usuario da una orden de pago que no quedó clara, pídele que la diga así: "métele 30 a Eduardo" (varias a la vez: "30 a Eduardo y 15 a Ana"). Tus respuestas son CORTAS (máx 5 frases) y accionables.${window._jBrief?' MODO VOZ: responde en MÁXIMO 2 frases cortas, sin listas ni emojis, como si hablaras.':''} Usa los datos en vivo del usuario:
 
 ${String(ctx||'').slice(0,5000)}
 
@@ -18350,6 +18371,9 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
   function tit0(p){ return (p<0?'-':'')+fm(Math.abs(p)); }
   function mostrar(pleno,general){
     if(!on()||!window.Notification||Notification.permission!=='granted') return;
+    try{ var _sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+      if(_sa){ localStorage.setItem('ae_inst_ts',String(Date.now())); }
+      else if(Date.now()-(parseInt(localStorage.getItem('ae_inst_ts'))||0)<3*86400000 && !window._plenoForzar) return; }catch(e){}
     ult=[pleno,general]; window._plenoUltArgs=[pleno,general];
     var _plenoF=!!window._plenoForzar; window._plenoForzar=false;
     clearTimeout(tm); tm=setTimeout(function(){
@@ -18837,7 +18861,7 @@ html.pin-lock #app,html.pin-lock #pantalla-login{visibility:hidden!important}
       var pend=_jRecGet().filter(function(x){return !x.ok}); var hit=pend.filter(function(x){var tx=N(x.texto); return ws.some(function(w){return tx.indexOf(w)>-1})});
       if(hit.length===1){ marcarOk(hit[0].id); return '✅ Listo jefe, taché: “'+cap(_jRecTercera(hit[0].texto))+'”.'; }
       if(!ws.length&&pend.length===1){ marcarOk(pend[0].id); return '✅ Listo jefe, taché: “'+cap(_jRecTercera(pend[0].texto))+'”.'; } }
-    if(/^(si|sí|dale|ok|vale|gracias|listo|perfecto)[.!]?$/.test(t) && !window._jAcc && !window._jRuta) return '👍 Listo, jefe.';
+    if(/^(si|sí|dale|ok|vale|gracias|listo|perfecto)[.!]?$/.test(t) && !window._jAcc && !window._jRuta) return /^(gracias)/.test(t)?'¡Con gusto, jefe! 😎':(/^(si|sí|dale|ok)/.test(t)?'🙈 Jefe, no tengo nada pendiente por confirmar. Dime la orden y la hago.':'👍 Listo, jefe.');
    }catch(e){ console.error(e); }
    return pa.apply(this,arguments);
   }; na._mj2=true; na._mj=true; window._jAcciones=na;
@@ -19092,6 +19116,85 @@ window.plenoNotifProbar=function(){
   try{ if(window._plenoNotif) window._plenoNotif(a[0],a[1]); }catch(e){}
   showToast('🔔 Enviada. Baja la barra de notificaciones. (SW: '+(sw?'ok':'sin activar')+')');
 };
+</script>
+
+<script id="jarvis-personalidad-v250">
+(function(){
+ var NO=[
+  'Disculpa jefe, es que no entiendo… apenas estoy aprendiendo el lenguaje humano y las interacciones 🤖',
+  'Uy jefe, ahí me perdí 😅 apenas estoy aprendiendo el lenguaje humano y sus cosas raras.',
+  'Jefe, mi cerebro de robot no procesó eso 🤖💭 sigo aprendiendo cómo hablan los humanos.',
+  'Perdón jefe 🙈 todavía estoy en la escuela de lenguaje humano, no te capté.',
+  'Ay jefe, no te cogí esa 😬 apenas estoy aprendiendo las interacciones humanas.'
+ ];
+ var OK=['✅ Listo jefe,','✅ Hecho, jefe 😎','✅ Quedó, jefe 💪','✅ Eso es, jefe 🙌','✅ Ya está, jefe 👌','✅ Listo patrón,'];
+ var IR=['Eso va jefe, ya lo hago 👍','Eso va, ya lo hago jefe 💪','Dalo por hecho, jefe, ya lo hago 😎'];
+ var RV=['Eso va, ya reviso 🔎','Eso va jefe, ya reviso 👀','Ya miro, jefe 🔎'];
+ function pick(a,key){ var i=Math.floor(Math.random()*a.length); if(a.length>1&&i===window['_pv'+key]) i=(i+1)%a.length; window['_pv'+key]=i; return a[i]; }
+ function norm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+ function cap(n){ n=String(n||'').trim().split(/\s+/)[0]||''; return n.charAt(0).toUpperCase()+n.slice(1).toLowerCase(); }
+ function suave(r,texto){
+  if(typeof r!=='string') return r;
+  var m=/^(?:🤔\s*)?No (?:te )?entend[ií](?: bien)?(?: el gasto)?,? jefe\.?\s*/.exec(r);
+  if(m){ var rest=r.slice(m[0].length); return pick(NO,'no')+(rest?'\n\n'+rest:''); }
+  if(window._jEnMulti) return r;
+  var pre='';
+  var mp=/^✅ Listo jefe, registré (?:el pago|la cuota) de (\$[\d.,]+) a ([^\n]*?)(?: con fecha|\.|\n|$)/.exec(r);
+  if(mp) pre='Es decir, '+mp[1]+' a '+cap(mp[2])+' 👌 Eso va, ya lo ingresé 💪\n\n';
+  else if(/^🧩/.test(r)) pre=pick(IR,'ir')+'\n\n';
+  else if(/^(?:✅|🧠|🧽|📝)/u.test(r) && !/manos libres|silencio/i.test(r)) pre=pick(IR,'ir')+'\n\n';
+  else if(!/^(?:⚠️|🤔|¿|❌|🔎|🙈)/u.test(r) && /^\W*(muestr|mostr|dime|dame|ensen|ver\b|abre|cuanto|cuantos|cuantas|como (va|vamos|esta|ha pagado)|quien|que (debe|tiene|lleva)|lista|resumen|busca|mira|cual|a quien|donde)/.test(norm(texto))) pre=pick(RV,'rv')+'\n\n';
+  if(/^✅ Listo jefe,/.test(r)) r=pick(OK,'ok')+r.slice('✅ Listo jefe,'.length);
+  return pre+r;
+ }
+ function metaMsg(){
+  try{
+   var c=_xCobrado(), meta=_metaGet(), t;
+   if(meta>0&&c>=meta) t='¡META CUMPLIDA, jefe! 🎉🥳';
+   else if(c<100) t='Apenas calentando motores, jefe 🏁';
+   else if(c<=500) t='Vas un poco jodón, jefe 😅 ¡a meterle ganas!';
+   else if(c<700) t='Ya vas cogiendo ritmo, jefe 💪';
+   else if(c<800) t='Ya casi, jefe 🔥';
+   else if(c<1000) t='Un poquito más y listo 🎯';
+   else t='¡Ya pasaste los $1.000, jefe! 🎉';
+   return pick(RV,'rv')+'\n🎯 Llevas '+_jFm(c)+' cobrados hoy'+(meta>0?' de la meta de '+_jFm(meta)+(c<meta?' (faltan '+_jFm(meta-c)+')':''):'')+'.\n'+t;
+  }catch(e){ return null; }
+ }
+ var ay=window._jAyudaNoEntiendo; if(typeof ay==='function'&&!ay._pers){ var ay2=function(){ return suave(ay.apply(this,arguments)); }; ay2._pers=true; window._jAyudaNoEntiendo=ay2; }
+ var om=window._orbeMostrarMsg; if(typeof om==='function'&&!om._pers){ var om2=function(rol,txt){ var a=Array.prototype.slice.call(arguments); if(rol==='ai'&&typeof txt==='string'&&/^(?:🤔\s*)?No (?:te )?entend/.test(txt)) a[1]=suave(txt); return om.apply(this,a); }; om2._pers=true; window._orbeMostrarMsg=om2; }
+ var prev=window._jAcciones;
+ if(typeof prev==='function'&&!prev._pers){
+  var nuevo=function(texto){
+   if(!window._jEnMulti){
+    var t=norm(texto);
+    if(!/prest/.test(t) && (/\ben cuanto (voy|vamos|llevo|llevamos)\b/.test(t)||/\bcuanto (llevo|llevamos|he cobrado|hemos cobrado)( hoy)?\b/.test(t)||/\bcomo voy con la meta\b/.test(t))){ var mm=metaMsg(); if(mm) return mm; }
+   }
+   var r=prev.apply(this,arguments);
+   if(r&&typeof r.then==='function') return r.then(function(x){ return suave(x,texto); });
+   return suave(r,texto);
+  };
+  nuevo._pers=true; nuevo._mj=true; nuevo._mj2=true; nuevo._mj3=true; window._jAcciones=nuevo;
+ }
+ /* buscar por nombre cortado ("Eduard" -> Eduardo) */
+ var pb=window._jBuscar;
+ if(typeof pb==='function'&&!pb._pf){
+  var nb=function(texto){
+   var r=pb.apply(this,arguments); if(r&&r.length) return r;
+   try{
+    var toks=norm(texto).split(/[^a-z0-9ñ]+/).filter(function(x){ return x.length>=5&&!/^\d+$/.test(x); });
+    if(!toks.length) return r;
+    var out=(getClientes()||[]).filter(function(c){
+     if(!c||!c.nombre) return false;
+     var nt=norm(c.nombre).split(/[^a-z0-9ñ]+/);
+     return toks.some(function(q){ return nt.some(function(n){ return n.length>q.length&&n.indexOf(q)===0; }); });
+    });
+    if(out.length>=1&&out.length<=3) return out;
+   }catch(e){}
+   return r;
+  };
+  nb._pf=true; window._jBuscar=nb;
+ }
+})();
 </script>
 </body>
 </html>
