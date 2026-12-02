@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v246">
+<meta name="app-version" content="2026-11-28 v248">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6264,7 +6264,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v246';
+const APP_VERSION = '2026-11-28 v248';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -16647,15 +16647,15 @@ function proximaFechaCobro(c){
       box.innerHTML = lista.slice(0,80).map(c=>{
         const pagosHoy=(c.pagos||[]).filter(p=>(p.fecha||'').slice(0,10)===hoy);
         const cobHoy=pagosHoy.reduce((s,p)=>s+(p.monto||0),0);
-        const badge=cobHoy>0?`<span style="background:#10b981;color:white;font-size:11px;font-weight:900;padding:2px 8px;border-radius:20px;margin-left:6px">✓ ${(typeof fmt==='function')?fmt(cobHoy):cobHoy}</span>`:'';
+        const badge=cobHoy>0?`<span style="background:#10b981;color:white;font-size:14px;font-weight:900;padding:3px 10px;border-radius:20px">✓ Pagó ${(typeof fmt==='function')?fmt(cobHoy):cobHoy}</span>`:'';
         const saldoTxt=(typeof fmt==='function')?fmt(c.saldo||0):(c.saldo||0);
         const nombreHL = UPG.hl(c.nombre||'Sin nombre', q);
         const cedulaHL = UPG.hl((c.cedula||'')+'', q);
         return `<div class="lupa-item" onclick="lupaClickItem('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:14px;cursor:pointer;margin-bottom:6px;background:rgba(255,255,255,.04);transition:background .12s">
           <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ff00cc);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:white;flex-shrink:0">${(c.nombre||'?').trim().charAt(0).toUpperCase()}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-family:Nunito,sans-serif;font-size:15px;font-weight:900;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nombreHL}${badge}</div>
-            <div style="font-family:Nunito,sans-serif;font-size:12px;color:rgba(255,255,255,.55);font-weight:700">${cedulaHL} · Saldo: ${saldoTxt}</div>
+            <div style="font-family:Nunito,sans-serif;font-size:15px;font-weight:900;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nombreHL}</div>
+            <div style="font-family:Nunito,sans-serif;font-size:12px;color:rgba(255,255,255,.55);font-weight:700">${cedulaHL} · Saldo: ${saldoTxt}</div>${badge?'<div style="margin-top:4px">'+badge+'</div>':''}
           </div>
           <div style="color:rgba(255,255,255,.4);font-size:20px">›</div>
         </div>`;
@@ -18992,5 +18992,91 @@ body.mn-open #cl-fab{display:none!important}
 #lupa-fab{left:auto!important;right:15px!important;bottom:232px!important;top:auto!important}
 body.mn-open #pleno-fab,body.mn-open #lupa-fab{display:none!important}
 </style>
+<style id="navidad-v247">/* NAVIDAD */
+.header{background:linear-gradient(135deg,#c8383c 0%,#d9494d 55%,#a82b30 100%)!important;animation:none!important;box-shadow:0 6px 18px rgba(143,34,38,.4)!important;position:relative}
+.header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:18px;pointer-events:none;z-index:5;background:
+ radial-gradient(circle at 12px 6px,#f5c542 0 5px,transparent 6px),radial-gradient(circle at 12px 6px,#22c55e 0 5px,transparent 6px),radial-gradient(circle at 12px 6px,#fff 0 5px,transparent 6px);
+ background-size:90px 18px,90px 18px,90px 18px;background-position:0 0,30px 0,60px 0;background-repeat:repeat-x;filter:drop-shadow(0 0 4px #fff8)}
+.rd-chip{border-color:#3d9a5a!important;box-shadow:0 3px 10px rgba(61,154,90,.25)!important}
+.rd-chip.clientes .rd-value,#clientes-count{color:#c8383c!important}
+#mini-chart-7d .bar{background:#3d9a5a!important}#mini-chart-7d .bar.today{background:#d9494d!important;box-shadow:0 0 10px rgba(220,38,38,.5)!important}
+#mini-chart-7d .bar .val{color:#256b3b!important}
+#btn-vista-compacta{border-color:#3d9a5a!important;color:#256b3b!important}
+.btn-nuevo-cliente{background:linear-gradient(135deg,#c8383c,#d9494d)!important;box-shadow:0 3px 10px rgba(185,28,28,.4)!important}
+#buscar-cliente,.ftipo-chip{border-color:#3d9a5a!important}
+.ftipo-chip{color:#256b3b!important}
+.ftipo-chip.activo{background:#2e8549!important;border-color:#2e8549!important;box-shadow:0 3px 10px rgba(21,128,61,.45)!important}
+#pantalla-clientes div[style*="border:1px solid #e8ccf5"],#pantalla-clientes div[style*="background:#f8eeff"]{border-color:#3d9a5a!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card{border-color:#3d9a5a!important;box-shadow:0 4px 12px rgba(61,154,90,.25)!important}
+#clientes-lista:not(.compacta):not(.delgada) .cliente-card::before{background:linear-gradient(135deg,#2e8549,#3d9a5a)!important}
+#cu-hero{background:linear-gradient(135deg,#2e8549,#3d9a5a)!important;box-shadow:0 4px 14px rgba(21,128,61,.35)!important}
+#cu-grid > div > div:first-child{color:#c8383c!important}
+#cu-grid > div > div:not(:first-child){border-color:#3d9a5a!important}
+#pantalla-gastos > div > div[style*="border:1.5px solid #ffc5c5"],#pantalla-gastos div[style*="background:#fff8f5"]{border-color:#3d9a5a!important}
+#pantalla-gastos div[style*="linear-gradient(135deg,#ff4444,#cc0000)"]{background:#c8383c!important}
+#pantalla-gastos div[style*="background:#1a1a2e"]{background:#256b3b!important}
+#pantalla-gastos div[style*="linear-gradient(135deg,#8b00ff,#cc00aa)"]{background:#2e8549!important}
+#pantalla-gastos button[onclick="registrarGasto()"]{background:#c8383c!important}
+#pantalla-gastos span[style*="color:#cc4400"],#input-gasto-valor{color:#c8383c!important}
+#input-gasto-desc,#input-gasto-otros-texto,#gasto-tipo-seleccionado{border-color:#3d9a5a!important}
+#gasto-tipo-seleccionado{background:#dcfce7!important}#gasto-tipo-texto{color:#256b3b!important}
+#pantalla-gastos button[id^="btn-gasto-"]{border-color:#3d9a5a!important;color:#256b3b!important}
+#mn-drawer.A{background:linear-gradient(180deg,#256b3b,#256b3b)!important}
+#mn-drawer.A .lg{border-color:#f5c542!important;color:#f5c542!important;box-shadow:0 0 20px #f5c54288!important}
+#mn-drawer.A .fr{color:#ffe9a8!important}
+#mn-drawer.A button.it.sel{background:#c8383c!important;box-shadow:none!important}
+#mn-drawer .lg::after{content:"🎅";position:absolute;margin:-70px 0 0 -52px;font-size:30px}
+#mn-drawer .hd{position:relative}
+#mn-drawer::before{content:"";display:block;height:20px;background:radial-gradient(circle at 12px 8px,#ef4444 0 5px,transparent 6px),radial-gradient(circle at 12px 8px,#f5c542 0 5px,transparent 6px),radial-gradient(circle at 12px 8px,#fff 0 5px,transparent 6px);background-size:90px 20px;background-position:0 0,30px 0,60px 0;background-repeat:repeat-x;background-color:#1c5230}
+#nv-snow{position:fixed;inset:0;pointer-events:none;z-index:99990;overflow:hidden}
+#nv-snow i{position:absolute;top:-20px;color:#fff;text-shadow:0 0 3px #0006;animation:nvf linear infinite;font-style:normal;opacity:.9}
+@keyframes nvf{to{transform:translateY(112vh) translateX(25px)}}
+.header span[style*="ff1493"],.header [style*="ff1493"]{color:#ffe9a8!important;text-shadow:0 0 12px rgba(250,204,21,.7)!important}
+#pantalla-cuentas div[style*="#1d4ed8"],#pantalla-cuentas div[style*="rgb(29, 78, 216)"]{background:#2e8549!important}
+
+#nv-trineo{position:relative;height:74px;margin:-6px 12px 4px;border-radius:0 0 20px 20px;overflow:hidden;pointer-events:none;background:linear-gradient(#1e3a5f,#274b7a);box-shadow:0 3px 8px #0003}
+#nv-trineo b{position:absolute;left:0;right:0;bottom:0;height:16px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0}
+#nv-trineo span{position:absolute;left:10px;top:12px;font-size:30px;animation:nvs 12s linear infinite;white-space:nowrap}
+#nv-trineo u{position:absolute;right:12px;top:6px;font-size:26px;text-decoration:none}
+@keyframes nvs{from{transform:translateX(-170px)}to{transform:translateX(100vw)}}
+#nv-regalos{position:fixed;right:4px;bottom:90px;pointer-events:none;z-index:99980;font-size:24px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px #0003)}
+#nv-pie{text-align:center;padding:22px 0 30px;font-size:34px;line-height:1.3}
+#nv-pie div{font:900 14px Nunito,sans-serif;color:#ffe9a8;margin-top:8px}
+#nv-sw{display:block;width:calc(100% - 32px);margin:0 16px 20px;padding:11px;border-radius:14px;border:2px solid #ffe9a8;background:transparent;color:#ffe9a8;font:900 13px Nunito,sans-serif;cursor:pointer}
+</style>
+<script id="navidad-v247-js">
+(function(){
+function on(){ try{ return localStorage.getItem('nv_off')!=='1'; }catch(e){ return true; } }
+var ORIG=null;
+function quitar(){
+  ['nv-trineo','nv-regalos','nv-snow','nv-pie'].forEach(function(i){ var e=document.getElementById(i); if(e) e.remove(); });
+  var h=document.querySelector('.header h1'); if(h&&ORIG!=null){ h.innerHTML=ORIG; ORIG=null; }
+  var d=document.querySelector('#mn-drawer .ho'); if(d) d.textContent='Hola, Alisson & Emily';
+  var st=document.getElementById('navidad-v247'); if(st) st.disabled=true;
+  var sw=document.getElementById('nv-sw'); if(sw) sw.textContent='🎄 Activar Navidad';
+}
+function poner(){
+  var st=document.getElementById('navidad-v247'); if(st) st.disabled=false;
+  var hd=document.querySelector('.header'); if(!hd) return;
+  if(!document.getElementById('nv-trineo')) hd.insertAdjacentHTML('afterend','<div id="nv-trineo"><u>🌙</u><span>🦌🦌🦌🛷🎅🎁</span><b></b></div>');
+  if(!document.getElementById('nv-regalos')) document.body.insertAdjacentHTML('beforeend','<div id="nv-regalos">🎄<span>🎁🎁</span></div>');
+  if(!document.getElementById('nv-snow')){ var d=document.createElement('div'); d.id='nv-snow'; var q=''; for(var i=0;i<26;i++) q+='<i style="left:'+(i*3.8)+'%;font-size:'+(8+(i*5)%9)+'px;animation-duration:'+(9+(i*7)%9)+'s;animation-delay:-'+((i*5)%12)+'s">❄</i>'; d.innerHTML=q; document.body.appendChild(d); }
+  var h=hd.querySelector('h1');
+  if(h && ORIG==null){ ORIG=h.innerHTML; var s=h.querySelectorAll(':scope > span'); if(s.length>=3){ try{ s[0].firstElementChild.textContent='🎅'; s[2].firstElementChild.textContent='🤶'; }catch(e){} } h.insertAdjacentHTML('afterbegin','<span style="font-size:20px">🎄</span> '); h.insertAdjacentHTML('beforeend',' <span style="font-size:20px">🦌</span>'); }
+  var dr=document.getElementById('mn-drawer');
+  if(dr){ var ho=dr.querySelector('.ho'); if(ho) ho.textContent='Alisson & Emily';
+    if(!document.getElementById('nv-pie')) dr.insertAdjacentHTML('beforeend','<div id="nv-pie">🎄🎁🎄<br><span style="font-size:30px">🦌🛷🎅</span><br>⛄🎁⛄<div>¡Feliz Navidad!</div></div>'); }
+  var sw=document.getElementById('nv-sw'); if(sw) sw.textContent='🎄 Apagar Navidad';
+}
+function boton(){
+  var dr=document.getElementById('mn-drawer'); if(!dr||document.getElementById('nv-sw')) return;
+  var b=document.createElement('button'); b.id='nv-sw'; b.textContent=on()?'🎄 Apagar Navidad':'🎄 Activar Navidad';
+  b.onclick=function(){ try{ localStorage.setItem('nv_off',on()?'1':'0'); }catch(e){} if(on()) poner(); else quitar(); };
+  dr.appendChild(b);
+}
+function ini(){ boton(); if(on()) poner(); else { var st=document.getElementById('navidad-v247'); if(st) st.disabled=true; } }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ini); else setTimeout(ini,0);
+})();
+</script>
 </body>
 </html>
