@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v248">
+<meta name="app-version" content="2026-11-28 v249">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -2009,6 +2009,7 @@ button[onclick="exportarDatos()"]{
         </div>
         <div id="app-version-badge" style="font-size:22px">⏳</div>
       </div>
+      <button id="btn-pleno-probar" onclick="plenoNotifProbar()" style="width:100%;padding:12px;margin-bottom:10px;background:transparent;color:#6366f1;border:2px solid #6366f1;border-radius:18px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer">🔔 Probar notificación ahora</button>
       <button id="btn-pleno-notif" onclick="plenoNotifToggle()" style="width:100%;padding:14px;margin-bottom:10px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer">🎯 Pleno en la notificación: apagado</button>
       <button id="btn-buscar-actualizacion" onclick="buscarActualizacionManual()" style="width:100%;padding:14px;background:linear-gradient(135deg,#a855f7,#ff1493,#ff8a00);background-size:200% 100%;color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 5px 16px rgba(168,85,247,0.4);margin-bottom:10px">🔍 Buscar actualización</button>
       <div id="buscar-act-msg" style="display:none;font-size:13px;font-weight:800;text-align:center;padding:10px 12px;border-radius:12px;margin-bottom:10px"></div>
@@ -6264,7 +6265,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v248';
+const APP_VERSION = '2026-11-28 v249';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18368,7 +18369,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
       cuerpo+='\nActualizado '+h+':'+m;
       var tit='🎯 Pleno '+(pleno<0?'-':'')+fm(Math.abs(pleno)), op={body:cuerpo,tag:'pleno-dia',renotify:false,silent:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',actions:[{action:'reply',type:'text',title:'💬 Escríbele a Jarvis',placeholder:'Pregúntale a Jarvis…'},{action:'jarvis',title:'🤖 Abrir Jarvis'}]};
       try{
-        if(navigator.serviceWorker&&navigator.serviceWorker.ready){ navigator.serviceWorker.ready.then(function(r){ r.showNotification(tit,op); }).catch(function(){ try{ new Notification(tit,op); }catch(e){} }); }
+        if(navigator.serviceWorker&&navigator.serviceWorker.ready){ var _okN=false; var _tN=setTimeout(function(){ if(!_okN){ _okN=true; try{ new Notification(tit,{body:op.body,tag:op.tag,silent:true}); }catch(e){} } },3500); navigator.serviceWorker.ready.then(function(r){ if(_okN) return; _okN=true; clearTimeout(_tN); return r.showNotification(tit,op); }).catch(function(){ clearTimeout(_tN); try{ new Notification(tit,{body:op.body,tag:op.tag,silent:true}); }catch(e){} }); }
         else new Notification(tit,op);
       }catch(e){}
     },800);
@@ -19077,6 +19078,20 @@ function boton(){
 function ini(){ boton(); if(on()) poner(); else { var st=document.getElementById('navidad-v247'); if(st) st.disabled=true; } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ini); else setTimeout(ini,0);
 })();
+</script>
+
+<script id="probar-notif-v249">
+window.plenoNotifProbar=function(){
+  var p=window.Notification?Notification.permission:'no';
+  if(p!=='granted'){ showToast(p==='denied'?'⚠️ Notificaciones bloqueadas: actívalas en Ajustes del celular > Apps > Chrome > Notificaciones':'⚠️ Primero toca "Pleno en la notificación" para dar el permiso'); return; }
+  var on=true; try{ on=localStorage.getItem('pleno_notif')!=='0'; }catch(e){}
+  if(!on){ showToast('⚠️ El pleno está apagado, enciéndelo arriba'); return; }
+  var sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+  var a=window._plenoUltArgs||[0,0];
+  window._plenoForzar=true;
+  try{ if(window._plenoNotif) window._plenoNotif(a[0],a[1]); }catch(e){}
+  showToast('🔔 Enviada. Baja la barra de notificaciones. (SW: '+(sw?'ok':'sin activar')+')');
+};
 </script>
 </body>
 </html>
