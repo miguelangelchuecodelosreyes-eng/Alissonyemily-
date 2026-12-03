@@ -18447,7 +18447,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
     if(!l.length){ box.style.display='none'; box.innerHTML=''; return; }
     box.style.display='block';
     box.innerHTML='<div style="font-size:11px;font-weight:900;color:#f87171;letter-spacing:1px;margin-bottom:2px">− PAGOS A CLIENTES</div>'+l.map(function(x,i){
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:13px;font-weight:800;color:#fca5a5"><span '+(x.arr?'onclick="negDesc('+i+')" ':'')+'style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(x.arr?';cursor:pointer;color:#fde68a':'')+'">− '+esc(x.d)+(x.arr?(x.d?' ✏️':' <span style="opacity:.55;font-size:11px">✏️ toca para escribir qué es</span>'):'')+'</span><span style="margin:0 10px;color:#ff5a5a;font-weight:900">−'+fmt(x.v)+'</span><button type="button" onclick="negQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#fca5a5;border-radius:6px;width:24px;height:24px;font-weight:900;cursor:pointer">✖</button></div>';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:13px;font-weight:800;color:#fca5a5"><span '+'onclick="negDesc('+i+')" '+'style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+';cursor:pointer;color:#fde68a'+'">− '+esc(x.d)+(x.d?' ✏️':' <span style="opacity:.55;font-size:11px">✏️ toca para escribir qué es</span>')+'</span><span style="margin:0 10px;color:#ff5a5a;font-weight:900">−'+fmt(x.v)+'</span><button type="button" onclick="negQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#fca5a5;border-radius:6px;width:24px;height:24px;font-weight:900;cursor:pointer">✖</button></div>';
     }).join('');
   }
   function guardar(l){
@@ -18475,6 +18475,9 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
   };
   var orig=window.recalcularCuentas;
   if(typeof orig==='function'){ window.recalcularCuentas=function(){ var r=orig.apply(this,arguments); try{ render(); }catch(e){} return r; }; }
+  (function(){ var inp=document.getElementById('input-negativo'); if(!inp) return;
+    inp.addEventListener('change',function(){ var v=parseFloat(inp.value)||0; if(v>0 && !items().length){ guardar([{d:'',v:v,arr:1}]); } });
+  })();
   setTimeout(render,1500);
   function signo(){ try{ var inp=document.getElementById('input-negativo'); if(!inp) return; var sg=document.getElementById('neg-sign'); if(!sg){ sg=document.createElement('span'); sg.id='neg-sign'; sg.style.cssText='font:900 16px Nunito,sans-serif;color:#ef4444;margin-left:auto;margin-right:2px'; inp.parentNode.insertBefore(sg,inp); } var pos=parseFloat(inp.value)>0; sg.textContent=pos?'−':''; inp.style.flex='none'; inp.style.color=pos?'#dc2626':''; inp.style.fontWeight=pos?'900':''; inp.style.width=pos?((String(inp.value).length+4)+'ch'):''; inp.style.minWidth=pos?'0':''; }catch(e){} }
   var o2=window.recalcularCuentas; if(typeof o2==='function'){ window.recalcularCuentas=function(){ var r=o2.apply(this,arguments); signo(); return r; }; }
