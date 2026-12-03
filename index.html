@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v252">
+<meta name="app-version" content="2026-11-28 v258">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6265,7 +6265,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v252';
+const APP_VERSION = '2026-11-28 v258';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18447,7 +18447,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
     if(!l.length){ box.style.display='none'; box.innerHTML=''; return; }
     box.style.display='block';
     box.innerHTML='<div style="font-size:11px;font-weight:900;color:#f87171;letter-spacing:1px;margin-bottom:2px">− PAGOS A CLIENTES</div>'+l.map(function(x,i){
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:13px;font-weight:800;color:#fca5a5"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">− '+esc(x.d)+'</span><span style="margin:0 10px;color:#fff">'+fmt(x.v)+'</span><button type="button" onclick="negQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#fca5a5;border-radius:6px;width:24px;height:24px;font-weight:900;cursor:pointer">✖</button></div>';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:13px;font-weight:800;color:#fca5a5"><span '+(x.arr?'onclick="negDesc('+i+')" ':'')+'style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(x.arr?';cursor:pointer;color:#fde68a':'')+'">− '+esc(x.d)+(x.arr?(x.d?' ✏️':' <span style="opacity:.55;font-size:11px">✏️ toca para escribir qué es</span>'):'')+'</span><span style="margin:0 10px;color:#ff5a5a;font-weight:900">−'+fmt(x.v)+'</span><button type="button" onclick="negQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#fca5a5;border-radius:6px;width:24px;height:24px;font-weight:900;cursor:pointer">✖</button></div>';
     }).join('');
   }
   function guardar(l){
@@ -18456,6 +18456,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
     if(inp){ inp.value=sum>0?sum:''; inp.dispatchEvent(new Event('input')); }
     render();
   }
+  window.negDesc=function(i){ var l=items(); if(!l[i]) return; var t=prompt('¿Qué es esta plata? (escribe la descripción)', l[i].d||''); if(t===null) return; l[i].d=t.trim(); guardar(l); };
   window.negQuitar=function(i){ var l=items(); l.splice(i,1); guardar(l); if(typeof showToast==='function') showToast('Pago quitado'); };
   window.negAgregar=function(){
     var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:80px 20px 20px';
@@ -18475,6 +18476,9 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
   var orig=window.recalcularCuentas;
   if(typeof orig==='function'){ window.recalcularCuentas=function(){ var r=orig.apply(this,arguments); try{ render(); }catch(e){} return r; }; }
   setTimeout(render,1500);
+  function signo(){ try{ var inp=document.getElementById('input-negativo'); if(!inp) return; var sg=document.getElementById('neg-sign'); if(!sg){ sg=document.createElement('span'); sg.id='neg-sign'; sg.style.cssText='font:900 16px Nunito,sans-serif;color:#ef4444;margin-left:auto;margin-right:2px'; inp.parentNode.insertBefore(sg,inp); } var pos=parseFloat(inp.value)>0; sg.textContent=pos?'−':''; inp.style.flex='none'; inp.style.color=pos?'#dc2626':''; inp.style.fontWeight=pos?'900':''; inp.style.width=pos?((String(inp.value).length+4)+'ch'):''; inp.style.minWidth=pos?'0':''; }catch(e){} }
+  var o2=window.recalcularCuentas; if(typeof o2==='function'){ window.recalcularCuentas=function(){ var r=o2.apply(this,arguments); signo(); return r; }; }
+  setTimeout(signo,1600);
 })();
 </script>
 <script>
@@ -19204,5 +19208,64 @@ window.plenoNotifProbar=function(){
 #nv-regalos{right:2px!important;bottom:6px!important;flex-direction:row!important;font-size:18px!important}
 #clientes-lista{padding-bottom:90px!important}
 </style>
+
+<script id="arrastre-v253">
+/* Lo que queda de un día pasa al siguiente: si fue negativo -> al "−" (con descripción que escribes tú); si no -> a Base.c */
+(function(){
+ var DESDE='2026-12-02';
+ function _arrCalc(e){
+  var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
+  var ne=e.neki||0, en=e.entregado||0;
+  if(res<0) return {tipo:'neg',v:Math.abs(res)+en,res:res,ne:ne,en:en};
+  return {tipo:'base',v:ne+en,d:res-en,res:res,ne:ne,en:en};
+ }
+ window._arrCalc=_arrCalc;
+ function prev(){
+  try{
+   var d=window._datosHoy; var caja=document.getElementById('caja-descuadre'); if(!d||!caja) return;
+   var el=document.getElementById('arr-prev');
+   if(!el){ el=document.createElement('div'); el.id='arr-prev'; el.style.cssText='margin-top:10px;border-radius:14px;padding:12px 14px;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;line-height:1.5'; caja.parentNode.insertBefore(el,caja.nextSibling); }
+   var c=_arrCalc(d), f=function(n){ return (typeof fmt==='function')?fmt(n):('$'+n); };
+   if(c.tipo==='neg'){
+    el.style.background='rgba(239,68,68,.16)'; el.style.border='1px solid rgba(239,68,68,.5)'; el.style.color='#fecaca';
+    el.innerHTML='➖ <b>Mañana sale en el "−":</b> <span style="font-size:20px;color:#fff">−'+f(c.v)+'</span><br><small style="opacity:.85">Negativo '+f(-c.res)+(c.en?' + oficina '+f(c.en):'')+'</small>';
+   } else {
+    el.style.background='rgba(34,197,94,.16)'; el.style.border='1px solid rgba(34,197,94,.5)'; el.style.color='#bbf7d0';
+    el.innerHTML='💵 <b>Mañana: Base.c</b> <span style="font-size:20px;color:#fff">'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Base = Neki '+f(c.ne)+' + oficina '+f(c.en)+(c.d?' · Descuadre = lo que faltó entregar':'')+'</small>';
+   }
+  }catch(e){}
+ }
+ var _rc=window.recalcularCuentas;
+ if(typeof _rc==='function'&&!_rc._arrp){ var _w=function(){ var r=_rc.apply(this,arguments); prev(); return r; }; _w._arrp=1; window.recalcularCuentas=_w; try{ recalcularCuentas=_w; }catch(e){} }
+ setTimeout(prev,1200);
+ function aplicar(hoy){
+  try{
+   if(hoy!==fechaHoy()||hoy<=DESDE||lsGet('arr_'+hoy)) return;
+   var h=JSON.parse(lsGet('hist_v3')||'[]').filter(function(e){ return e&&e.fecha&&e.fecha<hoy; }).sort(function(a,b){ return a.fecha<b.fecha?1:-1; });
+   lsSet('arr_'+hoy,'1');
+   var e=h[0]; if(!e) return;
+   var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
+   if(!res) return;
+   var manual=JSON.parse(lsGet('sup_manual_'+hoy)||'{}');
+   var calc=_arrCalc(e);
+   if(calc.tipo==='neg'){
+    var l=JSON.parse(lsGet('sup_neg_'+hoy)||'[]');
+    l.unshift({d:'',v:calc.v,arr:1});
+    lsSet('sup_neg_'+hoy,JSON.stringify(l));
+    manual.negativo=l.reduce(function(a,x){ return a+(x.v||0); },0);
+   } else {
+    if(calc.v>0 && !(manual.basec||manual.base)) manual.basec=calc.v;
+    if(calc.d && !manual.dscd) manual.dscd=calc.d;
+   }
+   lsSet('sup_manual_'+hoy,JSON.stringify(manual));
+  }catch(err){}
+ }
+ var f=window.cargarDesdeSupervisor;
+ if(typeof f==='function'&&!f._arr){
+  var w=function(desdeHist){ if(!desdeHist){ try{ aplicar(getFechaActiva()); }catch(e){} } return f.apply(this,arguments); };
+  w._arr=1; window.cargarDesdeSupervisor=w; try{ cargarDesdeSupervisor=w; }catch(e){}
+ }
+})();
+</script>
 </body>
 </html>
