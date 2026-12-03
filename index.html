@@ -19219,7 +19219,7 @@ window.plenoNotifProbar=function(){
  function _arrCalc(e){
   var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
   var ne=e.neki||0, en=e.entregado||0;
-  if(res<0) return {tipo:'neg',v:Math.abs(res)+en,res:res,ne:ne,en:en};
+  if(res<0){ var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} return {tipo:'neg',v:Math.abs(res)+en,res:res,ne:ne,en:en,d:Math.max(0,D-Math.abs(res))}; }
   return {tipo:'base',v:ne+en,d:res-en,res:res,ne:ne,en:en};
  }
  window._arrCalc=_arrCalc;
@@ -19231,7 +19231,7 @@ window.plenoNotifProbar=function(){
    var c=_arrCalc(d), f=function(n){ return (typeof fmt==='function')?fmt(n):('$'+n); };
    if(c.tipo==='neg'){
     el.style.background='rgba(239,68,68,.16)'; el.style.border='1px solid rgba(239,68,68,.5)'; el.style.color='#fecaca';
-    el.innerHTML='➖ <b>Mañana sale en el "−":</b> <span style="font-size:20px;color:#fff">−'+f(c.v)+'</span><br><small style="opacity:.85">Negativo '+f(-c.res)+(c.en?' + oficina '+f(c.en):'')+'</small>';
+    el.innerHTML='➖ <b>Mañana sale en el "−":</b> <span style="font-size:20px;color:#fff">−'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Negativo '+f(-c.res)+(c.en?' + oficina '+f(c.en):'')+'</small>';
    } else {
     el.style.background='rgba(34,197,94,.16)'; el.style.border='1px solid rgba(34,197,94,.5)'; el.style.color='#bbf7d0';
     el.innerHTML='💵 <b>Mañana: Base.c</b> <span style="font-size:20px;color:#fff">'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Base = Neki '+f(c.ne)+' + oficina '+f(c.en)+(c.d?' · Descuadre = lo que faltó entregar':'')+'</small>';
@@ -19253,7 +19253,7 @@ window.plenoNotifProbar=function(){
    var calc=_arrCalc(e);
    if(calc.tipo==='neg'){
     var l=JSON.parse(lsGet('sup_neg_'+hoy)||'[]');
-    l.unshift({d:'',v:calc.v,arr:1});
+    l.unshift({d:'',v:calc.v,arr:1}); if(calc.d && !manual.dscd) manual.dscd=calc.d;
     lsSet('sup_neg_'+hoy,JSON.stringify(l));
     manual.negativo=l.reduce(function(a,x){ return a+(x.v||0); },0);
    } else {
@@ -19270,5 +19270,60 @@ window.plenoNotifProbar=function(){
  }
 })();
 </script>
+<script id="deuda-v260">
+/*  "Quedé debiendo en la calle" */
+(function(){
+ function $(i){ return document.getElementById(i); }
+ function num(i){ var e=$(i); return parseFloat(e&&e.value)||0; }
+ function f(n){ return (typeof fmt==='function')?fmt(n):('$'+n); }
+ function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+ function KN(){ return 'sup_neg_'+getFechaActiva(); }
+ function KD(){ return 'sup_deuda_'+getFechaActiva(); }
+ function lst(k){ try{ return JSON.parse(lsGet(k)||'[]'); }catch(e){ return []; } }
+ function setNeg(l){
+  lsSet(KN(),JSON.stringify(l));
+  var s=l.reduce(function(a,x){return a+(x.v||0);},0), inp=$('input-negativo');
+  if(inp){ inp.readOnly=l.length>0; inp.value=s>0?s:''; inp.dispatchEvent(new Event('input')); }
+  try{ if(typeof recalcularCuentas==='function') recalcularCuentas(); }catch(e){}
+ }
+ /* Quedé debiendo en la calle */
+ var box=document.createElement('div'); box.id='caja-deuda'; box.style.cssText='margin-top:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);border-radius:16px;padding:10px 12px';
+ var cd=$('caja-descuadre'); if(cd) cd.parentNode.insertBefore(box,cd);
+ function pintarDeuda(){
+  var l=lst(KD()), tot=l.reduce(function(a,x){return a+(x.v||0);},0);
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#fde68a;font-size:12px;letter-spacing:1px">🤝 QUEDÉ DEBIENDO EN LA CALLE</b><button type="button" onclick="deudaAgregar()" style="border:none;background:#f59e0b;color:#1c1917;border-radius:10px;padding:6px 10px;font-weight:900;font-size:12px">＋ Agregar</button></div>'+
+   l.map(function(x,i){ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-weight:800;color:#fcd9a0;font-size:14px"><span>👤 '+esc(x.n)+'</span><span style="display:flex;gap:8px;align-items:center"><b>'+f(x.v)+'</b><button type="button" onclick="deudaQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#fcd9a0;border-radius:6px;width:24px;height:24px">✖</button></span></div>'; }).join('')+
+   (l.length?'<div style="border-top:1px dashed rgba(245,158,11,.5);margin-top:4px;padding-top:6px;display:flex;justify-content:space-between;font-weight:900;color:#fbbf24"><span>Total debiendo</span><span>'+f(tot)+'</span></div>':'');
+ }
+ window.deudaQuitar=function(i){ var l=lst(KD()); l.splice(i,1); lsSet(KD(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
+ window.deudaAgregar=function(){
+  var cl=[]; try{ cl=getClientes().map(function(c){return c.nombre;}).filter(Boolean).sort(function(a,b){return a.localeCompare(b,'es');}); }catch(e){}
+  var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+  ov.innerHTML='<div style="background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:460px;font-family:Nunito,sans-serif;max-height:85vh;display:flex;flex-direction:column"><div style="font-weight:900;font-size:17px;color:#92400e;margin-bottom:10px">🤝 ¿A quién le quedaste debiendo?</div><div style="display:flex;gap:8px;align-items:center;border:2px solid #e5e7eb;border-radius:16px;padding:8px 12px">🔍<input id="dd-q" placeholder="Buscar cliente" autocomplete="off" style="border:none;outline:none;flex:1;font-size:15px;font-weight:700"></div><div id="dd-l" style="overflow:auto;flex:1;min-height:120px;max-height:260px;margin-top:6px"></div><div style="font-size:12px;font-weight:800;color:#6b7280;margin-top:8px">Cliente elegido: <b id="dd-s" style="color:#b45309">—</b></div><div style="font-size:12px;font-weight:800;color:#6b7280;margin-top:6px">¿Cuánto le quedaste debiendo?</div><input id="dd-v" type="number" inputmode="numeric" placeholder="$ 0" style="border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:20px;font-weight:900;color:#b45309;margin-top:4px"><div style="display:flex;gap:10px;margin-top:12px"><button id="dd-no" type="button" style="flex:1;padding:13px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800">Cancelar</button><button id="dd-ok" type="button" style="flex:2;padding:13px;border:none;border-radius:14px;background:#f59e0b;color:#1c1917;font-weight:900">Agregar a lo que debo</button></div></div>';
+  document.body.appendChild(ov);
+  var sel='', L=ov.querySelector('#dd-l');
+  function pl(){ var q=ov.querySelector('#dd-q').value.toLowerCase().trim(); L.innerHTML=cl.filter(function(n){return !q||n.toLowerCase().indexOf(q)>=0;}).slice(0,60).map(function(n){ return '<div data-n="'+esc(n)+'" style="padding:11px 8px;border-bottom:1px solid #f1f1f1;font-weight:800;color:#222;font-size:15px;'+(n===sel?'background:#fff7e0;border-radius:10px;outline:2px solid #f59e0b':'')+'">'+esc(n)+'</div>'; }).join('')||'<div style="padding:12px;color:#999;font-weight:700">Sin resultados</div>'; }
+  L.addEventListener('click',function(e){ var t=e.target.closest('[data-n]'); if(!t) return; sel=t.getAttribute('data-n'); ov.querySelector('#dd-s').textContent=sel; pl(); ov.querySelector('#dd-v').focus(); });
+  ov.querySelector('#dd-q').addEventListener('input',pl); pl();
+  var cerrar=function(){ ov.remove(); };
+  ov.querySelector('#dd-no').onclick=cerrar; ov.addEventListener('click',function(e){ if(e.target===ov) cerrar(); });
+  ov.querySelector('#dd-ok').onclick=function(){ var v=parseFloat(ov.querySelector('#dd-v').value)||0; if(!sel){ if(typeof showToast==='function') showToast('⚠️ Elige el cliente'); return; } if(v<=0){ if(typeof showToast==='function') showToast('⚠️ Escribe cuánto'); return; } var l=lst(KD()); l.push({n:sel,v:v}); lsSet(KD(),JSON.stringify(l)); cerrar(); try{ recalcularCuentas(); }catch(e){} };
+ };
+ function pintarDescuadre(){
+  try{
+   var d=window._datosHoy; if(!d) return; var D=lst(KD()).reduce(function(a,x){return a+(x.v||0);},0);
+   if(!(D>0)||!(d.resultado<0)) return;
+   var desc=D-Math.abs(d.resultado), cd=$('caja-descuadre'), ld=$('descuadre-label'), nd=$('descuadre-num');
+   if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
+   else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent=desc>0?'DESCUADRE':'SOBRA'; nd.className='descuadre-num mal'; nd.textContent=f(Math.abs(desc)); }
+  }catch(e){}
+ }
+ function todo(){ try{ pintarDeuda(); pintarDescuadre(); }catch(e){} }
+ var o=window.recalcularCuentas;
+ if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); todo(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
+ setTimeout(todo,1700);
+})();
+</script>
+
 </body>
 </html>
