@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-03 v263">
+<meta name="app-version" content="2026-12-03 v265">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -3302,9 +3302,10 @@ function guardarDia(limpiar){
       if(limpiar){
         lsRemove('sup_manual_'+d.fecha); lsRemove('sup_neg_'+d.fecha);
         lsSet('no_auto_'+d.fecha,'1');   // el dia ya quedo guardado: que el auto-guardado no lo pise con ceros
+        if(d.fecha===fechaHoy()) lsSet('dia_cerrado_'+d.fecha,'1');
         ['input-base','input-basep','input-dscd','input-papeleria','input-neki','input-negativo','input-gasto','input-entregado'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
         recalcularCuentas();
-        showToast('✅ Día guardado y campos limpiados');
+        showToast('✅ Día guardado y cerrado 🔒');
       } else showToast('✅ Día guardado correctamente');
     }
   );
@@ -3848,7 +3849,7 @@ function renderHistorial(){
       </div>
       <div class="h-actions">
         <button class="h-btn h-btn-wa" onclick="compartirWA(JSON.parse(decodeURIComponent('${hs}')))">📲 WhatsApp</button>
-        <button class="h-btn" onclick="cargarDia('${d.fecha}')" style="background:linear-gradient(135deg,#ff00cc,#00ccff);color:white;border:none;font-weight:800">✏️ Ver y editar cuotas</button>
+        <button class="h-btn" onclick="editarDiaCerrado('${d.fecha}')" style="background:linear-gradient(135deg,#ff00cc,#00ccff);color:white;border:none;font-weight:800">✏️ Ver y editar cuotas</button>
         <button class="h-btn h-btn-del" onclick="eliminarDia(${i})">🗑️ Borrar día</button>
       </div>
     </div>`;
@@ -6266,7 +6267,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-03 v263';
+const APP_VERSION = '2026-12-03 v265';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19242,16 +19243,27 @@ window.plenoNotifProbar=function(){
  var _rc=window.recalcularCuentas;
  if(typeof _rc==='function'&&!_rc._arrp){ var _w=function(){ var r=_rc.apply(this,arguments); prev(); return r; }; _w._arrp=1; window.recalcularCuentas=_w; try{ recalcularCuentas=_w; }catch(e){} }
  setTimeout(prev,1200);
+ function sigDia(f){ var d=new Date(f+'T12:00:00'); d.setDate(d.getDate()+1); return (typeof _isoLocal==='function')?_isoLocal(d):f; }
  function aplicar(hoy){
   try{
-   if(hoy!==fechaHoy()||hoy<=DESDE||lsGet('arr_'+hoy)) return;
+   if(hoy<=DESDE||hoy>sigDia(fechaHoy())) return;
    var h=JSON.parse(lsGet('hist_v3')||'[]').filter(function(e){ return e&&e.fecha&&e.fecha<hoy; }).sort(function(a,b){ return a.fecha<b.fecha?1:-1; });
-   lsSet('arr_'+hoy,'1');
    var e=h[0]; if(!e) return;
    var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
-   if(!res) return;
+   var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){}
+   var sig=e.fecha+'|'+res+'|'+(e.neki||0)+'|'+(e.entregado||0)+'|'+D;
+   var fl=lsGet('arr_'+hoy), prev=null;
+   if(fl){ try{ prev=JSON.parse(fl); }catch(_){ prev=null; } if(!prev){ return; } if(prev.sig===sig) return; }
    var manual=JSON.parse(lsGet('sup_manual_'+hoy)||'{}');
+   /* si ya se había puesto algo con otra cuenta, se quita primero */
+   if(prev){
+    if(prev.tipo==='neg'){ var l0=JSON.parse(lsGet('sup_neg_'+hoy)||'[]').filter(function(x){ return !x.arr; }); lsSet('sup_neg_'+hoy,JSON.stringify(l0)); manual.negativo=l0.reduce(function(a,x){ return a+(x.v||0); },0); }
+    else { if(prev.v && manual.basec===prev.v) manual.basec=0; }
+    if(prev.d && manual.dscd===prev.d) manual.dscd=0;
+   }
    var calc=_arrCalc(e);
+   lsSet('arr_'+hoy,JSON.stringify({sig:sig,tipo:calc.tipo,v:calc.v,d:calc.d||0}));
+   if(!res && !D) return;
    if(calc.tipo==='neg'){
     var l=JSON.parse(lsGet('sup_neg_'+hoy)||'[]');
     l.unshift({d:'',v:calc.v,arr:1}); if(calc.d && !manual.dscd) manual.dscd=calc.d;
@@ -19266,7 +19278,7 @@ window.plenoNotifProbar=function(){
  }
  var f=window.cargarDesdeSupervisor;
  if(typeof f==='function'&&!f._arr){
-  var w=function(desdeHist){ if(!desdeHist){ try{ aplicar(getFechaActiva()); }catch(e){} } return f.apply(this,arguments); };
+  var w=function(desdeHist){ var _h=getFechaActiva(); var _g=false; try{ _g=JSON.parse(lsGet('hist_v3')||'[]').some(function(x){return x&&x.fecha===_h;}); }catch(e){} if(!desdeHist||!_g){ try{ aplicar(_h); }catch(e){} } return f.apply(this,arguments); };
   w._arr=1; window.cargarDesdeSupervisor=w; try{ cargarDesdeSupervisor=w; }catch(e){}
  }
 })();
@@ -19387,5 +19399,42 @@ window.plenoNotifProbar=function(){
 })();
 </script>
 
+<style id="dia-cerrado-v265">
+#pantalla-cuentas.cu-cerrado > *:not(#cu-cerrado){display:none!important}
+#cu-cerrado{display:none}
+#pantalla-cuentas.cu-cerrado > #cu-cerrado{display:block!important}
+</style>
+<script id="dia-cerrado-v265">
+(function(){
+ function cerrado(f){ return f===fechaHoy() && !!lsGet('dia_cerrado_'+f); }
+ window.diaCerrado=function(f){ return cerrado(f||getFechaActiva()); };
+ window.editarDiaCerrado=function(f){ try{ lsRemove('dia_cerrado_'+f); }catch(e){} try{ cargarDia(f); }catch(e){} setTimeout(sync,120); };
+ var MSG='🔒 Día cerrado. Para anotar algo, toca "✏️ Editar este día" en Cuentas.';
+ function bloquear(nombre){ var o=window[nombre]; if(typeof o!=='function') return; var w=function(){ if(cerrado(getFechaActiva())){ try{ showToast(MSG); }catch(e){} return; } return o.apply(this,arguments); }; window[nombre]=w; try{ eval(nombre+'=w'); }catch(e){} }
+ ['pagarCuota','pagarCuotaYAvanzar','abonarDesdeDetalle','registrarCuotaVolada'].forEach(bloquear);
+ var oj=window._jRegistrarPagoJ;
+ if(typeof oj==='function'){ var wj=function(c,m,fp){ if(cerrado(fp||getFechaActiva())) return '🔒 Jefe, el día de hoy ya está cerrado. Toca "Editar este día" en Cuentas si quieres cambiarle algo.'; return oj.apply(this,arguments); }; window._jRegistrarPagoJ=wj; try{ _jRegistrarPagoJ=wj; }catch(e){} }
+ var scr=document.getElementById('pantalla-cuentas'); if(!scr) return;
+ var card=document.createElement('div'); card.id='cu-cerrado'; card.style.cssText='margin:14px 12px;padding:22px 16px;border-radius:24px;background:#0f172a;color:#fff;text-align:center;font-family:Nunito,sans-serif';
+ scr.insertBefore(card,scr.firstChild);
+ function manana(){
+  try{
+   var f=getFechaActiva(); var e=JSON.parse(lsGet('hist_v3')||'[]').find(function(x){return x&&x.fecha===f;}); if(!e||!window._arrCalc) return '';
+   var c=window._arrCalc(e), m=function(n){ return fmt(n); }, t=[];
+   if(c.tipo==='neg'){ t.push('➖ en el "−": <b style="color:#ff8a8a">−'+m(c.v)+'</b>'); } else if(c.v>0){ t.push('💵 Base.c <b>'+m(c.v)+'</b>'); }
+   if(c.d) t.push('⚖️ Descuadre <b>'+m(c.d)+'</b>');
+   return t.length?('<div style="margin-top:14px;padding:12px;border-radius:16px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.45);color:#bbf7d0;font-weight:800;font-size:14px">Mañana amanece:<br>'+t.join(' &nbsp;·&nbsp; ')+'</div>'):'<div style="margin-top:14px;color:#94a3b8;font-weight:700;font-size:13px">Mañana arranca en $0</div>';
+  }catch(e){ return ''; }
+ }
+ function sync(){
+  var f=getFechaActiva(), c=cerrado(f);
+  scr.classList.toggle('cu-cerrado',c);
+  if(c){ card.innerHTML='<div style="font-size:42px">🔒</div><div style="font-weight:900;letter-spacing:2px;font-size:16px;margin-top:4px">DÍA CERRADO</div><div style="color:#94a3b8;font-weight:700;font-size:13px;margin-top:4px">'+fechaBonita(f)+' · ya quedó guardado</div>'+manana()+'<button type="button" onclick="editarDiaCerrado(\''+f+'\')" style="margin-top:18px;width:100%;padding:14px;border:none;border-radius:16px;background:linear-gradient(135deg,#ff00cc,#00ccff);color:#fff;font-weight:900;font-size:15px">✏️ Editar este día</button>'; }
+ }
+ var o=window.recalcularCuentas;
+ if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); sync(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
+ setTimeout(sync,1900); setInterval(sync,1500);
+})();
+</script>
 </body>
 </html>
