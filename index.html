@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-11-28 v258">
+<meta name="app-version" content="2026-12-03 v261">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6265,7 +6265,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-11-28 v258';
+const APP_VERSION = '2026-12-03 v261';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19322,6 +19322,61 @@ window.plenoNotifProbar=function(){
  var o=window.recalcularCuentas;
  if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); todo(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
  setTimeout(todo,1700);
+})();
+</script>
+
+<style id="cu-2lados-v261">
+#cu-grid{grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px 10px 0!important}
+#cu-grid > div{border:1.5px solid #c7d7fd!important;background:#fff!important;border-radius:14px!important;overflow:hidden!important}
+#cu-grid > div:nth-child(2){border-color:#ffc5c5!important}
+#cu-grid > div > div:first-child{background:linear-gradient(135deg,#ff00cc,#00ccff)!important;color:#fff!important;font-size:11px!important;letter-spacing:1px!important;padding:5px 10px!important}
+#cu-grid > div:nth-child(2) > div:first-child{background:#ff1111!important}
+#cu-grid > div > div:not(:first-child){border:none!important;border-bottom:1px solid #f0f0f0!important;border-radius:0!important;margin:0!important;padding:4px 8px!important;box-shadow:none!important;background:transparent!important}
+#cu-grid > div > div[style*="background:#e0fff0"]{background:#e0fff0!important}
+#cu-grid > div > div[style*="background:#fff8f0"]{background:#fff8f0!important}
+#cu-grid > div > div[style*="background:#e8f0fe"]{background:#e8f0fe!important}
+#cu-grid > div > div[style*="background:#e8f0fe"] span{color:#cc00aa!important}
+#cu-grid > div > div[style*="background:#ffe8e8"]{background:#ffe8e8!important}
+#cu-grid > div > div[style*="background:#ffe8e8"] span{color:#ff1111!important}
+#cu-grid span[style*="font-size:12px"]{font-size:12px!important}
+#cu-grid input{font-size:14px!important}
+#cu-hero{display:none!important}
+#pantalla-cuentas .resultado-body > .resultado-linea,#pantalla-cuentas #caja-resultado{display:none!important}
+</style>
+<script id="cu-pasos-v261">
+(function(){
+ function $(i){return document.getElementById(i);}
+ function f(n){return (typeof fmt==='function')?fmt(n):('$'+n);}
+ var cd=$('caja-descuadre'); if(!cd) return;
+ var box=document.createElement('div'); box.id='cu-pasos'; box.style.cssText='margin-top:10px;padding:2px 2px';
+ var ref=$('caja-deuda')||cd; ref.parentNode.insertBefore(box,ref);
+ function pintar(){
+  try{
+   var d=window._datosHoy; if(!d) return;
+   var bases=(d.basec||0)+(d.basep||0)+(d.dscd||0);
+   var run=0, h='';
+   function ln(ic,txt,v,sign,tot){ run+=sign*v; h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1e293b;font-weight:800;font-size:13px;color:#cbd5e1"><span>'+ic+' '+txt+'</span><span style="text-align:right"><b style="color:'+(sign<0?'#ff5a5a':'#fff')+'">'+(sign<0?'−':'')+f(v)+'</b>'+(tot?' <span style="color:#94a3b8;font-size:12px">→ '+f(run)+'</span>':'')+'</span></div>'; }
+   ln('📦','General',d.general||0,1,false);
+   if(d.prestamos) ln('📤','− Préstamos',d.prestamos,-1,true);
+   if(bases) ln('➕','+ Bases y descuadre de ayer',bases,1,true);
+   if(d.negativo) ln('➖','− Negativo',d.negativo,-1,true);
+   if(d.neki) ln('💳','− Neki',d.neki,-1,true);
+   if(d.gasto) ln('💸','− Gastos',d.gasto,-1,true);
+   if(d.entregado) ln('🏦','− Entregado a oficina',d.entregado,-1,true);
+   box.innerHTML=h;
+   /* descuadre = lo que queda − lo entregado (si hay deuda con resultado negativo lo maneja la caja de deuda) */
+   var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+d.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(e){}
+   if(D>0&&d.resultado<0) return;
+   var res=d.resultado||0, desc=res-(d.entregado||0);
+   var ld=$('descuadre-label'), nd=$('descuadre-num');
+   if(!res&&!d.entregado){ cd.className='descuadre-caja neutro'; ld.className='descuadre-label neutro'; ld.textContent='DESCUADRE'; nd.className='descuadre-num neutro'; nd.textContent='—'; return; }
+   if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
+   else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='⚖️ DESCUADRE'; nd.className='descuadre-num mal'; nd.textContent=(desc<0?'−':'')+f(Math.abs(desc)); }
+  }catch(e){}
+ }
+ var o=window.recalcularCuentas;
+ if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); pintar(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
+ setTimeout(pintar,1800);
 })();
 </script>
 
