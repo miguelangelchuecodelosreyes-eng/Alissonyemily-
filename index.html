@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-03 v261">
+<meta name="app-version" content="2026-12-03 v262">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -2982,12 +2982,13 @@ function cargarDesdeSupervisor(desdeHistorial){
   let manual = JSON.parse(lsGet('sup_manual_'+hoy)||'{}');
   // Al EDITAR un día ya guardado: si no hay datos sueltos (porque se guardó y limpió),
   // se recuperan base, neki, gasto y entregado desde lo que quedó guardado en el historial
-  if(desdeHistorial && !(manual.base||manual.basec||manual.basep||manual.dscd||manual.neki||manual.negativo||manual.gasto||manual.entregado)){
+  if(desdeHistorial && !(manual.base||manual.basec||manual.basep||manual.dscd||manual.neki||manual.negativo||manual.entregado)){
     try{
       const e = JSON.parse(lsGet('hist_v3')||'[]').find(x=>x.fecha===hoy);
       if(e && (e.base||e.neki||e.negativo||e.gasto||e.entregado)){
         manual = Object.assign({}, manual, { basec:(e.basec!=null?e.basec:(e.base||0)), basep:e.basep||0, dscd:e.dscd||0, base:e.base||0, neki:e.neki||0, negativo:e.negativo||0, gasto:e.gasto||0, entregado:e.entregado||0 });
         lsSet('sup_manual_'+hoy, JSON.stringify(manual));
+        if(e.negItems&&e.negItems.length) lsSet('sup_neg_'+hoy, JSON.stringify(e.negItems));
         lsRemove('no_auto_'+hoy);
       }
     }catch(err){}
@@ -3213,7 +3214,7 @@ function autoGuardarDia(d){
   if(!getClientes().length) return;
   if(!(d.base||d.general||d.papeleria||d.prestamos||d.neki||d.negativo||d.gasto||d.entregado)) return;
   const kNo='no_auto_'+d.fecha;
-  if(lsGet(kNo)){ if(d.base||d.neki||d.negativo||d.gasto||d.entregado) lsRemove(kNo); else return; }
+  if(lsGet(kNo)){ if(d.base||d.neki||d.negativo||d.entregado) lsRemove(kNo); else return; }
   _guardarEnHistorial(d);
 }
 function _calcularDiaPuro(fecha, clientes){
@@ -6265,7 +6266,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-03 v261';
+const APP_VERSION = '2026-12-03 v262';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19341,6 +19342,11 @@ window.plenoNotifProbar=function(){
 #cu-grid span[style*="font-size:12px"]{font-size:12px!important}
 #cu-grid input{font-size:14px!important}
 #cu-hero{display:none!important}
+#cu-pasos{display:none!important}
+#cu-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#cu-grid > div{min-width:0!important}
+#cu-grid > div > div{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+#cu-grid input{min-width:0!important;max-width:100%!important}
 #pantalla-cuentas .resultado-body > .resultado-linea,#pantalla-cuentas #caja-resultado{display:none!important}
 </style>
 <script id="cu-pasos-v261">
@@ -19363,7 +19369,7 @@ window.plenoNotifProbar=function(){
    if(d.neki) ln('💳','− Neki',d.neki,-1,true);
    if(d.gasto) ln('💸','− Gastos',d.gasto,-1,true);
    if(d.entregado) ln('🏦','− Entregado a oficina',d.entregado,-1,true);
-   box.innerHTML=h;
+   box.innerHTML=''; try{ document.querySelectorAll('#cu-grid > div').forEach(function(c){ c.scrollLeft=0; }); }catch(e){}
    /* descuadre = lo que queda − lo entregado (si hay deuda con resultado negativo lo maneja la caja de deuda) */
    var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+d.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(e){}
    if(D>0&&d.resultado<0) return;
