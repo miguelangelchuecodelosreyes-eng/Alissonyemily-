@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-03 v262">
+<meta name="app-version" content="2026-12-03 v263">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6266,7 +6266,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-03 v262';
+const APP_VERSION = '2026-12-03 v263';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19221,7 +19221,7 @@ window.plenoNotifProbar=function(){
   var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
   var ne=e.neki||0, en=e.entregado||0;
   if(res<0){ var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} return {tipo:'neg',v:Math.abs(res)+en,res:res,ne:ne,en:en,d:Math.max(0,D-Math.abs(res))}; }
-  return {tipo:'base',v:ne+en,d:res-en,res:res,ne:ne,en:en};
+  var D2=0; try{ D2=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} return {tipo:'base',v:ne+en,d:res-en+D2,D:D2,res:res,ne:ne,en:en};
  }
  window._arrCalc=_arrCalc;
  function prev(){
@@ -19235,7 +19235,7 @@ window.plenoNotifProbar=function(){
     el.innerHTML='➖ <b>Mañana sale en el "−":</b> <span style="font-size:20px;color:#fff">−'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Negativo '+f(-c.res)+(c.en?' + oficina '+f(c.en):'')+'</small>';
    } else {
     el.style.background='rgba(34,197,94,.16)'; el.style.border='1px solid rgba(34,197,94,.5)'; el.style.color='#bbf7d0';
-    el.innerHTML='💵 <b>Mañana: Base.c</b> <span style="font-size:20px;color:#fff">'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Base = Neki '+f(c.ne)+' + oficina '+f(c.en)+(c.d?' · Descuadre = lo que faltó entregar':'')+'</small>';
+    el.innerHTML='💵 <b>Mañana: Base.c</b> <span style="font-size:20px;color:#fff">'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Base = Neki '+f(c.ne)+' + oficina '+f(c.en)+(c.d?' · Descuadre = lo que faltó entregar'+(c.D?' + lo que quedaste debiendo':''):'')+'</small>';
    }
   }catch(e){}
  }
@@ -19372,10 +19372,11 @@ window.plenoNotifProbar=function(){
    box.innerHTML=''; try{ document.querySelectorAll('#cu-grid > div').forEach(function(c){ c.scrollLeft=0; }); }catch(e){}
    /* descuadre = lo que queda − lo entregado (si hay deuda con resultado negativo lo maneja la caja de deuda) */
    var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+d.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(e){}
-   if(D>0&&d.resultado<0) return;
-   var res=d.resultado||0, desc=res-(d.entregado||0);
+   var res=d.resultado||0, base0=res-(d.entregado||0), desc=base0+D;
+   var nt=$('desc-nota'); if(!nt){ nt=document.createElement('div'); nt.id='desc-nota'; nt.style.cssText='margin:4px 4px 0;font:800 12px Nunito,sans-serif;color:#fca5a5;text-align:right'; cd.parentNode.insertBefore(nt,cd.nextSibling); }
+   nt.textContent=(D>0)?(f(Math.abs(base0))+(base0<0?' en contra':'')+' + '+f(D)+' que quedaste debiendo'):''; nt.style.display=D>0?'block':'none';
    var ld=$('descuadre-label'), nd=$('descuadre-num');
-   if(!res&&!d.entregado){ cd.className='descuadre-caja neutro'; ld.className='descuadre-label neutro'; ld.textContent='DESCUADRE'; nd.className='descuadre-num neutro'; nd.textContent='—'; return; }
+   if(!res&&!d.entregado&&!D){ cd.className='descuadre-caja neutro'; ld.className='descuadre-label neutro'; ld.textContent='DESCUADRE'; nd.className='descuadre-num neutro'; nd.textContent='—'; return; }
    if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
    else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='⚖️ DESCUADRE'; nd.className='descuadre-num mal'; nd.textContent=(desc<0?'−':'')+f(Math.abs(desc)); }
   }catch(e){}
