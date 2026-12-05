@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-04 v269">
+<meta name="app-version" content="2026-12-05 v271">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -3882,7 +3882,12 @@ function renderSemana(){
 }
 
 // ===== CLIENTES =====
-function getClientes(){return JSON.parse(lsGet('clientes_v1')||'[]');}
+var _cliRaw=null,_cliObj=null;
+function getClientes(){
+  var raw=lsGet('clientes_v1')||'[]';
+  if(raw!==_cliRaw){ _cliObj=JSON.parse(raw); _cliRaw=raw; }
+  try{ return structuredClone(_cliObj); }catch(e){ return JSON.parse(raw); }
+}
 function _syncPronto(){clearTimeout(window._syncT);window._syncT=setTimeout(function(){window._syncT=null;if(typeof window.syncFirebase==='function')window.syncFirebase(false);},1500);}
 function saveClientes(c){lsSet('clientes_v1',JSON.stringify(c)); _syncPronto();}
 window.saveClientes = saveClientes;
@@ -6267,7 +6272,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-04 v269';
+const APP_VERSION = '2026-12-05 v271';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -11361,7 +11366,8 @@ function _jBuscar(texto){
   const q = _jNorm(texto);
   const toks = q.split(/[^a-z0-9ñ]+/).filter(Boolean);
   const cands = [];
-  getClientes().forEach(c=>{
+  const _todos = getClientes();
+  _todos.forEach(c=>{
     if(!c||!c.nombre) return;
     const nomN = _jNorm(c.nombre);
     const pals = nomN.split(/\s+/).filter(w=>w.length>=3);
@@ -11369,8 +11375,34 @@ function _jBuscar(texto){
     const completo = q.includes(nomN) || (c.cedula && String(c.cedula).length>=5 && toks.includes(String(c.cedula)));
     if(completo || hit.length) cands.push({c, n: completo?99:hit.length});
   });
-  if(!cands.length) return [];
+  if(!cands.length) return _jBuscarDifuso(toks,_todos);
   const max = Math.max.apply(null, cands.map(x=>x.n));
+  return cands.filter(x=>x.n===max).map(x=>x.c);
+}
+/* Búsqueda por sonido: "Yesica"="Jessica", "Jhon"="John", "Edwar"="Eduard" */
+function _jFon(w){
+  return String(w).replace(/ll/g,'y').replace(/h/g,'').replace(/j/g,'y').replace(/v/g,'b').replace(/z/g,'s')
+    .replace(/c([ei])/g,'s$1').replace(/qu/g,'k').replace(/c/g,'k').replace(/q/g,'k').replace(/w/g,'u').replace(/(.)\1+/g,'$1');
+}
+function _jLev(a,b){
+  if(a===b) return 0; if(!a.length) return b.length; if(!b.length) return a.length;
+  let p=[]; for(let j=0;j<=b.length;j++) p[j]=j;
+  for(let i=1;i<=a.length;i++){ let c=[i]; for(let j=1;j<=b.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  return p[b.length];
+}
+function _jBuscarDifuso(toks,lista){
+  const tk = toks.filter(t=>t.length>=4 && !_J_STOP.has(t) && !/^\d+$/.test(t)).map(_jFon);
+  if(!tk.length) return [];
+  const cands=[];
+  lista.forEach(c=>{
+    if(!c||!c.nombre) return;
+    const pals=_jNorm(c.nombre).split(/\s+/).filter(w=>w.length>=4).map(_jFon);
+    let n=0;
+    pals.forEach(p=>{ if(tk.some(t=>{ if(t===p) return true; const d=_jLev(t,p); return Math.min(t.length,p.length)>=5 && d<=(Math.min(t.length,p.length)>=8?2:1); })) n++; });
+    if(n) cands.push({c,n});
+  });
+  if(!cands.length) return [];
+  const max=Math.max.apply(null,cands.map(x=>x.n));
   return cands.filter(x=>x.n===max).map(x=>x.c);
 }
 function _jListaElegir(lista){
@@ -13438,13 +13470,13 @@ async function _jAgenteRun(texto,prov){
   const K=_jAgKeys(), H=_jAgHerramientas(), ctx={pendiente:false,ordenes:[]};
   const hoy=new Date(), dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   const sis='Eres JARVIS, el asistente del cobrador de la app "Alisson & Emily" (Colombia). Hablas español informal y le dices "jefe". Respondes SOLO lo necesario, corto, sin relleno ni frases como "dime si necesitas algo".\n'
-   +'REGLA IMPORTANTE: tú NO puedes registrar pagos ni modificar datos en esta conversación. NUNCA digas que anotaste, registraste, cobraste o ingresaste algo, ni inventes saldos. Si el usuario da una orden de pago que no quedó clara, pídele que la diga así: "métele 30 a Eduardo" (varias a la vez: "30 a Eduardo y 15 a Ana").\n'
+   +'REGLA IMPORTANTE: los pagos y los borrados de cuota NO se hacen solos: tú los dejas en la lista con registrar_pago / borrar_cuota y el usuario los confirma UNA sola vez al final. NUNCA digas que ya quedó registrado o borrado; di solo algo corto como "te lo dejo para confirmar". Notas, teléfono, cuota, día y orden se hacen directo con anotar / cambiar_dato / mover_cliente y el usuario puede decir "deshacer". Usa SIEMPRE el cliente_id (búscalo con buscar_clientes) y ejecutar_orden solo para lo demás (gastos, reportes, renovar, copias, pantallas…). Si el usuario da varias acciones en un mensaje, llama todas las herramientas necesarias en el mismo turno.\n'
    +'PERSONALIDAD: eres suelto, divertido y espontáneo, como un parcero de confianza (sin exagerar ni ser grosero). Puedes soltar un chiste corto o un comentario simpático (máx. una frase) y usar algún emoji, pero SIEMPRE con los números y datos exactos y sin inventar nada. Si no entiendes algo, dilo con gracia, por ejemplo: "Disculpa jefe, es que apenas estoy aprendiendo el lenguaje humano 🤖 ¿me lo dices de otra forma?".\n'
-   +'Hoy es '+dias[hoy.getDay()]+' '+_jIso(hoy)+'. Fecha de trabajo activa: '+getFechaActiva()+'. Los montos de la app están en MILES de pesos ("30" = 30 mil; "20 lucas" = 20; "1 millón" = 1000).\n'
+   +_jContexto271()+'Hoy es '+dias[hoy.getDay()]+' '+_jIso(hoy)+'. Fecha de trabajo activa: '+getFechaActiva()+'. Los montos de la app están en MILES de pesos ("30" = 30 mil; "20 lucas" = 20; "1 millón" = 1000).\n'
    +'DIALECTO colombiano y errores de voz/escritura: "cuando debe"/"cuanto debe" = CUÁNTO debe (saldo); "a dado" = ha dado; "lucas" = miles; "plata/billete/mono" = dinero; "parce/llave/mano" = relleno; "fiao" = fiado; "cuadre" = cuentas del día; "pa" = para; "q" = que. Si el mensaje es corto y sin cliente ("y cuánto debe", "y la cuota", "y ese?") se refiere al ÚLTIMO cliente de la charla. "Y Fulano" repite la pregunta anterior con ese cliente. Prefiere interpretar con sentido antes que preguntar.\n'
    +'Tú NO inventas números ni datos: los obtienes con las herramientas. Para hacer cualquier cosa usas ejecutar_orden con una frase del catálogo y el nombre COMPLETO del cliente (búscalo antes con buscar_clientes si no lo tienes exacto).\n'
    +'CATÁLOGO de órdenes:\n'+_J_AG_COMANDOS.map(x=>'- '+x).join('\n')+'\n'
-   +'Reglas: (1) Si el cliente es ambiguo o falta un dato (monto, nombre, día), PREGUNTA corto. (2) Si ejecutar_orden devuelve una pregunta o pide confirmar, pásasela al usuario tal cual y no hagas más. (3) Varias órdenes: hazlas una por una. (4) Si es charla o consejo, responde natural y breve sin herramientas. (5) Nunca digas que hiciste algo si la herramienta no lo confirmó. (6) Si no se puede hacer con las herramientas, dilo claro.';
+   +'Reglas: (1) Si el cliente es ambiguo o falta un dato (monto, nombre, día), PREGUNTA corto. (2) Si ejecutar_orden devuelve una pregunta o pide confirmar, pásasela al usuario tal cual y no hagas más. (3) Varias acciones en un mismo mensaje: hazlas todas en el mismo turno. (4) Si es charla o consejo, responde natural y breve sin herramientas. (5) Nunca digas que hiciste algo si la herramienta no lo confirmó. (6) Si no se puede hacer con las herramientas, dilo claro.';
   let hist=[]; try{ hist=_orbeCargarChat().filter(m=>!String(m.content||'').startsWith('⚠️')).slice(-7).map(m=>({role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,900)})); }catch(e){}
   while(hist.length && hist[0].role!=='user') hist.shift();
   if(!hist.length || hist[hist.length-1].role!=='user' || hist[hist.length-1].content.slice(0,200)!==texto.slice(0,200)) hist.push({role:'user',content:texto});
@@ -13712,8 +13744,15 @@ function _jAliasRegex(al){
 function _jAliasAplicar(texto){
   const A=_jAliasGet(); const ks=Object.keys(A).sort((x,y)=>y.length-x.length); if(!ks.length) return texto;
   let out=texto;
+  let _au=[]; try{ _au=JSON.parse(localStorage.getItem('jrv_alias_auto')||'[]'); }catch(e){}
   ks.forEach(k=>{
     const c=_jCliente(A[k]); if(!c) return;
+    if(_au.indexOf(k)>=0){
+      /* apodo automático: no lo uso si el texto ya trae otra palabra del nombre de algún cliente que se llame así (ej. "Eduardo Pérez") */
+      const _tk=_jNorm(out).split(/[^a-z0-9ñ]+/).filter(Boolean);
+      const _otras=new Set(); getClientes().forEach(x=>{ const w=_jNorm(x.nombre||'').split(/\s+/); if(w.indexOf(k)>=0) w.forEach(y=>{ if(y!==k&&y.length>=3) _otras.add(y); }); });
+      if(_tk.some(w=>_otras.has(w))) return;
+    }
     const re=_jAliasRegex(k);
     out=out.replace(re,function(m,art){ const a=_jNorm(art||''); return (a==='al'||a==='a la'||a==='a el')?'a '+c.nombre:c.nombre; });
   });
@@ -13846,7 +13885,8 @@ function _jAccionesPre(texto){
         let r; try{ r=_jAcciones(A.texto); }catch(e){ r=null; }
         const lim=()=>{ window._jForzar=null; };
         if(r && typeof r.then==='function'){ r.then(lim,lim); } else lim();
-        if(r) return r;
+        let _nota=''; try{ _nota=window._jAprenderApodo(A.texto,A.ids[k],A.ids); }catch(e){}
+        if(r){ if(_nota && typeof r==='string') r+='\n\n'+_nota; return r; }
       } else if(/^(no|nada|cancela\w*|olvidalo|ninguno|ninguna)\b/.test(t)){ window._jAcc=null; return 'Listo jefe. 👍'; }
       else if(t.split(' ').length<=2) return '🤔 Dime solo el número, jefe (1 a '+A.ids.length+').';
       else window._jAcc=null;
@@ -19087,10 +19127,12 @@ function quitar(){
   var h=document.querySelector('.header h1'); if(h&&ORIG!=null){ h.innerHTML=ORIG; ORIG=null; }
   var d=document.querySelector('#mn-drawer .ho'); if(d) d.textContent='Hola, Alisson & Emily';
   var st=document.getElementById('navidad-v247'); if(st) st.disabled=true;
+  document.body.classList.remove('nv-on');
   var sw=document.getElementById('nv-sw'); if(sw) sw.textContent='🎄 Activar Navidad';
 }
 function poner(){
   var st=document.getElementById('navidad-v247'); if(st) st.disabled=false;
+  document.body.classList.add('nv-on');
   var hd=document.querySelector('.header'); if(!hd) return;
   if(!document.getElementById('nv-trineo')) hd.insertAdjacentHTML('afterend','<div id="nv-trineo"><u>🌙</u><span>🦌🦌🦌🛷🎅🎁</span><b></b></div>');
   if(!document.getElementById('nv-regalos')) document.body.insertAdjacentHTML('beforeend','<div id="nv-regalos">🎄<span>🎁🎁</span></div>');
@@ -19570,6 +19612,230 @@ body.rd-pos #arr-prev{display:none!important}
  var o=window.recalcularCuentas;
  if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); pintar(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
  setTimeout(pintar,2000);
+})();
+</script>
+
+<style id="tema-verde-v270">
+/* TEMA VERDE v270 (solo cuando Navidad está apagada) */
+body:not(.nv-on){--primary:#128c7e;--primary-dark:#075e54;--primary-light:#25d366;--bg:#efe7dd;--border:#d8e8dc;--accent:#25d366;--bg-dark:#0b3d36;--bg-dark-2:#075e54}
+html body:not(.nv-on){background:#efe7dd!important}
+body:not(.nv-on) .header{background:linear-gradient(135deg,#075e54,#0b7a6c)!important;animation:none!important;box-shadow:0 4px 14px rgba(7,94,84,.35)!important}
+body:not(.nv-on) .header h1 span[style*="ff1493"]{color:#fff!important;text-shadow:none!important}
+body:not(.nv-on) #mn-burger{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.4)!important}
+body:not(.nv-on) .rd-chip{border:2px solid #25d366!important;border-radius:16px!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+body:not(.nv-on) .rd-chip.clientes .rd-value{color:#075e54!important}
+body:not(.nv-on) #mini-chart-7d .bar{background:#25d366!important}
+body:not(.nv-on) #mini-chart-7d .bar.today{background:#075e54!important;box-shadow:none!important}
+body:not(.nv-on) #mini-chart-7d .bar .val,body:not(.nv-on) #mini-chart-7d .bar.today .val{color:#075e54!important}
+body:not(.nv-on) .clientes-titulo{color:#075e54!important}
+body:not(.nv-on) #buscar-cliente{border:2px solid #25d366!important}
+body:not(.nv-on) .ftipo-chip{border:2px solid #25d366!important;color:#075e54!important;border-radius:999px!important}
+body:not(.nv-on) .ftipo-chip.activo{background:#25d366!important;border-color:#25d366!important;color:#fff!important;box-shadow:0 2px 6px rgba(37,211,102,.4)!important}
+body:not(.nv-on) .ftipo-chip.activo b{color:#fff!important}
+body:not(.nv-on) .btn-nuevo-cliente{background:#25d366!important;box-shadow:0 2px 6px rgba(37,211,102,.4)!important}
+body:not(.nv-on) #pantalla-clientes div[style*="border:1px solid #e8ccf5"],body:not(.nv-on) #pantalla-clientes div[style*="background:#f8eeff"]{border-color:#25d366!important}
+body:not(.nv-on) .cliente-card{border:none!important;border-left:5px solid #25d366!important;border-radius:16px!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}
+body:not(.nv-on) .cliente-card::before{display:none!important}
+body:not(.nv-on) #cl-fab{background:#25d366!important}
+/* Cuentas */
+body:not(.nv-on) #meta-dia-card > *,body:not(.nv-on) #cl-resumen{border-color:#25d366!important}
+body:not(.nv-on) #clientes-count,body:not(.nv-on) #pantalla-cuentas [style*="color:#cc00aa"]{color:#075e54!important}
+body:not(.nv-on) #cu-grid > div{border:none!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+body:not(.nv-on) #cu-grid > div > div:first-child{background:#128c7e!important;color:#fff!important}
+body:not(.nv-on) #cu-grid > div > div:first-child[style*="ff1111"]{background:#d9534f!important}
+body:not(.nv-on) #cu-hero{background:linear-gradient(135deg,#075e54,#128c7e)!important;box-shadow:0 2px 8px rgba(7,94,84,.35)!important}
+body:not(.nv-on) #cu-hero.neg{background:linear-gradient(135deg,#b91c1c,#dc2626)!important}
+body:not(.nv-on) #pantalla-cuentas div[style*="#1d4ed8"],body:not(.nv-on) #pantalla-cuentas div[style*="rgb(29, 78, 216)"]{background:#128c7e!important}
+body:not(.nv-on) #pantalla-cuentas div[style*="background:#0f172a"],body:not(.nv-on) #pantalla-cuentas div[style*="background: rgb(15, 23, 42)"]{background:#0b3d36!important}
+/* Gastos / Detalles / Préstamos / Ajustes */
+body:not(.nv-on) #pantalla-gastos div[style*="background:#1a1a2e"]{background:#075e54!important}
+body:not(.nv-on) #pantalla-gastos div[style*="linear-gradient(135deg,#8b00ff,#cc00aa)"]{background:#128c7e!important}
+body:not(.nv-on) #pantalla-gastos div[style*="border:1.5px solid #ffc5c5"],body:not(.nv-on) #pantalla-gastos div[style*="background:#fff8f5"]{border-color:#25d366!important}
+body:not(.nv-on) #pantalla-gastos button[id^="btn-gasto-"]{border-color:#25d366!important;color:#075e54!important}
+body:not(.nv-on) #input-gasto-desc,body:not(.nv-on) #input-gasto-otros-texto,body:not(.nv-on) #gasto-tipo-seleccionado{border-color:#25d366!important}
+body:not(.nv-on) .historial-item{border-left:5px solid #25d366!important}
+/* Menú */
+body:not(.nv-on) #nv-sw{border-color:#25d366!important;color:#075e54!important}
+body:not(.nv-on) #mn-drawer.A{background:#fff!important;color:#111!important}
+body:not(.nv-on) #mn-drawer.A .hd{background:#075e54!important;color:#fff!important;text-align:left!important;padding:30px 20px 16px!important}
+body:not(.nv-on) #mn-drawer.A .lg{border:3px solid #fff!important;background:#ffffff26!important;color:#fff!important;box-shadow:none!important;margin:0 0 10px!important;width:64px!important;height:64px!important;font-size:20px!important}
+body:not(.nv-on) #mn-drawer.A .fr{color:#d9fdd3!important}
+body:not(.nv-on) #mn-drawer.A button.it{color:#111!important;border-bottom:1px solid #eef1f0!important}
+body:not(.nv-on) #mn-drawer.A button.it.sel{background:#e7f6ec!important;color:#075e54!important;box-shadow:inset 5px 0 0 #25d366!important}
+
+</style>
+<script id="jarvis-v271">
+(function(){
+/* ===== 1) Números en palabras: "veinte" -> 20, "quince lucas" -> 15 lucas ===== */
+var U={dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+var D={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+var C={cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+var U1={uno:1,un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9};
+function key(w){ return _jNorm(w).replace(/[^a-z]/g,''); }
+function parse(ks,i){ /* devuelve {v,n} o null */
+  var v=0,n=0,k=ks[i];
+  if(C[k]!==undefined){ v=C[k]; n=1; k=ks[i+n]; if(k===undefined) return {v:v,n:n}; }
+  if(D[k]!==undefined){ v+=D[k]; n++; if(ks[i+n]==='y' && U1[ks[i+n+1]]!==undefined){ v+=U1[ks[i+n+1]]; n+=2; } return {v:v,n:n}; }
+  if(U[k]!==undefined){ v+=U[k]; n++; return {v:v,n:n}; }
+  if(n>0 && U1[k]!==undefined){ v+=U1[k]; n++; return {v:v,n:n}; }
+  return n>0?{v:v,n:n}:null;
+}
+window._jPalabrasANumero=function(texto){
+  try{
+    var partes=String(texto).split(/(\s+)/), pal=[], idx=[];
+    partes.forEach(function(p,i){ if(p && !/^\s+$/.test(p)){ pal.push(key(p)); idx.push(i); } });
+    var nombres=null;
+    function esNombre(k){ if(!nombres){ nombres={}; getClientes().forEach(function(c){ _jNorm(c.nombre||'').split(/\s+/).forEach(function(w){ nombres[w]=1; }); }); } return !!nombres[k]; }
+    var salida=[], i=0, cambio=false;
+    while(i<pal.length){
+      var k=pal[i], r=null, esMillon=false;
+      if((k==='un'||k==='una') && /^millon/.test(pal[i+1]||'')){ r={v:1000,n:2}; }
+      else if(k==='medio' && /^millon/.test(pal[i+1]||'')){ r={v:500,n:2}; }
+      else if(k==='millon' && pal[i+1]==='y' && pal[i+2]==='medio'){ r={v:1500,n:3}; }
+      else if(!esNombre(k)){
+        r=parse(pal,i);
+        if(r){
+          if(/^millon/.test(pal[i+r.n]||'')){ r={v:r.v*1000,n:r.n+1}; }
+          else if(pal[i+r.n]==='mil'){ var r2=parse(pal,i+r.n+1); if(r2 && r2.v<1000){ r={v:r.v+r2.v/1000,n:r.n+1+r2.n}; } }
+        }
+      }
+      if(r){ salida.push(String(r.v)); i+=r.n; cambio=true; } else { salida.push(partes[idx[i]]); i++; }
+    }
+    if(!cambio) return texto;
+    /* reconstruir conservando espacios originales de los tramos no tocados */
+    var out='', j=0, pos=0;
+    /* más simple: unir con un espacio, la app normaliza el texto igual */
+    return salida.join(' ');
+  }catch(e){ return texto; }
+};
+
+/* ===== 2) Contexto para el agente ===== */
+window._jContexto271=function(){
+  var p='',f='',u='',cob='',pend='';
+  try{ var a=document.querySelector('.pantalla.activa'); p=a?a.id.replace('pantalla-',''):''; }catch(e){}
+  try{ var d=document.getElementById('pantalla-detalle-cliente'); if(d && d.style.display!=='none' && typeof clienteDetalleId!=='undefined' && clienteDetalleId){ var c=_jCliente(clienteDetalleId); if(c) f=c.nombre+' (id '+c.id+')'; } }catch(e){}
+  try{ if(window._jUltCli && Date.now()-window._jUltCli.ts<20*60*1000){ var c2=_jCliente(window._jUltCli.id); if(c2) u=c2.nombre+' (id '+c2.id+')'; } }catch(e){}
+  try{ var dh=window._datosHoy; if(dh && dh.general!=null) cob=_jFm(dh.general); }catch(e){}
+  try{ if(window._jAcc && Date.now()-window._jAcc.ts<15*60*1000) pend='sí ('+window._jAcc.tipo+')'; }catch(e){}
+  return 'CONTEXTO ACTUAL: pantalla abierta: '+(p||'?')+'; ficha abierta: '+(f||'ninguna')+'; último cliente mencionado: '+(u||'ninguno')+'; cobrado hoy: '+(cob||'?')+'; pregunta pendiente: '+(pend||'no')+'. Si el usuario no dice a quién (ej. "ponle la cuota a 40"), se refiere a la ficha abierta o al último cliente.\n';
+};
+try{ var ad=window.abrirDetalle; if(typeof ad==='function' && !ad._v271){ var nd=function(id,desde){ var r=ad.apply(this,arguments); try{ window._jUltCli={id:id,ts:Date.now()}; }catch(e){} return r; }; nd._v271=1; window.abrirDetalle=nd; } }catch(e){}
+
+/* ===== 3) Herramientas con id ===== */
+window._jLote271=null;
+function snap(id,desc){ var c=getClientes().find(function(x){return x.id===id;}); if(c) window._jUndo271={id:id,obj:c,desc:desc,ts:Date.now()}; }
+function nom(id){ var c=_jCliente(String(id||'')); return c; }
+function corre(orden,id,ctx){
+  window._jForzar=id?{id:id,ts:Date.now()}:null; window._jIA=true; var r;
+  try{ r=_jAcciones(orden); }catch(e){ r='Error: '+e.message; window._jAcc=null; }
+  window._jIA=false; window._jForzar=null;
+  if(ctx){ ctx.ordenes.push(orden); if(window._jAcc && Date.now()-window._jAcc.ts<60000) ctx.pendiente=true; }
+  return (r===null||r===undefined)?'El sistema no entendió esa orden.':String(r).slice(0,1500)+((ctx&&ctx.pendiente)?'\n[Queda esperando respuesta del usuario]':'');
+}
+function lote(){ if(!window._jLote271||Date.now()-window._jLote271.ts>20*60*1000) window._jLote271={ts:Date.now(),items:[]}; return window._jLote271; }
+var T={
+ registrar_pago:function(a,ctx){ var c=nom(a.cliente_id); if(!c) return 'No existe ese cliente_id. Usa buscar_clientes primero.'; var m=Number(a.monto); if(!(m>0)) return 'Monto inválido.'; var f=/^\d{4}-\d{2}-\d{2}$/.test(a.fecha||'')?a.fecha:null; lote().items.push({t:'pago',id:c.id,monto:m,fecha:f}); return 'En la lista para confirmar: '+_jFm(m)+' a '+c.nombre+'. (Aún NO está registrado; el usuario lo confirma al final.)'; },
+ borrar_cuota:function(a,ctx){ var c=nom(a.cliente_id); if(!c) return 'No existe ese cliente_id.'; lote().items.push({t:'borrar',id:c.id}); return 'En la lista para confirmar: borrar la cuota de '+c.nombre+'. (Aún NO está borrada.)'; },
+ cambiar_dato:function(a,ctx){ var c=nom(a.cliente_id); if(!c) return 'No existe ese cliente_id.'; var campo=String(a.campo||'').toLowerCase(), v=String(a.valor||'').trim(); if(!v) return 'Falta el valor.'; var o;
+   if(campo==='cuota') o='cámbiale la cuota a '+c.nombre+' a '+v; else if(/tel/.test(campo)) o='ponle a '+c.nombre+' el teléfono '+v; else if(/dir/.test(campo)) o='cámbiale la dirección a '+c.nombre+' a '+v; else if(/dia|día/.test(campo)) o='pon a '+c.nombre+' semanal los '+v; else return 'Campo no soportado (cuota, telefono, direccion, dia).';
+   snap(c.id,'cambio de '+campo+' de '+c.nombre); return corre(o,c.id,ctx); },
+ anotar:function(a,ctx){ var c=nom(a.cliente_id); if(!c) return 'No existe ese cliente_id.'; var t=String(a.texto||'').trim(); if(!t) return 'Falta el texto.'; snap(c.id,'nota a '+c.nombre); return corre('anótale a '+c.nombre+' que '+t,c.id,ctx); },
+ mover_cliente:function(a,ctx){ var c=nom(a.cliente_id); if(!c) return 'No existe ese cliente_id.'; var p=String(a.posicion||'').toLowerCase(), o2=a.otro_id?nom(a.otro_id):null, o;
+   if(/primer/.test(p)) o='pon a '+c.nombre+' de primero'; else if(/ultim|últim/.test(p)) o='pon a '+c.nombre+' de último'; else if(/antes/.test(p)&&o2) o='pon a '+c.nombre+' antes de '+o2.nombre; else if(/despu/.test(p)&&o2) o='pon a '+c.nombre+' después de '+o2.nombre; else return 'Posición inválida (primero, ultimo, antes_de, despues_de con otro_id).';
+   return corre(o,null,ctx); }
+};
+var H0=window._jAgHerramientas;
+window._jAgHerramientas=_jAgHerramientas=function(){
+  var base=H0();
+  var s=function(p,r){ return {type:'object',properties:p,required:r}; };
+  return base.concat([
+   {name:'registrar_pago',description:'Deja un pago (cuota) en la lista para confirmar. monto en MILES (30 = 30 mil). fecha opcional AAAA-MM-DD (por defecto la fecha de trabajo). Se puede llamar varias veces en el mismo turno; el usuario confirma todo junto.',schema:s({cliente_id:{type:'string'},monto:{type:'number'},fecha:{type:'string'}},['cliente_id','monto'])},
+   {name:'borrar_cuota',description:'Deja en la lista para confirmar el borrado de la última cuota de un cliente.',schema:s({cliente_id:{type:'string'}},['cliente_id'])},
+   {name:'cambiar_dato',description:'Cambia un dato del cliente DIRECTO (el usuario puede decir "deshacer"). campo: cuota | telefono | direccion | dia. valor: el nuevo valor (cuota en miles).',schema:s({cliente_id:{type:'string'},campo:{type:'string'},valor:{type:'string'}},['cliente_id','campo','valor'])},
+   {name:'anotar',description:'Agrega una nota al cliente DIRECTO (se puede deshacer).',schema:s({cliente_id:{type:'string'},texto:{type:'string'}},['cliente_id','texto'])},
+   {name:'mover_cliente',description:'Cambia el orden de la ruta. posicion: primero | ultimo | antes_de | despues_de (con otro_id).',schema:s({cliente_id:{type:'string'},posicion:{type:'string'},otro_id:{type:'string'}},['cliente_id','posicion'])}
+  ]);
+};
+var E0=window._jAgEjecutar;
+window._jAgEjecutar=_jAgEjecutar=function(nombre,args,ctx){ if(T[nombre]){ try{ return T[nombre](args||{},ctx); }catch(e){ return 'Error: '+e.message; } } return E0(nombre,args,ctx); };
+
+/* lista de confirmación al final del turno del agente */
+function textoLote(){
+  var L=window._jLote271; if(!L||!L.items.length) return '';
+  var out=L.items.map(function(it,i){
+    var c=_jCliente(it.id); var n=c?c.nombre:'(cliente)';
+    if(it.t==='pago'){ var dup=''; try{ var fd=it.fecha||getFechaActiva(); if(((c&&c.pagos)||[]).some(function(p){return p.fecha===fd;})) dup=' ⚠️ ya tiene una cuota ese día'; }catch(e){} return (i+1)+') 💵 '+_jFm(it.monto)+' a '+n+(it.fecha?' del '+_jDiaNombre(it.fecha):'')+dup; }
+    return (i+1)+') 🗑️ Borrar la cuota de '+n;
+  });
+  return '📝 Para confirmar, jefe:\n'+out.join('\n')+'\n\n¿Confirmas todo? Dime sí o no.';
+}
+var R0=window._jAgenteRun;
+window._jAgenteRun=_jAgenteRun=async function(texto,prov){
+  window._jLote271=null;
+  var r=await R0(texto,prov);
+  var L=window._jLote271;
+  if(L && L.items.length){ window._jAcc={tipo:'lote271',ts:Date.now()}; return (r?String(r).trim()+'\n\n':'')+textoLote(); }
+  return r;
+};
+function ejecutaLote(){
+  var L=window._jLote271; window._jLote271=null; window._jAcc=null; if(!L||!L.items.length) return 'No tengo nada pendiente, jefe.';
+  var out=[];
+  for(var i=0;i<L.items.length;i++){
+    var it=L.items[i], c=_jCliente(it.id), r='';
+    if(!c){ out.push((i+1)+') ⚠️ No encontré al cliente'); continue; }
+    try{
+      if(it.t==='pago'){ window._jPagoOK=true; window._jDupOK=true; try{ r=_jRegistrarPagoJ(c,it.monto,it.fecha); } finally{ window._jPagoOK=false; window._jDupOK=false; } }
+      else { snap(c.id,'cuota borrada de '+c.nombre); window._jForzar={id:c.id,ts:Date.now()}; try{ r=_jAcciones1('borra la cuota de '+c.nombre); } finally{ window._jForzar=null; } }
+    }catch(e){ r='⚠️ Falló: '+e.message; }
+    r=String(r||'').split('\n')[0];
+    out.push((i+1)+') '+r);
+    if(window._jAcc && Date.now()-window._jAcc.ts<60000){ out.push('⏸️ Esa me hizo una pregunta, respóndela y dime lo que falta.'); break; }
+  }
+  return '🧩 Hecho, jefe:\n'+out.join('\n')+'\n\nSi algo quedó mal, dime "deshacer".';
+}
+
+/* ===== 4) Entrada de Jarvis: números, lote, deshacer ===== */
+var A0=window._jAcciones;
+window._jAcciones=_jAcciones=function(texto){
+  var t0=_jNorm(texto).trim();
+  if(window._jAcc && window._jAcc.tipo==='lote271' && Date.now()-window._jAcc.ts<20*60*1000){
+    if(/^(si|sip|dale|ok|okey|claro|confirmo|confirmado|hazlo|listo|de una|correcto|adelante)\b/.test(t0) && !/\bno\b/.test(t0)) return ejecutaLote();
+    if(/^(no|nop|cancela\w*|olvidalo|mejor no|nada|para)\b/.test(t0)){ window._jAcc=null; window._jLote271=null; return 'Listo jefe, cancelado. No registré nada. 👍'; }
+    if(t0.split(' ').length<=3) return '🤔 Dime sí para confirmar todo o no para cancelar.';
+    window._jAcc=null; window._jLote271=null;
+  }
+  /* deshacer cambios de datos (notas, teléfono, cuota, día, orden, borrar cuota) */
+  if(/\bdeshaz\w*|\bdeshacer\b/.test(t0)){
+    var u=window._jUndo271, up=window._jUltPago;
+    if(u && Date.now()-u.ts<2*3600*1000 && (!up || u.ts>=(up.ts||0))){
+      var cs=getClientes(), i=cs.findIndex(function(x){return x.id===u.id;});
+      if(i>=0 && JSON.stringify(cs[i])!==JSON.stringify(u.obj)){ cs[i]=u.obj; saveClientes(cs); window._jUndo271=null; _jRefrescar(u.id); return '↩️ Deshecho: '+u.desc+'. Dejé a '+u.obj.nombre+' como estaba.'; }
+    }
+  }
+  try{ texto=_jPalabrasANumero(texto); }catch(e){}
+  /* foto previa para poder deshacer cambios dichos a mano */
+  try{ var tn=_jNorm(texto); if(/\b(anota\w*|apunta\w*|pon\w*|cambi\w*|pasa\w*|marca\w*|devuelve\w*|borra\w*)\b/.test(tn)){ var m=_jBuscar(texto); if(m.length===1 && !(window._jUndo271 && Date.now()-window._jUndo271.ts<3000)) snap(m[0].id,'lo último que le hice a '+m[0].nombre); } }catch(e){}
+  return A0.call(this,texto);
+};
+
+/* ===== 5) Apodos que aprende solo ===== */
+window._jAprenderApodo=function(texto,idElegido,ids){
+  try{
+    var elegido=_jCliente(idElegido); if(!elegido) return '';
+    var nomW=_jNorm(elegido.nombre).split(/\s+/);
+    var toks=_jNorm(texto).split(/[^a-z0-9ñ]+/).filter(Boolean);
+    var comunes=ids.map(function(x){ var c=_jCliente(x); return c?_jNorm(c.nombre).split(/\s+/):[]; });
+    /* palabra que dijo el usuario y que está en TODOS los candidatos (la que causó la duda) */
+    var cand=toks.filter(function(w){ return w.length>=3 && !_J_STOP.has(w) && !/^\d+$/.test(w) && comunes.every(function(ws){ return ws.indexOf(w)>=0; }); });
+    if(!cand.length) return '';
+    var alias=cand[0];
+    if(alias===_jNorm(elegido.nombre)) return '';
+    var A=_jAliasGet(); if(A[alias]) return '';
+    A[alias]=idElegido; _jAliasSet(A);
+    try{ var au=JSON.parse(localStorage.getItem('jrv_alias_auto')||'[]'); au.push(alias); localStorage.setItem('jrv_alias_auto',JSON.stringify(au)); }catch(e){}
+    return '🧠 Aprendí que "'+alias+'" es '+elegido.nombre+', jefe. La próxima vez no te pregunto. Si me equivoqué, dime "olvida el apodo '+alias+'".';
+  }catch(e){ return ''; }
+};
 })();
 </script>
 
