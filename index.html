@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-05 v271">
+<meta name="app-version" content="2026-12-05 v272">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1605,7 +1605,7 @@ button[onclick="exportarDatos()"]{
       </div>
       <div class="resultado-sep"></div>
       <div class="entregado-row">
-        <div class="entregado-label">🏦 Entregado a oficina</div>
+        <div class="entregado-label">💵 Efectivo</div>
         <input type="number" id="input-entregado" placeholder="0"
           style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.3);color:white;font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;text-align:right;width:140px;outline:none;padding:4px 0"
           oninput="recalcularCuentas()" inputmode="numeric" autocomplete="off">
@@ -6272,7 +6272,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-05 v271';
+const APP_VERSION = '2026-12-05 v272';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19570,7 +19570,7 @@ body.rd-pos #arr-prev{display:none!important}
  var entRow=Array.prototype.slice.call(body.querySelectorAll('.entregado-row')).find(function(r){ return r.querySelector('#input-entregado'); });
  var top=document.createElement('div'); top.id='rd-top';
  top.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:16px;background:#1a2236;margin-bottom:6px"><div style="font-weight:900;color:#cbd5e1;font-size:14px">Tengo que entregar<div id="rd-sub" style="font-size:11px;font-weight:700;color:#94a3b8;margin-top:2px"></div></div><b id="rd-t" style="font-size:26px;color:#fff">$0</b></div>'+
-  '<div class="entregado-row"><div class="entregado-label">💳 Neki (lo que tengo)</div><input type="number" id="rd-neki" placeholder="0" inputmode="numeric" autocomplete="off" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.3);color:white;font-family:\'Nunito\',sans-serif;font-size:18px;font-weight:800;text-align:right;width:140px;outline:none;padding:4px 0"></div>';
+  '<div class="entregado-row"><div class="entregado-label">💳 Neki</div><input type="number" id="rd-neki" placeholder="0" inputmode="numeric" autocomplete="off" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.3);color:white;font-family:\'Nunito\',sans-serif;font-size:18px;font-weight:800;text-align:right;width:140px;outline:none;padding:4px 0"></div>';
  if(entRow) entRow.parentNode.insertBefore(top,entRow);
  var rn=$('rd-neki'); if(rn) rn.addEventListener('input',function(){ var n=$('input-neki'); if(n){ n.value=rn.value; n.dispatchEvent(new Event('input')); } });
  var adm=document.createElement('div'); adm.id='caja-admin'; adm.style.cssText='margin-top:10px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.5);border-radius:16px;padding:10px 12px';
@@ -19839,5 +19839,55 @@ window._jAprenderApodo=function(texto,idElegido,ids){
 })();
 </script>
 
+<style id="cu-agregar-v272">
+#caja-deuda.vacia,#caja-admin.vacia{display:none!important}
+#input-neki[readonly]{pointer-events:none!important;color:#475569!important}
+#cu-add-wrap{margin-top:10px;display:flex;justify-content:flex-start}
+#cu-add-btn{border:2px dashed #8b93ad;background:transparent;color:#cfd5ea;border-radius:999px;padding:6px 14px;font:900 13px Nunito,sans-serif;cursor:pointer}
+#cu-add-btn:active{transform:scale(.96)}
+body:not(.nv-on) #cu-add-btn{border-color:#25d366;color:#bbf7d0}
+</style>
+<script id="cu-agregar-v272">
+(function(){
+ function $(i){return document.getElementById(i);}
+ function lst(k){ try{ return JSON.parse(lsGet(k)||'[]'); }catch(e){ return []; } }
+ var body=document.querySelector('.resultado-body'); if(!body) return;
+ var wrap=document.createElement('div'); wrap.id='cu-add-wrap';
+ wrap.innerHTML='<button type="button" id="cu-add-btn">＋ Agregar</button>';
+ function colocar(){
+  var ref=$('caja-admin')||$('rd-base')||$('caja-descuadre');
+  if(ref&&ref.parentNode&&wrap.previousElementSibling!==ref) ref.parentNode.insertBefore(wrap,ref.nextSibling);
+ }
+ function refrescar(){
+  try{
+   var f=getFechaActiva();
+   var d=$('caja-deuda'), a=$('caja-admin');
+   if(d) d.classList.toggle('vacia',lst('sup_deuda_'+f).length===0);
+   if(a) a.classList.toggle('vacia',lst('sup_admin_'+f).length===0);
+   var n=$('input-neki'); if(n){ n.readOnly=true; n.tabIndex=-1; }
+   colocar();
+  }catch(e){}
+ }
+ $('cu-add-btn')||wrap.querySelector('#cu-add-btn').addEventListener('click',function(){
+  var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99998;display:flex;align-items:flex-end;justify-content:center';
+  ov.innerHTML='<div style="background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:460px;font-family:Nunito,sans-serif">'
+   +'<div style="font-weight:900;font-size:17px;color:#111;margin-bottom:6px">¿Qué quieres agregar?</div>'
+   +'<button type="button" data-o="d" style="display:flex;justify-content:space-between;width:100%;border:none;background:#f1f5f9;border-radius:14px;padding:14px;margin-top:8px;font:900 15px Nunito,sans-serif;color:#111"><span>🤝 Quedé debiendo en la calle</span><span>›</span></button>'
+   +'<button type="button" data-o="a" style="display:flex;justify-content:space-between;width:100%;border:none;background:#f1f5f9;border-radius:14px;padding:14px;margin-top:8px;font:900 15px Nunito,sans-serif;color:#111"><span>🧾 Gasto administrativo</span><span>›</span></button>'
+   +'<button type="button" data-o="x" style="width:100%;border:none;background:transparent;padding:14px;margin-top:4px;font:900 14px Nunito,sans-serif;color:#888">Cancelar</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){
+   var b=e.target.closest('button[data-o]');
+   if(!b && e.target!==ov) return;
+   var o=b?b.getAttribute('data-o'):'x'; ov.remove();
+   if(o==='d'&&typeof deudaAgregar==='function') deudaAgregar();
+   if(o==='a'&&typeof admAgregar==='function') admAgregar();
+  });
+ });
+ var o=window.recalcularCuentas;
+ if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); refrescar(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
+ setTimeout(refrescar,2200); setTimeout(refrescar,3500);
+})();
+</script>
 </body>
 </html>
