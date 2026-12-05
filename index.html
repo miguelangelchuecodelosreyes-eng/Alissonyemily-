@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-05 v272">
+<meta name="app-version" content="2026-12-05 v274">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6272,7 +6272,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-05 v272';
+const APP_VERSION = '2026-12-05 v274';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19887,6 +19887,101 @@ body:not(.nv-on) #cu-add-btn{border-color:#25d366;color:#bbf7d0}
  var o=window.recalcularCuentas;
  if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); refrescar(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
  setTimeout(refrescar,2200); setTimeout(refrescar,3500);
+})();
+</script>
+<script id="offline-v273">
+(function(){
+ /* Al volver el internet: si Firebase no alcanzó a cargar (la app abrió sin internet), se recarga una vez para conectar. Los datos están guardados en el celular. */
+ function hayEdicion(){ var a=document.activeElement; return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+ function aviso(txt,btn){
+  var b=document.getElementById('ae-reconecta'); if(!b){ b=document.createElement('div'); b.id='ae-reconecta'; b.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:99990;background:#166534;color:#fff;border-radius:14px;padding:10px 14px;font:800 13px Nunito,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(0,0,0,.35)'; document.body.appendChild(b); }
+  b.innerHTML='<span>'+txt+'</span>'+(btn?'<button type="button" style="border:none;background:#fff;color:#166534;border-radius:10px;padding:7px 12px;font:900 13px Nunito,sans-serif" onclick="location.reload()">Conectar ahora</button>':'');
+  b.style.display='flex';
+ }
+ function conectar(){
+  if(!navigator.onLine) return;
+  if(typeof window.syncFirebase==='function'){ try{ window.syncFirebase(false); }catch(e){} return; }
+  var ya=false; try{ ya=sessionStorage.getItem('ae_rel')==='1'; }catch(e){}
+  if(ya) return;
+  if(hayEdicion()){ aviso('✅ Volvió el internet. Toca para subir tus cambios.',true); return; }
+  try{ sessionStorage.setItem('ae_rel','1'); }catch(e){}
+  aviso('✅ Volvió el internet — conectando…',false);
+  setTimeout(function(){ if(!hayEdicion()) location.reload(); else aviso('✅ Volvió el internet. Toca para subir tus cambios.',true); },1500);
+ }
+ window.addEventListener('online',function(){ setTimeout(conectar,1500); });
+ window.addEventListener('load',function(){ setTimeout(function(){ try{ sessionStorage.removeItem('ae_rel'); }catch(e){} if(navigator.onLine && typeof window.syncFirebase==='function'){ var b=document.getElementById('ae-reconecta'); if(b) b.style.display='none'; } },6000); });
+})();
+</script>
+<style id="nav-v273-css">
+#nav-v273{position:fixed;left:0;right:0;bottom:0;z-index:940;display:none;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:2px solid #25d366;box-shadow:0 -4px 14px rgba(0,0,0,.12);font-family:'Nunito',sans-serif;max-width:600px;margin:0 auto}
+body.nav-on #nav-v273{display:grid;grid-template-columns:repeat(6,1fr)}
+#nav-v273 button{border:0;background:transparent;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:900 9.5px 'Nunito',sans-serif;color:#475569;-webkit-tap-highlight-color:transparent;position:relative}
+#nav-v273 button i{font-style:normal;font-size:21px;line-height:1.1}
+#nav-v273 button.s{color:#075e54}
+#nav-v273 button.s::before{content:'';position:absolute;top:-2px;left:18%;right:18%;height:4px;border-radius:0 0 4px 4px;background:#25d366}
+body.nav-on .pantalla{padding-bottom:74px}
+body.nav-on #lupa-fab{bottom:74px!important}
+body.nav-on #pleno-fab{bottom:70px!important}
+body.nav-on #cl-fab{bottom:74px!important}
+body.nav-on #cl-menu{bottom:132px!important}
+body.nav-on #nv-regalos{bottom:62px!important}
+body.nav-on #toast{bottom:max(150px,env(safe-area-inset-bottom) + 130px)!important}
+body.nav-on #ae-reconecta{bottom:138px!important}
+body.nav-on.mn-open #nav-v273,body.nav-kb #nav-v273{display:none!important}
+body.nv-on #nav-v273{background:#1b5e35;border-top:2px solid #ffd54f}
+body.nv-on #nav-v273 button{color:#e8f5e9}
+body.nv-on #nav-v273 button.s{color:#ffd54f}
+body.nv-on #nav-v273 button.s::before{background:#ef4444}
+</style>
+<div id="nav-v273">
+ <button data-p="clientes"><i>👥</i>Clientes</button>
+ <button data-p="detalles"><i>📋</i>Detalles</button>
+ <button data-p="prestamos"><i>💸</i>Préstamos</button>
+ <button data-p="cuentas"><i>💰</i>Cuentas</button>
+ <button data-p="gastos"><i>🧾</i>Gasto</button>
+ <button data-p="ajustes"><i>⚙️</i>Ajustes</button>
+</div>
+<script id="nav-v273-js">
+(function(){
+ var bar=document.getElementById('nav-v273'); if(!bar) return;
+ function visible(el){ return !!(el && el.offsetParent!==null); }
+ function activa(){ var a=document.querySelector('.pantalla.activa'); return a?a.id.replace('pantalla-',''):''; }
+ function pintar(){
+  try{
+   var login=document.getElementById('login-usuario'), dentro=!visible(login);
+   var det=document.getElementById('pantalla-detalle-cliente'), fic=det&&det.style.display!=='none'&&det.offsetParent!==null;
+   document.body.classList.toggle('nav-on',dentro&&!fic);
+   var p=activa();
+   Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){ b.classList.toggle('s',b.getAttribute('data-p')===p); });
+  }catch(e){}
+ }
+ bar.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-p]'); if(!b) return;
+  try{ irA(b.getAttribute('data-p')); }catch(er){}
+  try{ window.scrollTo(0,0); }catch(er){}
+  pintar();
+ });
+ /* con el teclado abierto se esconde para no estorbar */
+ document.addEventListener('focusin',function(e){ if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('nav-kb'); });
+ document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) document.body.classList.remove('nav-kb'); },150); });
+ setInterval(pintar,500); setTimeout(pintar,300);
+})();
+</script>
+<style id="sin-burger-v274">
+#mn-burger{display:none!important}
+#nv-sw2{display:block;width:calc(100% - 28px);margin:14px 14px 0;padding:12px;border-radius:14px;border:2px solid #25d366;background:#fff;color:#075e54;font:900 14px 'Nunito',sans-serif;cursor:pointer}
+body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
+</style>
+<script id="sin-burger-v274-js">
+(function(){
+ function poner(){
+  var c=document.getElementById('ajustes-contenido'); if(!c||document.getElementById('nv-sw2')) return;
+  var b=document.createElement('button'); b.id='nv-sw2'; b.type='button'; b.textContent='🎄 Navidad';
+  b.onclick=function(){ var s=document.getElementById('nv-sw'); if(s) s.click(); setTimeout(act,100); };
+  c.insertBefore(b,c.firstChild);
+ }
+ function act(){ var s=document.getElementById('nv-sw'), b=document.getElementById('nv-sw2'); if(s&&b) b.textContent=s.textContent; }
+ setTimeout(poner,1500); setInterval(function(){ poner(); act(); },1500);
 })();
 </script>
 </body>
