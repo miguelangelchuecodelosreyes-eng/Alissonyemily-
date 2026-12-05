@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-04 v268">
+<meta name="app-version" content="2026-12-04 v269">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6267,7 +6267,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-04 v268';
+const APP_VERSION = '2026-12-04 v269';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19408,7 +19408,7 @@ window.plenoNotifProbar=function(){
 (function(){
  function cerrado(f){ return f===fechaHoy() && !!lsGet('dia_cerrado_'+f); }
  window.diaCerrado=function(f){ return cerrado(f||getFechaActiva()); };
- window.editarDiaCerrado=function(f){ try{ lsRemove('dia_cerrado_'+f); }catch(e){} try{ cargarDia(f); }catch(e){} setTimeout(sync,120); };
+ window.editarDiaCerrado=function(f){ try{ lsRemove('dia_cerrado_'+f); }catch(e){} try{ cargarDia(f); }catch(e){} setTimeout(function(){ try{ irA('cuentas'); }catch(e){} sync(); },110); };
  var MSG='🔒 Día cerrado. Para anotar algo, toca "✏️ Editar este día" en Cuentas.';
  function bloquear(nombre){ var o=window[nombre]; if(typeof o!=='function') return; var w=function(){ if(cerrado(getFechaActiva())){ try{ showToast(MSG); }catch(e){} return; } return o.apply(this,arguments); }; window[nombre]=w; try{ eval(nombre+'=w'); }catch(e){} }
  ['pagarCuota','pagarCuotaYAvanzar','abonarDesdeDetalle','registrarCuotaVolada'].forEach(bloquear);
