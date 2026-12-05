@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-05 v274">
+<meta name="app-version" content="2026-12-05 v275">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6272,7 +6272,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-05 v274';
+const APP_VERSION = '2026-12-05 v275';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18994,7 +18994,7 @@ body:has(#pantalla-clientes.activa) #cl-fab{display:flex}
 #cl-menu button:last-child{border-bottom:0}
 body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:150px}
 </style>
-<div id="cl-menu"><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
+<div id="cl-menu"><button class="aj" onclick="clMenu(0);irA('ajustes')">⚙️ Ajustes</button><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
 <button id="cl-fab" onclick="clMenu()">⋯</button>
 <script id="menu-clientes-js">
 (function(){
@@ -19655,6 +19655,7 @@ body:not(.nv-on) #pantalla-gastos button[id^="btn-gasto-"]{border-color:#25d366!
 body:not(.nv-on) #input-gasto-desc,body:not(.nv-on) #input-gasto-otros-texto,body:not(.nv-on) #gasto-tipo-seleccionado{border-color:#25d366!important}
 body:not(.nv-on) .historial-item{border-left:5px solid #25d366!important}
 /* Menú */
+body:not(.nv-on) #cl-menu{border-color:#25d366!important}
 body:not(.nv-on) #nv-sw{border-color:#25d366!important;color:#075e54!important}
 body:not(.nv-on) #mn-drawer.A{background:#fff!important;color:#111!important}
 body:not(.nv-on) #mn-drawer.A .hd{background:#075e54!important;color:#fff!important;text-align:left!important;padding:30px 20px 16px!important}
@@ -19920,10 +19921,12 @@ body.nav-on #nav-v273{display:grid;grid-template-columns:repeat(6,1fr)}
 #nav-v273 button.s{color:#075e54}
 #nav-v273 button.s::before{content:'';position:absolute;top:-2px;left:18%;right:18%;height:4px;border-radius:0 0 4px 4px;background:#25d366}
 body.nav-on .pantalla{padding-bottom:74px}
-body.nav-on #lupa-fab{bottom:74px!important}
-body.nav-on #pleno-fab{bottom:70px!important}
-body.nav-on #cl-fab{bottom:74px!important}
-body.nav-on #cl-menu{bottom:132px!important}
+body.nav-on #lupa-fab{bottom:74px!important;left:calc(50% - 64px)!important;right:auto!important}
+body.nav-on #pleno-fab{bottom:70px!important;left:calc(50% - 4px)!important;right:auto!important}
+#cl-fab{display:none!important}
+body.nav-on #cl-menu{z-index:99000!important;left:auto!important;right:8px!important;bottom:70px!important;width:230px!important;max-height:60vh;overflow-y:auto}
+body:not(.nav-cl) #cl-menu button:not(.aj){display:none!important}
+body.nav-on #nav-mas i{font-size:24px;font-weight:900}
 body.nav-on #nv-regalos{bottom:62px!important}
 body.nav-on #toast{bottom:max(150px,env(safe-area-inset-bottom) + 130px)!important}
 body.nav-on #ae-reconecta{bottom:138px!important}
@@ -19939,7 +19942,7 @@ body.nv-on #nav-v273 button.s::before{background:#ef4444}
  <button data-p="prestamos"><i>💸</i>Préstamos</button>
  <button data-p="cuentas"><i>💰</i>Cuentas</button>
  <button data-p="gastos"><i>🧾</i>Gasto</button>
- <button data-p="ajustes"><i>⚙️</i>Ajustes</button>
+ <button data-m="1" id="nav-mas"><i>⋯</i>Más</button>
 </div>
 <script id="nav-v273-js">
 (function(){
@@ -19949,14 +19952,18 @@ body.nv-on #nav-v273 button.s::before{background:#ef4444}
  function pintar(){
   try{
    var login=document.getElementById('login-usuario'), dentro=!visible(login);
-   var det=document.getElementById('pantalla-detalle-cliente'), fic=det&&det.style.display!=='none'&&det.offsetParent!==null;
+   var det=document.getElementById('pantalla-detalle-cliente'), fic=!!(det&&getComputedStyle(det).display!=='none');
+   var ae=document.activeElement; document.body.classList.toggle('nav-kb',!!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)));
    document.body.classList.toggle('nav-on',dentro&&!fic);
    var p=activa();
-   Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){ b.classList.toggle('s',b.getAttribute('data-p')===p); });
+   document.body.classList.toggle('nav-cl',p==='clientes');
+   Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){ b.classList.toggle('s',b.getAttribute('data-p')===p||(b.hasAttribute('data-m')&&p==='ajustes')); });
   }catch(e){}
  }
  bar.addEventListener('click',function(e){
+  var m=e.target.closest('button[data-m]'); if(m){ e.stopPropagation(); try{ clMenu(); }catch(er){} return; }
   var b=e.target.closest('button[data-p]'); if(!b) return;
+  try{ clMenu(0); }catch(er){}
   try{ irA(b.getAttribute('data-p')); }catch(er){}
   try{ window.scrollTo(0,0); }catch(er){}
   pintar();
