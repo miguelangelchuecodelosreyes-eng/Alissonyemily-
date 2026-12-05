@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-03 v265">
+<meta name="app-version" content="2026-12-04 v268">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6267,7 +6267,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-03 v265';
+const APP_VERSION = '2026-12-04 v268';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19222,7 +19222,7 @@ window.plenoNotifProbar=function(){
   var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
   var ne=e.neki||0, en=e.entregado||0;
   if(res<0){ var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} return {tipo:'neg',v:Math.abs(res)+en,res:res,ne:ne,en:en,d:Math.max(0,D-Math.abs(res))}; }
-  var D2=0; try{ D2=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} return {tipo:'base',v:ne+en,d:res-en+D2,D:D2,res:res,ne:ne,en:en};
+  var D2=0; try{ D2=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} var A2=0; try{ A2=JSON.parse(lsGet('sup_admin_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} return {tipo:'base',v:Math.max(0,ne+en-A2),d:res-en+D2,D:D2,A:A2,res:res,ne:ne,en:en};
  }
  window._arrCalc=_arrCalc;
  function prev(){
@@ -19236,7 +19236,7 @@ window.plenoNotifProbar=function(){
     el.innerHTML='➖ <b>Mañana sale en el "−":</b> <span style="font-size:20px;color:#fff">−'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Negativo '+f(-c.res)+(c.en?' + oficina '+f(c.en):'')+'</small>';
    } else {
     el.style.background='rgba(34,197,94,.16)'; el.style.border='1px solid rgba(34,197,94,.5)'; el.style.color='#bbf7d0';
-    el.innerHTML='💵 <b>Mañana: Base.c</b> <span style="font-size:20px;color:#fff">'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Base = Neki '+f(c.ne)+' + oficina '+f(c.en)+(c.d?' · Descuadre = lo que faltó entregar'+(c.D?' + lo que quedaste debiendo':''):'')+'</small>';
+    el.innerHTML='💵 <b>Mañana: Base.c</b> <span style="font-size:20px;color:#fff">'+f(c.v)+'</span>'+(c.d?' &nbsp;·&nbsp; ⚖️ <b>Descuadre</b> <span style="font-size:20px;color:#fff">'+f(c.d)+'</span>':'')+'<br><small style="opacity:.85">Base = Neki '+f(c.ne)+' + oficina '+f(c.en)+(c.A?' − gasto admin '+f(c.A):'')+(c.d?' · Descuadre = lo que faltó entregar'+(c.D?' + lo que quedaste debiendo':''):'')+'</small>';
    }
   }catch(e){}
  }
@@ -19436,5 +19436,142 @@ window.plenoNotifProbar=function(){
  setTimeout(sync,1900); setInterval(sync,1500);
 })();
 </script>
+<script id="jarvis-descuadre-v266">
+/* Jarvis: "¿cuánto tengo en descuadre?" -> lo que sobró/faltó por día y el total */
+(function(){
+ var DESDE='2026-12-03';
+ function norm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+ function deuda(f){ try{ return JSON.parse(lsGet('sup_deuda_'+f)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(e){ return 0; } }
+ function dia(f){ var d=new Date(f+'T12:00:00'); return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()]+' '+d.getDate(); }
+ function calc(){
+  var h=[]; try{ h=JSON.parse(lsGet('hist_v3')||'[]'); }catch(e){}
+  h=h.filter(function(e){ return e&&e.fecha&&e.fecha>=DESDE; }).sort(function(a,b){ return a.fecha<b.fecha?-1:1; });
+  var out=[], total=0;
+  h.forEach(function(e){
+   var D=deuda(e.fecha), en=e.entregado||0; if(!en&&!D) return;
+   var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
+   var desc=res-en+D, inc=desc-(e.dscd||0);
+   total+=inc; if(inc) out.push({f:e.fecha,v:inc});
+  });
+  return {out:out,total:total};
+ }
+ function responder(){
+  var c=calc(), fm=function(n){ return (typeof _jFm==='function')?_jFm(Math.abs(n)):('$'+Math.abs(n)); };
+  if(!c.out.length||c.total===0&&!c.out.length) return 'Ya reviso, jefe 👀\nNo tienes descuadre ✅ todo está cuadrado.';
+  var l=c.out.map(function(x){ return '• El '+dia(x.f)+': '+(x.v>0?fm(x.v):'pagaste '+fm(x.v)); }).join('\n');
+  var fin=c.total>0?('En total tienes **'+fm(c.total)+'** en descuadre.'):(c.total<0?('En total te sobran **'+fm(c.total)+'**.'):'En total quedaste en **$0**, todo cuadrado ✅.');
+  return 'Ya le digo, jefe 👀\n'+l+'\n'+fin;
+ }
+ var prev=window._jAcciones;
+ if(typeof prev==='function'&&!prev._desc){
+  var nuevo=function(texto){
+   try{
+    if(!window._jEnMulti){
+     var t=norm(texto);
+     if(/descuadr/.test(t) && /(cuanto|cuales|dime|dame|tengo|hay|llevo|debo|muestr|ver|revis|resumen|estado)/.test(t) && !/(anot|pon|agreg|registr|sum|mete|metele|ingres)/.test(t)) return responder();
+    }
+   }catch(e){}
+   return prev.apply(this,arguments);
+  };
+  ['_pers','_mj','_mj2','_mj3','__dial'].forEach(function(k){ if(prev[k]) nuevo[k]=prev[k]; });
+  nuevo._desc=true; window._jAcciones=nuevo;
+ }
+ window._jDescuadreCalc=calc;
+})();
+</script>
+
+<style id="base-acc-v267">
+.acc-h{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acc-ar{display:inline-block;width:16px;color:#94a3b8;font-size:12px}
+.acc-n{display:inline-block;background:rgba(255,255,255,.12);border-radius:999px;font-size:11px;padding:1px 8px;margin-left:6px;color:#cbd5e1;font-weight:800;letter-spacing:0}
+body.rd-pos #arr-prev{display:none!important}
+</style>
+<script id="base-acc-v267">
+(function(){
+ function $(i){return document.getElementById(i);}
+ function f(n){return (typeof fmt==='function')?fmt(n):('$'+n);}
+ function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+ function lst(k){ try{ return JSON.parse(lsGet(k)||'[]'); }catch(e){ return []; } }
+ var body=document.querySelector('.resultado-body'); if(!body) return;
+
+ /* ---------- secciones que se abren y se cierran ---------- */
+ function acc(head,hide,countFn){
+  if(!head||head.__acc) return; head.__acc=1; head.classList.add('acc-h');
+  var ar=document.createElement('span'); ar.className='acc-ar'; ar.textContent='▸'; var tg=head.querySelector('div')||head; tg.insertBefore(ar,tg.firstChild);
+  var cn=document.createElement('span'); cn.className='acc-n'; cn.style.display='none';
+  var lab=head.querySelector('div,span:not(.acc-ar)'); 
+  var open=false;
+  function aplicar(){ hide.forEach(function(h){ if(h) h.style.display=open?'':'none'; }); ar.textContent=open?'▾':'▸'; }
+  head.addEventListener('click',function(e){ if(e.target.closest('button,input,a')) return; open=!open; aplicar(); });
+  aplicar();
+  function cnt(){ try{ var n=countFn?countFn():0; if(n>0){ cn.textContent=n; cn.style.display='inline-block'; } else cn.style.display='none'; }catch(e){} }
+  var holder=head.querySelector('div')||head; holder.appendChild(cn);
+  var obs=new MutationObserver(cnt); hide.forEach(function(h){ if(h) obs.observe(h,{childList:true,subtree:true,characterData:true}); }); cnt();
+  head.__cnt=cnt;
+ }
+ function kids(el,skip){ if(!el) return 0; return Array.prototype.filter.call(el.children,function(c){ return !(skip&&skip.test(c.textContent||'')) && (c.textContent||'').trim(); }).length; }
+ function iniAcc(){
+  /* Cancelados */
+  var ent=Array.prototype.slice.call(body.querySelectorAll('.entregado-row')).find(function(r){ return /Cancelados/.test(r.textContent)&&r.querySelector('#vista-cancelados'); });
+  if(ent){ var det=$('cancelados-detalle'); acc(ent,[det],function(){ var v=($('vista-cancelados')||{}).textContent||''; var n=parseInt(v)||0; return n; }); }
+  /* Gastos del día */
+  var gl=$('cuentas-gastos-lista'); if(gl){ acc(gl.previousElementSibling,[gl],function(){ return kids(gl,/Sin gastos/); }); }
+  /* Papelería clientes */
+  var pl=$('papeleria-ren-lista'); if(pl){ acc(pl.previousElementSibling,[pl],function(){ return kids(pl); }); }
+  /* Nuevos y renovaciones */
+  var ln=$('lista-nuevos-hoy'); if(ln) acc(ln.previousElementSibling,[ln],function(){ return kids(ln); });
+  var lr=$('lista-renovaciones-hoy'); if(lr) acc(lr.previousElementSibling,[lr],function(){ return kids(lr); });
+ }
+
+ /* ---------- Tengo que entregar + Neki + Gasto administrativo + Base mañana ---------- */
+ function KA(){ return 'sup_admin_'+getFechaActiva(); }
+ var entRow=Array.prototype.slice.call(body.querySelectorAll('.entregado-row')).find(function(r){ return r.querySelector('#input-entregado'); });
+ var top=document.createElement('div'); top.id='rd-top';
+ top.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:16px;background:#1a2236;margin-bottom:6px"><div style="font-weight:900;color:#cbd5e1;font-size:14px">Tengo que entregar<div id="rd-sub" style="font-size:11px;font-weight:700;color:#94a3b8;margin-top:2px"></div></div><b id="rd-t" style="font-size:26px;color:#fff">$0</b></div>'+
+  '<div class="entregado-row"><div class="entregado-label">💳 Neki (lo que tengo)</div><input type="number" id="rd-neki" placeholder="0" inputmode="numeric" autocomplete="off" style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.3);color:white;font-family:\'Nunito\',sans-serif;font-size:18px;font-weight:800;text-align:right;width:140px;outline:none;padding:4px 0"></div>';
+ if(entRow) entRow.parentNode.insertBefore(top,entRow);
+ var rn=$('rd-neki'); if(rn) rn.addEventListener('input',function(){ var n=$('input-neki'); if(n){ n.value=rn.value; n.dispatchEvent(new Event('input')); } });
+ var adm=document.createElement('div'); adm.id='caja-admin'; adm.style.cssText='margin-top:10px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.5);border-radius:16px;padding:10px 12px';
+ var ref=$('caja-deuda')||$('caja-descuadre'); if(ref) ref.parentNode.insertBefore(adm,ref);
+ var base=document.createElement('div'); base.id='rd-base'; base.style.cssText='margin-top:10px;background:#0d3b2a;border:1px solid #16a34a;border-radius:18px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;color:#bbf7d0';
+ var cd=$('caja-descuadre'); if(cd) cd.parentNode.insertBefore(base,cd.nextSibling);
+ if(base.parentNode) base.parentNode.insertBefore(adm,base.nextSibling);
+ function pintarAdm(){
+  var l=lst(KA()), tot=l.reduce(function(a,x){return a+(x.v||0);},0);
+  adm.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#d8b4fe;font-size:12px;letter-spacing:1px">🧾 GASTO ADMINISTRATIVO</b><button type="button" onclick="admAgregar()" style="border:none;background:#a855f7;color:#fff;border-radius:10px;padding:6px 10px;font-weight:900;font-size:12px">＋ Agregar</button></div>'+
+   l.map(function(x,i){ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-weight:800;color:#e9d5ff;font-size:14px"><span>'+esc(x.n)+'</span><span style="display:flex;gap:8px;align-items:center"><b>'+f(x.v)+'</b><button type="button" onclick="admQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#e9d5ff;border-radius:6px;width:24px;height:24px">✖</button></span></div>'; }).join('')+
+   (tot?'<div style="font-size:11px;color:#c4b5fd;font-weight:700">Se resta de la base de mañana</div>':'');
+  return tot;
+ }
+ window.admQuitar=function(i){ var l=lst(KA()); l.splice(i,1); lsSet(KA(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
+ window.admAgregar=function(){
+  var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+  ov.innerHTML='<div style="background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:460px;font-family:Nunito,sans-serif"><div style="font-weight:900;font-size:17px;color:#7c3aed;margin-bottom:10px">🧾 Gasto administrativo</div><div style="font-size:12px;font-weight:800;color:#6b7280">¿En qué? (ej: Sueldo supervisor)</div><input id="ad-n" autocomplete="off" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:16px;font-weight:800;margin:4px 0 10px"><div style="font-size:12px;font-weight:800;color:#6b7280">¿Cuánto?</div><input id="ad-v" type="number" inputmode="numeric" placeholder="$ 0" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:20px;font-weight:900;color:#7c3aed;margin-top:4px"><div style="display:flex;gap:10px;margin-top:12px"><button id="ad-no" type="button" style="flex:1;padding:13px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800">Cancelar</button><button id="ad-ok" type="button" style="flex:2;padding:13px;border:none;border-radius:14px;background:#a855f7;color:#fff;font-weight:900">Agregar</button></div></div>';
+  document.body.appendChild(ov); var c=function(){ ov.remove(); };
+  ov.querySelector('#ad-no').onclick=c; ov.addEventListener('click',function(e){ if(e.target===ov) c(); });
+  ov.querySelector('#ad-ok').onclick=function(){ var n=ov.querySelector('#ad-n').value.trim()||'Gasto administrativo', v=parseFloat(ov.querySelector('#ad-v').value)||0; if(v<=0){ try{ showToast('⚠️ Escribe cuánto'); }catch(e){} return; } var l=lst(KA()); l.push({n:n,v:v}); lsSet(KA(),JSON.stringify(l)); c(); try{ recalcularCuentas(); }catch(e){} };
+  setTimeout(function(){ ov.querySelector('#ad-n').focus(); },50);
+ };
+ function pintar(){
+  try{
+   iniAcc();
+   var d=window._datosHoy; if(!d) return;
+   var ne=d.neki||0, en=d.entregado||0, res=d.resultado||0;
+   var T=res+ne; $('rd-t').textContent=f(T);
+   $('rd-sub').textContent='entradas '+f(d.totalEntradas||0)+' − salidas '+f((d.totalSalidas||0)-ne);
+   var r=$('rd-neki'); if(r&&document.activeElement!==r){ var iv=($('input-neki')||{}).value||''; if(r.value!==iv) r.value=iv; }
+   var A=pintarAdm();
+   var pos=res>=0; document.body.classList.toggle('rd-pos',pos);
+   if(pos){ var b=Math.max(0,ne+en-A); base.style.display='flex'; base.innerHTML='<div><div style="font-size:11px;letter-spacing:2px;font-weight:900">💵 BASE MAÑANA</div><div style="font-size:11px;font-weight:700;opacity:.85">Neki '+f(ne)+' + oficina '+f(en)+(A?' − gasto admin '+f(A):'')+'</div></div><b style="font-size:30px;color:#fff">'+f(b)+'</b>'; }
+   else base.style.display='none';
+   Array.prototype.forEach.call(body.querySelectorAll('.acc-h'),function(h){ if(h.__cnt) h.__cnt(); });
+  }catch(e){}
+ }
+ var o=window.recalcularCuentas;
+ if(typeof o==='function'){ var w=function(){ var r=o.apply(this,arguments); pintar(); return r; }; window.recalcularCuentas=w; try{ recalcularCuentas=w; }catch(e){} }
+ setTimeout(pintar,2000);
+})();
+</script>
+
 </body>
 </html>
