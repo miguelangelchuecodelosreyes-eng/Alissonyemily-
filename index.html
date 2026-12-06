@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v278">
+<meta name="app-version" content="2026-12-06 v279">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1317,6 +1317,24 @@ button[onclick="exportarDatos()"]{
 #pantalla-login .login-sub{color:#9ee!important}
 #pantalla-login .login-logo{line-height:0;margin-bottom:6px}
 #mj-lock{background:var(--circ) center/cover no-repeat,#050b1c!important}
+</style>
+
+<style id="fondo-v279">
+body:not(.nv-on){background:#050b1c!important}
+body:not(.nv-on)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(5,11,28,.45),rgba(5,11,28,.45)),var(--circ) center/cover no-repeat,#050b1c}
+body:not(.nv-on) #app,body:not(.nv-on) .pantalla{background:transparent!important;position:relative;z-index:1}
+body:not(.nv-on) .pantalla > .sec-titulo,body:not(.nv-on) #pantalla-clientes h2{color:#fff!important}
+#nav-v273 button i{display:none!important}
+#nav-v273 button{font-size:12px!important;font-weight:900!important}
+body:not(.nv-on) #nav-v273{background:rgba(5,12,30,.94);border-top:2px solid #00e5ff;box-shadow:0 -4px 14px rgba(0,229,255,.18)}
+body:not(.nv-on) #nav-v273 button{color:#d6f5ff}
+body:not(.nv-on) #nav-v273 button.s{color:#001;background:#00e5ff;border-radius:12px;box-shadow:0 0 10px #00e5ff;margin:7px 3px}
+body:not(.nv-on) #nav-v273 button.s::before{display:none}
+body.nv-on #nav-v273 button.s{background:rgba(255,213,79,.18);border-radius:12px;margin:7px 3px}
+body:not(.nv-on) .clientes-titulo,body:not(.nv-on) .pantalla > .section-title{color:#fff!important}
+#nav-v273 #nav-mas{font-size:12px!important}
+body:not(.nv-on) #gastos-semana-label,body:not(.nv-on) #pap-semana{background:#fff!important}
+body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.nv-on) #pap-sec button[onclick*="papNav"]{background:#fff!important}
 </style>
 </head>
 <body class="panel-manual-oculto">
@@ -6316,7 +6334,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v278';
+const APP_VERSION = '2026-12-06 v279';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
