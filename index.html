@@ -6349,7 +6349,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v280';
+const APP_VERSION = '2026-12-06 v281';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20313,6 +20313,16 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     anim.onfinish=fin; anim.oncancel=fin;
   }
 
+  /* regresa suave a su lugar desde donde esté (sin saltos) */
+  function volverCasa(){
+    if(!anim) return;
+    var t='0px 0px'; try{ t=getComputedStyle(fab).translate||'0px 0px'; if(t==='none') t='0px 0px'; }catch(e){}
+    var a=anim; anim=null; try{ a.onfinish=null; a.oncancel=null; a.cancel(); }catch(e){}
+    var b=cuerpo([{translate:t},{translate:'0px 0px'}],{duration:650,easing:'ease-in-out'});
+    var fin=function(){ busy=false; lookUntil=0; mirar(0,0); };
+    if(b){ b.onfinish=fin; b.oncancel=fin; } else fin();
+  }
+
   /* ── acciones al azar mientras está quieto ── */
   var ACC=[[sonreir,3],[guinar,2],[mirarTodo,3],[saltar,2],[girar,1],[menear,2],[function(){ particulas(['✨','💙','⭐'],4); sonreir(1200); },1],[function(){ saludar(pickFrase()); },1],[pasear,3]];
   function pickFrase(){ var F=['¡Aquí estoy, jefe!','¿Cobramos? 💪','¡Vamos con toda!','Te estoy cuidando la cartera 👀','¡Hola de nuevo!']; return F[Math.floor(Math.random()*F.length)]; }
@@ -20368,7 +20378,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function tic(){
     try{
       if(!preparar()) return;
-      if(anim && panelOpen()){ try{ anim.cancel(); }catch(e){} }
+      if(anim && anim.playState==='running' && panelOpen()) volverCasa();
       svg.classList.toggle('jv-talk', hablando());
       if(!sleeping && !busy && Date.now()-lastUser>100000 && libre()) dormir();
     }catch(e){}
@@ -20380,7 +20390,11 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     document.addEventListener('touchstart',alTocar,{capture:true,passive:true});
     document.addEventListener('pointermove',alMover,{passive:true});
     document.addEventListener('keydown',function(){ lastUser=Date.now(); if(sleeping) despertar(false); },true);
-    fab.addEventListener('pointerdown',function(){ if(anim){ try{ anim.cancel(); }catch(e){} } apachurrar(); sonreir(1500); particulas(['💙','✨'],4); },{passive:true});
+    /* tocarlo mientras pasea: se queda quieto donde está para que el toque SÍ abra a Jarvis, y luego vuelve a su sitio */
+    fab.addEventListener('pointerdown',function(){ if(anim){ try{ anim.pause(); }catch(e){} } apachurrar(); sonreir(1500); particulas(['💙','✨'],4); },{passive:true});
+    fab.addEventListener('click',function(){ if(anim) setTimeout(volverCasa,700); });
+    document.addEventListener('pointerup',function(){ if(anim && anim.playState==='paused') setTimeout(function(){ if(anim && anim.playState==='paused') volverCasa(); },900); },true);
+    document.addEventListener('pointercancel',function(){ if(anim && anim.playState==='paused') volverCasa(); },true);
     /* cuando suben los cobros (la burbuja hace flash): se pone feliz */
     var bur=$('pfab-burbuja');
     if(bur && window.MutationObserver){
