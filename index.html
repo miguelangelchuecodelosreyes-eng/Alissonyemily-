@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v281">
+<meta name="app-version" content="2026-12-06 v282">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1864,7 +1864,7 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
     <div style="margin-top:18px;margin-bottom:24px">
       <div style="font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#888;margin-bottom:10px;padding-left:4px">🗂️ Historial de gastos</div>
       <!-- Botón ver todos esta semana -->
-      <button onclick="window._gastosVerTodos=true;window._gastosSemanaOffset=0;document.getElementById('filtro-gastos-fecha').value='';renderHistorialGastos();"
+      <button id="btn-gastos-ver-todos" onclick="_gastosToggleVerTodos()"
         style="width:100%;padding:12px;background:linear-gradient(135deg,#e91e8a,#ff6ec7);color:white;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;margin-bottom:10px;box-shadow:0 4px 14px rgba(233,30,138,0.3);">
         📋 Ver todos esta semana
       </button>
@@ -3620,6 +3620,38 @@ function _gastosNavSemana(dir){
   if(sel) sel.value = '';
 }
 
+// ¿Está el historial desplegado? (ver toda la semana o un día elegido)
+function _gastosHistorialDesplegado(){
+  const sel = document.getElementById('filtro-gastos-fecha');
+  return window._gastosVerTodos === true || (sel && sel.value !== '');
+}
+
+// El botón "Ver todos esta semana" funciona como interruptor
+function _gastosToggleVerTodos(){
+  if(_gastosHistorialDesplegado()){
+    // Esconder: vuelve al mensaje de instrucción
+    window._gastosVerTodos = false;
+    window._gastosSemanaOffset = 0;
+    const sel = document.getElementById('filtro-gastos-fecha');
+    if(sel) sel.value = '';
+    renderHistorialGastos();
+  } else {
+    // Desplegar esta semana
+    window._gastosVerTodos = true;
+    window._gastosSemanaOffset = 0;
+    const sel = document.getElementById('filtro-gastos-fecha');
+    if(sel) sel.value = '';
+    renderHistorialGastos();
+  }
+}
+
+// Texto del botón según esté o no desplegado
+function _gastosActualizarBotonVerTodos(){
+  const b = document.getElementById('btn-gastos-ver-todos');
+  if(!b) return;
+  b.textContent = _gastosHistorialDesplegado() ? '🙈 Ocultar historial' : '📋 Ver todos esta semana';
+}
+
 function renderHistorialGastos(){
   const el = document.getElementById('historial-gastos-lista');
   if(!el) return;
@@ -3679,6 +3711,7 @@ function renderHistorialGastos(){
   // Si no hay nada seleccionado, mostrar instrucción
   if(!filtroFinal){
     el.innerHTML = '<div style="text-align:center;padding:24px 16px;color:#bbb;font-size:13px;font-weight:700;line-height:2">‹ › Navega entre semanas<br>o selecciona un día del menú</div>';
+    _gastosActualizarBotonVerTodos();
     return;
   }
 
@@ -3734,6 +3767,7 @@ function renderHistorialGastos(){
 
   if(!fechasFiltradas.length){
     el.innerHTML = '<div style="text-align:center;padding:20px;color:#bbb;font-size:13px;font-weight:700">🔍 No hay gastos para esa fecha</div>';
+    _gastosActualizarBotonVerTodos();
     return;
   }
 
@@ -3799,6 +3833,7 @@ function renderHistorialGastos(){
 
 
   if(!el.innerHTML.trim()) el.innerHTML = '<div style="text-align:center;padding:20px;color:#bbb;font-size:13px;font-weight:700">📭 No hay gastos registrados</div>';
+  _gastosActualizarBotonVerTodos();
 }
 
 
@@ -6349,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v281';
+const APP_VERSION = '2026-12-06 v282';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
