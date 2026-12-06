@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v286">
+<meta name="app-version" content="2026-12-06 v287">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v286';
+const APP_VERSION = '2026-12-06 v287';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20609,9 +20609,9 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 </script>
 
 <style id="viernes-css">
-#viernes-fab{position:fixed;right:8px;bottom:108px;width:72px;height:80px;z-index:8001;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
-#viernes-fab .vf-svg{width:72px;height:76px;overflow:visible;filter:drop-shadow(0 0 6px #ff2bd6) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none;transition:transform .35s}
-#viernes-fab .vf-tag{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:900 9px Nunito,Arial,sans-serif;color:#ffd1f4;text-shadow:0 0 6px #ff2bd6,0 0 3px #000;letter-spacing:1px;pointer-events:none}
+#viernes-fab{position:fixed;right:8px;bottom:108px;width:46px;height:52px;z-index:8001;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+#viernes-fab .vf-svg{width:46px;height:48px;overflow:visible;filter:drop-shadow(0 0 6px #ff2bd6) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none;transition:transform .35s}
+#viernes-fab .vf-tag{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:900 7px Nunito,Arial,sans-serif;color:#ffd1f4;text-shadow:0 0 6px #ff2bd6,0 0 3px #000;letter-spacing:1px;pointer-events:none}
 #viernes-fab .vf-eye{transition:transform .12s}
 #viernes-fab .vf-p{transition:transform .3s ease-out}
 #viernes-fab .vf-m,#viernes-fab .vf-h,#viernes-fab .vf-st,#viernes-fab .vf-dl{opacity:0;transition:opacity .15s}
@@ -20772,8 +20772,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     }
     var h=hoyD(), ini=iso(semanaIni(h)), fin=iso(addD(semanaIni(h),6));
     var sem=ev.filter(function(e){return e.f>=ini&&e.f<=fin;}), ts=sem.reduce(function(s,e){return s+e.cap;},0);
-    return '💸 Llevas prestado <b>'+F(cap)+'</b> en <b>'+act.length+' clientes</b>.<br>💰 Por cobrar (saldo): <b>'+F(sal)+'</b>'
-      +'<br>📤 Esta semana prestaste <b>'+F(ts)+'</b> ('+sem.length+')'
+    return '📤 Esta semana prestaste <b>'+F(ts)+'</b> ('+sem.length+')'
       +(sem.length?sem.sort(function(a,b){return a.f<b.f?1:-1;}).slice(0,12).map(function(e){return fila('👤 '+esc(e.n)+'<br><span class="g">'+tipoTxt(e)+' · '+nombreDia(e.f)+'</span>',F(e.cap));}).join(''):'');
   }
   function rMeta(t){
@@ -20811,17 +20810,17 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     return '🧾 Gastos '+nomPeriodo(p)+': <b>'+F(tot+tadm)+'</b>'+(tadm?'<div class="g">Gastos: '+F(tot)+' · Administrativos: '+F(tadm)+'</div>':'')+h;
   }
   function sg(n){ return (n<0?'−':'')+F(Math.abs(n)); }
-  function textoDesc(d){ return d.desc===0?'✅ Cuadra perfecto':'⚖️ Descuadre: <b>'+sg(d.desc)+'</b> '+(d.desc<0?'(en contra)':'(falta entregar)'); }
+  function textoDesc(d){ return d.desc<=0?'✅ Cuadra perfecto':'⚖️ Descuadre: <b>'+sg(d.desc)+'</b> '+(d.desc<0?'(en contra)':'(falta entregar)'); }
   function rDescuadre(p,t){
     if(p&&p.tipo==='dia'){
       var d=descuadre(p.f); if(!d.tiene) return '📭 No tengo cuentas de '+nombreDia(p.f)+'.';
       return '⚖️ '+nombreDia(p.f)+':<br>'+textoDesc(d)+'<div class="g" style="margin-top:4px">Resultado '+F(d.res)+(d.ent?' · Entregado '+F(d.ent):'')+(d.D?' · Debiendo '+F(d.D):'')+'</div>';
     }
     var sem=p&&p.tipo==='semana'?p:leerPeriodo('semana'), rows='', tot=0, n=0;
-    fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc===0?'✅ cuadra':sg(d.desc))); });
-    var all=0, na=0; fechasConCuentas().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc){ all+=d.desc; na++; } });
+    fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; if(d.desc>0) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc<=0?'✅ cuadra':F(d.desc))); });
+    var all=0, na=0; fechasConCuentas().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ all+=d.desc; na++; } });
     if(!n&&!na) return '📭 No tengo cuentas con descuadre.';
-    return '⚖️ Descuadre '+nomPeriodo(sem)+': <b>'+sg(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">En todos los días con cuentas: <b>'+sg(all)+'</b> ('+na+' días con descuadre)</div>';
+    return '⚖️ Falta por entregar '+nomPeriodo(sem)+': <b>'+F(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">En todos los días con cuentas falta: <b>'+F(all)+'</b> ('+na+' días con faltante)</div>';
   }
   var AYUDA='Puedo decirte:<br>💸 cuánto llevas prestado y a quién<br>🎯 cuánto falta para la meta<br>🆕 clientes nuevos de la semana<br>📈 a quién se le subió el préstamo<br>🧾 gastos de la semana o de un día, y el total<br>⚖️ descuadre de un día (dime cuál) o el total';
   function responder(txt){
@@ -20938,11 +20937,19 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     [['J','Jefe, con Viernes las cuentas están seguras 💪'],['V','Y Jarvis pone la alegría 😂']],
     [['V','Jarvis, ¡a trabajar!'],['J','¡A la orden, jefa! 🫡'],['V','Así me gusta 💖']],
     [['J','Viernes, ¿me regalas un descuadre? 🤭'],['V','¡Ni loca! Yo solo cuento lo real 🧮']],
-    [['V','Jarvis, ¿bailamos? 💃'],['J','Yo no tengo piernas 😅'],['V','Ni yo, pero se puede 🎶']]
+    [['V','Jarvis, ¿bailamos? 💃'],['J','Yo no tengo piernas 😅'],['V','Ni yo, pero se puede 🎶']],
+    [['J','¡Hola Viernes! 👋'],['V','¡Hola Jarvis! ¿Me extrañaste? 💅'],['J','Cada segundo 💙'],['V','Ay, qué lindo 🥰']],
+    [['V','Jarvis, ¿quién te debe hoy?'],['J','Déjame mirar… 🧐'],['V','Yo ya lo sé, jajaja 😂']],
+    [['J','Viernes, ¡choca esos cinco! ✋'],['V','¡Pum! 🙌'],['J','¡Equipo invencible! 🔥']],
+    [['V','Jarvis, te ves brillante hoy ✨'],['J','Es que me limpié la pantalla 😎'],['V','Se nota 😂']],
+    [['J','¿Echamos una carrera por la pantalla? 🏁'],['V','¡Te voy a ganar! 💨'],['J','¡Ya veremos! 😜']],
+    [['V','Jarvis, ¿anotaste los gastos?'],['J','Eh… ¿cuáles gastos? 😅'],['V','¡Jarvis! 😤'],['J','¡Ya voy, ya voy! 🏃']],
+    [['J','Viernes, eres la mejor contadora 🏆'],['V','Lo sé 💁‍♀️'],['J','Y muy humilde 😂']],
+    [['V','Jarvis, cuéntame un chiste 😄'],['J','¿Qué hace un préstamo en el gimnasio? ¡Intereses! 💪'],['V','Jajaja, qué malo 🤣']]
   ];
   var ultDia=0;
   function charlar(){
-    if(busy||ocupado||RM||!libre()||Date.now()-ultUser<4000||Date.now()-ultDia<40000) return;
+    if(busy||ocupado||RM||!libre()||Date.now()-ultUser<4000||Date.now()-ultDia<18000) return;
     var jf=$('pleno-fab'); if(!jf||!jf.getClientRects().length) return;
     ultDia=Date.now();
     var D=DIALOGOS[Math.floor(Math.random()*DIALOGOS.length)];
@@ -20976,7 +20983,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     document.addEventListener('pointerdown',function(){ ultUser=Date.now(); },{capture:true,passive:true});
     setInterval(sincro,600); setTimeout(sincro,300);
     setInterval(parpadeo,3600);
-    setTimeout(accion,5000); setTimeout(paseoLoop,9000); setInterval(charlar,9000);
+    setTimeout(accion,5000); setTimeout(paseoLoop,9000); setInterval(charlar,6000);
     /* saludo cuando aparece */
     var salud=0; var iv=setInterval(function(){ if(visible()){ clearInterval(iv); setTimeout(function(){ globo('¡Hola, jefe! Soy Viernes 💅',3200); gesto('v-sm',2400); },3800); } else if(++salud>60) clearInterval(iv); },500);
   }
