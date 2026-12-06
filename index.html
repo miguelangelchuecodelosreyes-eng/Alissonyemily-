@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v287">
+<meta name="app-version" content="2026-12-06 v289">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v287';
+const APP_VERSION = '2026-12-06 v289';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -13579,9 +13579,9 @@ async function _jAgente(texto){
 async function _jAgenteRun(texto,prov){
   if(!prov||!_jAgOn()) return null;
   if(/^\s*["'’‘´`.]/.test(texto)) return null;
-  const K=_jAgKeys(), H=_jAgHerramientas(), ctx={pendiente:false,ordenes:[]};
+  const K=_jAgKeys(), H=_jAgHerramientas().filter(h=>window._jAgModo==='info'?h.name!=='ejecutar_orden':true), ctx={pendiente:false,ordenes:[]};
   const hoy=new Date(), dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-  const sis='Eres JARVIS, el asistente del cobrador de la app "Alisson & Emily" (Colombia). Hablas español informal y le dices "jefe". Respondes SOLO lo necesario, corto, sin relleno ni frases como "dime si necesitas algo".\n'
+  let sis='Eres JARVIS, el asistente del cobrador de la app "Alisson & Emily" (Colombia). Hablas español informal y le dices "jefe". Respondes SOLO lo necesario, corto, sin relleno ni frases como "dime si necesitas algo".\n'
    +'REGLA IMPORTANTE: los pagos y los borrados de cuota NO se hacen solos: tú los dejas en la lista con registrar_pago / borrar_cuota y el usuario los confirma UNA sola vez al final. NUNCA digas que ya quedó registrado o borrado; di solo algo corto como "te lo dejo para confirmar". Notas, teléfono, cuota, día y orden se hacen directo con anotar / cambiar_dato / mover_cliente y el usuario puede decir "deshacer". Usa SIEMPRE el cliente_id (búscalo con buscar_clientes) y ejecutar_orden solo para lo demás (gastos, reportes, renovar, copias, pantallas…). Si el usuario da varias acciones en un mensaje, llama todas las herramientas necesarias en el mismo turno.\n'
    +'PERSONALIDAD: eres suelto, divertido y espontáneo, como un parcero de confianza (sin exagerar ni ser grosero). Puedes soltar un chiste corto o un comentario simpático (máx. una frase) y usar algún emoji, pero SIEMPRE con los números y datos exactos y sin inventar nada. Si no entiendes algo, dilo con gracia, por ejemplo: "Disculpa jefe, es que apenas estoy aprendiendo el lenguaje humano 🤖 ¿me lo dices de otra forma?".\n'
    +_jContexto271()+'Hoy es '+dias[hoy.getDay()]+' '+_jIso(hoy)+'. Fecha de trabajo activa: '+getFechaActiva()+'. Los montos de la app están en MILES de pesos ("30" = 30 mil; "20 lucas" = 20; "1 millón" = 1000).\n'
@@ -13589,7 +13589,9 @@ async function _jAgenteRun(texto,prov){
    +'Tú NO inventas números ni datos: los obtienes con las herramientas. Para hacer cualquier cosa usas ejecutar_orden con una frase del catálogo y el nombre COMPLETO del cliente (búscalo antes con buscar_clientes si no lo tienes exacto).\n'
    +'CATÁLOGO de órdenes:\n'+_J_AG_COMANDOS.map(x=>'- '+x).join('\n')+'\n'
    +'Reglas: (1) Si el cliente es ambiguo o falta un dato (monto, nombre, día), PREGUNTA corto. (2) Si ejecutar_orden devuelve una pregunta o pide confirmar, pásasela al usuario tal cual y no hagas más. (3) Varias acciones en un mismo mensaje: hazlas todas en el mismo turno. (4) Si es charla o consejo, responde natural y breve sin herramientas. (5) Nunca digas que hiciste algo si la herramienta no lo confirmó. (6) Si no se puede hacer con las herramientas, dilo claro.';
+  if(window._jAgModo==='info'){ sis='Eres VIERNES, la contadora de la app "Alisson & Emily" (Colombia). Solo das INFORMACIÓN: respondes consultas con datos reales usando las herramientas (nunca inventes números). Hablas español informal y le dices "jefe". Corto y claro, sin relleno. NO ejecutas órdenes: si te piden registrar un pago, cambiar, anotar o borrar algo, di solo: "Eso se lo pides a Jarvis 🤖". '+_jContexto271()+'Hoy es '+dias[hoy.getDay()]+' '+_jIso(hoy)+'. Fecha de trabajo activa: '+getFechaActiva()+'. Los montos están en MILES de pesos ("30" = 30 mil; "1 millón" = 1000). Para un cliente busca primero con buscar_clientes y luego con ficha_cliente.'; }
   let hist=[]; try{ hist=_orbeCargarChat().filter(m=>!String(m.content||'').startsWith('⚠️')).slice(-7).map(m=>({role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,900)})); }catch(e){}
+  if(window._jAgModo==='info') hist=[];
   while(hist.length && hist[0].role!=='user') hist.shift();
   if(!hist.length || hist[hist.length-1].role!=='user' || hist[hist.length-1].content.slice(0,200)!==texto.slice(0,200)) hist.push({role:'user',content:texto});
   const t0=Date.now();
@@ -14638,7 +14640,7 @@ async function orbIAEnviarMensaje(){
   if(!inp) return;
   const textoOriginal = (inp.value||'').trim();
   if(!textoOriginal) return;
-  const texto = (function(){ try{ return _jPreparar(textoOriginal); }catch(e){ return textoOriginal; } })();
+  let texto = (function(){ try{ return _jPreparar(textoOriginal); }catch(e){ return textoOriginal; } })();
   inp.value = '';
   _orbeMostrarMsg('user', textoOriginal, true);
 
@@ -14653,7 +14655,16 @@ async function orbIAEnviarMensaje(){
 
   let respuesta = '';
   let _acc = null;
-  try { _acc = _jAcciones(texto); } catch(e){ console.error('jarvis acciones', e); window._jAcc = null; }
+  try{
+    const _sp = window._jSplitVJ ? window._jSplitVJ(texto) : null;
+    if(_sp && _sp.v.length){
+      _sp.v.forEach(function(x){ try{ _orbeMostrarMsg('ai','💅 Viernes:\n'+window.viernes.textoPlano(x), false); }catch(e){} });
+      try{ window.viernes.reaccionar(); }catch(e){}
+      if(_sp.j.length) texto = _sp.j.join(' y ');
+      else _acc = '📊 Eso es de Viernes, jefe 💅 Ya te respondió ahí arriba.';
+    }
+  }catch(e){}
+  if(!_acc){ try { _acc = _jAcciones(texto); } catch(e){ console.error('jarvis acciones', e); window._jAcc = null; } }
   if(!_acc){ try{ const _ag=await _jAgente(texto); if(_ag) _acc=_ag; }catch(e){ window._jIA=false; } }
   if(!_acc){
     try{
@@ -14668,6 +14679,7 @@ async function orbIAEnviarMensaje(){
     }catch(e){ window._jIA=false; }
   }
   if(!_acc){ try{ const _dq=await _jDatosIA(texto); if(_dq) _acc=_dq; }catch(e){} }
+  if(!_acc){ try{ const _vv=window._vjAyuda?window._vjAyuda(texto):null; if(_vv) _acc=_vv; }catch(e){} }
   if(!_acc){ try{ const _ay=_jAyudaNoEntiendo(texto); if(_ay) _acc=_ay; }catch(e){} }
   try {
     if(_acc) respuesta = _acc;
@@ -15560,6 +15572,7 @@ window.orbIANuevoChat = orbIANuevoChat;
     <button class="jb-send" type="submit" aria-label="Enviar">➤</button>
     <button class="jb-full" type="button" onclick="jarvisModoCompleto()">⤢ Completo</button>
   </form>
+  <div style="margin-top:7px"><button type="button" class="jb-vie" onclick="window.vjBarra&&window.vjBarra(true)">💅 Pasar con Viernes</button></div>
 </div>
 <div id="orb-ia-overlay" onclick="if(event.target.id==='orb-ia-overlay')cerrarOrbeIA()">
   <div id="orb-ia-panel" role="dialog" aria-modal="true">
@@ -20600,7 +20613,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   /* apagar/encender los paseos: orbeVivo(false) / orbeVivo(true) */
   window.orbeVivo=function(on){ try{ localStorage.setItem('jrv_orbe_vivo',on===false?'0':'1'); }catch(e){} if(on===false&&anim){ try{ anim.cancel(); }catch(e){} } return on!==false; };
   window.orbeSaludar=function(t){ saludar(t); };
-  window._jvExtra={globo:globo,sonreir:sonreir,mirarPunto:mirarPunto,corazones:corazones,saltarin:saltarin,explotar:explotar,desaparecer:desaparecer,colores:colores,forma:forma,risa:risaLlorando,confeti:confeti};
+  window._jvExtra={isBusy:function(){ return busy||sleeping; },setBusy:function(v){ busy=v; },cuerpo:cuerpo,mirar:mirar,clase:clase,sorpresa:sorpresa,guinar:guinar,saltar:saltar,girar:girar,explotar:explotar,particulas:particulas,despertar:despertar,globo:globo,sonreir:sonreir,mirarPunto:mirarPunto,corazones:corazones,saltarin:saltarin,explotar:explotar,desaparecer:desaparecer,colores:colores,forma:forma,risa:risaLlorando,confeti:confeti};
   window.orbePasear=function(){ ultPaseo=0; pasear(); };
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(iniciar,400); });
@@ -20609,8 +20622,8 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 </script>
 
 <style id="viernes-css">
-#viernes-fab{position:fixed;right:8px;bottom:108px;width:46px;height:52px;z-index:8001;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
-#viernes-fab .vf-svg{width:46px;height:48px;overflow:visible;filter:drop-shadow(0 0 6px #ff2bd6) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none;transition:transform .35s}
+#viernes-fab{position:fixed;right:10px;bottom:110px;width:54px;height:58px;z-index:8001;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+#viernes-fab .vf-svg{width:54px;height:58px;overflow:visible;filter:drop-shadow(0 0 6px #ff2bd6) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none;transition:transform .35s}
 #viernes-fab .vf-tag{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:900 7px Nunito,Arial,sans-serif;color:#ffd1f4;text-shadow:0 0 6px #ff2bd6,0 0 3px #000;letter-spacing:1px;pointer-events:none}
 #viernes-fab .vf-eye{transition:transform .12s}
 #viernes-fab .vf-p{transition:transform .3s ease-out}
@@ -20629,7 +20642,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 @keyframes vf-pop{0%{opacity:0;transform:translateY(6px) scale(.8)}10%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 .vf-part{position:fixed;z-index:8003;pointer-events:none;font-size:16px;line-height:1;animation:vf-flo 1.5s ease-out forwards}
 @keyframes vf-flo{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-60px) scale(1.25)}}
-#vf-ov{position:fixed;inset:0;z-index:99500;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#vf-ov{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
 #vf-ov.on{display:flex}
 #vf-sheet{width:100%;max-width:480px;height:82vh;background:linear-gradient(180deg,#1a0620,#0a0612);border:2px solid #ff2bd6;border-bottom:0;border-radius:26px 26px 0 0;display:flex;flex-direction:column;font-family:Nunito,sans-serif;box-shadow:0 -8px 30px rgba(255,43,214,.35)}
 #vf-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1.5px solid #ff2bd6}
@@ -20661,7 +20674,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 <path class="vf-m vf-m1" d="M-13 26 Q0 33 13 26" fill="none" stroke="#ff2bd6" stroke-width="3.2" stroke-linecap="round"/>
 <path class="vf-m vf-m2" d="M-20 22 Q0 44 20 22 Q0 29 -20 22Z" fill="#fff" stroke="#ff2bd6" stroke-width="2" stroke-linejoin="round"/>
 <ellipse class="vf-m vf-m3" cx="0" cy="29" rx="5" ry="6.5" fill="#4a0036" stroke="#ff2bd6" stroke-width="2.4"/>
-</g></svg><div class="vf-tag">VIERNES</div></div>
+</g></svg></div>
 <div id="vf-ov"><div id="vf-sheet">
 <div id="vf-head"><div id="vf-hface" style="width:44px;height:46px"></div><div class="t"><div class="n">Viernes</div><div class="s">Tu contadora de préstamos y cuentas</div></div><button id="vf-x" aria-label="Cerrar">✕</button></div>
 <div id="vf-chat"></div>
@@ -20832,7 +20845,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     if(/alz|subi|aument|subieron|subio|subir/.test(t)) return {h:rAumentos(p),e:'v-money'};
     if(/prest|llevo|cartera|calle/.test(t)) return {h:rPrestado(p),e:'v-money'};
     if(/ayuda|que puedes|que haces|opciones/.test(t)) return {h:AYUDA,e:'v-sm'};
-    return {h:'🤔 No te entendí bien. Prueba con "cuánto llevo prestado", "gastos del martes" o "descuadre del lunes".<br><span class="g">Toca ayuda para ver todo lo que sé.</span>',e:'v-su'};
+    return {fb:1,h:'🤔 No te entendí bien. Prueba con "cuánto llevo prestado", "gastos del martes" o "descuadre del lunes".<br><span class="g">Toca ayuda para ver todo lo que sé.</span>',e:'v-su'};
   }
   function chipsDia(pref,verb){
     var h=hoyD(), o=[['Hoy',0],['Ayer',1]];
@@ -20841,6 +20854,27 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     return l+'</div>';
   }
 
+  /* ═══════ ¿qué parte es de Viernes y cuál de Jarvis? ═══════ */
+  var ORDEN=/^(metele|mete|metelo|borra|borrale|deshaz|deshacer|renueva|renovale|marca|devuelve|cambiale|pasalo|pasala|pon|ponle|ponlo|anotale|anota|ingresa|ingresale|registra|registrale|paga|pagale|cobra|cobrale|liquida|guarda|corrige|imprime|trabajemos|vuelve|llevame|abre|abreme|haz|hazme|restaura|recuerdame|recordame|el de la tienda|nota:|elimina|quita|sube|baja|muevelo|mueve|crea|nuevo cliente|agrega|agregale|saca|activa|desactiva|lleva)\b/;
+  var TEMA=/\b(meta|descuadre|descuadres|prestado|prestamos|prestamo|gasto|gastos|nuevos|nuevo|alzo|alzaron|subio|subieron|aumento|aumentaron|cuanto llevo|a quien le preste)\b/;
+  var CLIENTE=/\b(debe|saldo|cuota|telefono|direccion|nota|notas|pago|pagaron|atrasad)\b/;
+  function esDeViernes(frag){
+    var n=norm(frag).replace(/[¿?¡!]/g,' ').replace(/\s+/g,' ').trim(); if(!n) return false;
+    if(/\bmeta\b/.test(n)) return true;
+    if(ORDEN.test(n)) return false;
+    if(/cuanto llevo en descuadre|descuadre/.test(n)) return true;
+    if(CLIENTE.test(n)) return false;
+    return TEMA.test(n);
+  }
+  window._jSplitVJ=function(t){
+    try{
+      var partes=String(t).split(/\s+(?:y|e|tambien|ademas|luego|despues)\s+|[,;]\s*|\.\s+/).map(function(x){return x.trim();}).filter(Boolean), v=[], j=[];
+      partes.forEach(function(x){ (esDeViernes(x)?v:j).push(x); });
+      return {v:v,j:j};
+    }catch(e){ return null; }
+  };
+  function plano(h){ var d=document.createElement('div'); d.innerHTML=String(h).replace(/<div/g,'\n<div').replace(/<br\s*\/?>/g,'\n').replace(/<\/div>/g,'\n'); return (d.textContent||'').replace(/\n{3,}/g,'\n\n').trim(); }
+  function reaccionar(){ try{ gesto('v-sm',2200); globo('¡Yo me encargo, jefe! 💅',2600); }catch(e){} }
   /* ═══════ panel ═══════ */
   var CHIPS=[['💸 ¿Cuánto llevo prestado?','cuanto llevo prestado'],['🎯 ¿Cuánto falta para la meta?','cuanto falta para la meta'],['📤 ¿A quién le presté hoy?','a quien le preste hoy'],['🆕 Clientes nuevos de la semana','clientes nuevos de la semana'],['📈 ¿A quién se le subió el préstamo?','a quien se le subio el prestamo'],['🧾 Gastos de la semana','gastos de la semana'],['📅 Gastos de un día','#diag'],['🧮 Total de gastos','dame el total de gastos de la semana'],['⚖️ Descuadre de un día','#diad'],['⚖️ ¿Cuánto llevo en descuadre?','cuanto llevo en descuadre']];
   function chat(){ return $('vf-chat'); }
@@ -20855,7 +20889,21 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var m=q.match(/^(gastos|descuadre) del (\d{4}-\d{2}-\d{2})$/), r;
     if(m){ var p={tipo:'dia',f:m[2]}; r={h:m[1]==='gastos'?rGastos(p):rDescuadre(p),e:m[1]==='gastos'?'v-su':'v-sm'}; }
     else r=responder(q);
+    if(r.fb){ preguntarIA(q,r); return; }
     setTimeout(function(){ burbuja(r.h,'vf-vi'); try{ gesto(r.e); }catch(e){} },350);
+  }
+  function preguntarIA(q,r){
+    var w=burbuja('Pensando… 🤔','vf-vi');
+    function fin(h,e){ w.innerHTML=h; chat().scrollTop=chat().scrollHeight; try{ gesto(e||'v-su'); }catch(x){} }
+    function local(){
+      try{ var t=_orbeRespuestaLocal(norm(q),_orbeRecolectarStats()); if(t&&!/^💡|^🤔/.test(t)) return esc(String(t).replace(/\*\*/g,'')).replace(/\n/g,'<br>'); }catch(e){}
+      return null;
+    }
+    var ok=false; try{ ok=typeof _jAgOn==='function'&&_jAgOn()&&typeof _jAgente==='function'; }catch(e){}
+    if(!ok){ var l=local(); fin(l||r.h,l?'v-sm':'v-su'); return; }
+    window._jAgModo='info';
+    _jAgente(q).then(function(t){ window._jAgModo=''; if(t) fin(esc(String(t).replace(/\*\*/g,'')).replace(/\n/g,'<br>'),'v-sm'); else { var l2=local(); fin(l2||r.h,l2?'v-sm':'v-su'); } })
+      .catch(function(){ window._jAgModo=''; var l3=local(); fin(l3||r.h,'v-su'); });
   }
   function abrir(){
     var ov=$('vf-ov'); ov.classList.add('on');
@@ -20968,6 +21016,132 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var fin=function(){ busy=false; anim=null; mirar(0,0); }; anim.onfinish=fin; anim.oncancel=fin;
   }
 
+  /* ═══════ actividades juntos ═══════ */
+  function jLibre(){ var jf=$('pleno-fab'); return jf&&jf.getClientRects().length&&J().isBusy&&!J().isBusy()&&J().cuerpo; }
+  function pts(n){ var vw=window.innerWidth, vh=window.innerHeight, o=[]; for(var i=0;i<n;i++) o.push([rnd(14,vw-80),rnd(90,vh-200)]); return o; }
+  function irA(el,puntos,dur,delay){
+    var r=el.getBoundingClientRect(), kf=[{translate:'0px 0px',easing:'ease-in-out'}], seg=puntos.length+1;
+    puntos.forEach(function(q,i){ kf.push({translate:Math.round(q[0]-r.left)+'px '+Math.round(q[1]-r.top)+'px',offset:(i+1)/seg,easing:'ease-in-out'}); });
+    kf.push({translate:'0px 0px'});
+    return el.animate(kf,{duration:dur,delay:delay||0,fill:'backwards'});
+  }
+  function juntosFin(ms){
+    setTimeout(function(){ try{ J().setBusy(false); }catch(e){} busy=false; anim=null; mirar(0,0); },ms);
+  }
+  var JUNTOS=[
+    function(){ /* baile */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true;
+      var k=[{rotate:'0deg',translate:'0px 0px'},{rotate:'-14deg',translate:'0px -14px'},{rotate:'0deg',translate:'0px 0px'},{rotate:'14deg',translate:'0px -14px'},{rotate:'0deg',translate:'0px 0px'}];
+      anim=fab.animate(k,{duration:700,iterations:5}); jf.animate(k,{duration:700,iterations:5,delay:350});
+      gesto('v-sm',3600); try{ J().sonreir(3600); }catch(e){}
+      var n=0; var iv=setInterval(function(){ parts(['🎶','🎵','💃'],2); if(++n>6) clearInterval(iv); },600);
+      globo('¡Bailemos, Jarvis! 💃',2600); setTimeout(function(){ try{ J().globo('¡Un, dos, tres! 🕺'); }catch(e){} },900);
+      juntosFin(3900);
+    },
+    function(){ /* persecución */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true; var P=pts(4);
+      irA(jf,P,6500,0); anim=irA(fab,P,6500,1200);
+      try{ J().clase('jv-scared',3000); J().globo('¡Auxilio! 😱'); }catch(e){}
+      gesto('v-sm',6500); globo('¡Ven acá, Jarvis! 😈',2600); setTimeout(function(){ parts(['💨'],2); },2500);
+      setTimeout(function(){ globo('¡Te atrapé! 😝',2200); },7200);
+      juntosFin(7900);
+    },
+    function(){ /* carrera */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true; var P=pts(3);
+      irA(jf,P,6200,0); anim=irA(fab,P,4600,0);
+      globo('¡Preparados, listos, ya! 🏁',2000); gesto('v-sm',4600);
+      setTimeout(function(){ globo('¡Gané! 🏆',2200); gesto('v-star',2200); },4800);
+      setTimeout(function(){ try{ J().clase('jv-angry',2200); J().globo('¡Trampa! 😤'); }catch(e){} },6300);
+      juntosFin(7000);
+    },
+    function(){ /* abrazo */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true;
+      var r=fab.getBoundingClientRect(), jr=jf.getBoundingClientRect();
+      var tx=Math.round(Math.max(8,jr.left-70)-r.left), ty=Math.round(jr.top-r.top);
+      anim=fab.animate([{translate:'0px 0px',easing:'ease-in-out'},{translate:tx+'px '+ty+'px',offset:.25,easing:'linear'},{translate:tx+'px '+ty+'px',offset:.85,easing:'ease-in-out'},{translate:'0px 0px'}],{duration:5200});
+      setTimeout(function(){ gesto('v-co',2600); try{ J().corazones(); }catch(e){} parts(['💖','💞','💕'],5); globo('¡Un abrazo! 🤗',2400); },1400);
+      juntosFin(5300);
+    },
+    function(){ /* confeti juntos */
+      J().setBusy(true); busy=true; var jf=$('pleno-fab');
+      var c1=cen(), r2=jf.getBoundingClientRect();
+      var k=[{scale:'1 1',opacity:1},{scale:'1.5 1.5',offset:.25},{scale:'2 2',opacity:0,offset:.4},{scale:'.3 .3',opacity:0,offset:.8},{scale:'1 1',opacity:1}];
+      fab.animate(k,{duration:2600}); jf.animate(k,{duration:2600});
+      setTimeout(function(){ try{ J().confeti(c1.x,c1.y); J().confeti(r2.left+r2.width/2,r2.top+r2.height/2); }catch(e){} parts(['🎉','💥'],3); },700);
+      setTimeout(function(){ gesto('v-sm',1500); try{ J().sonreir(1500); }catch(e){} },2000);
+      juntosFin(2700);
+    },
+    function(){ /* susto + risa */
+      J().setBusy(true); busy=true;
+      try{ J().clase('jv-scared',1800); J().particulas(['😱'],2); }catch(e){}
+      setTimeout(function(){ globo('¡Jajajaja! 😂',2400); gesto('v-sm',2400); },900);
+      setTimeout(function(){ try{ J().globo('No es gracioso 😒'); }catch(e){} },2300);
+      juntosFin(3200);
+    },
+    function(){ /* espejo */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true;
+      var k=[{rotate:'0deg'},{rotate:'-12deg'},{rotate:'12deg'},{rotate:'-12deg'},{rotate:'0deg'}];
+      fab.animate(k,{duration:1000,iterations:2}); jf.animate(k,{duration:1000,iterations:2});
+      gesto('v-su',1200); try{ J().sorpresa(); }catch(e){}
+      setTimeout(function(){ gesto('v-sm',1200); try{ J().sonreir(1200); }catch(e){} },1200);
+      globo('¡Hacemos lo mismo! 🪞',2200);
+      juntosFin(2200);
+    },
+    function(){ /* saltos juntos */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true;
+      var k=[{translate:'0px 0px',scale:'1 1'},{translate:'0px -34px',scale:'.94 1.08',offset:.5},{translate:'0px 0px',scale:'1.1 .9'}];
+      fab.animate(k,{duration:600,iterations:4}); jf.animate(k,{duration:600,iterations:4,delay:200});
+      gesto('v-sm',2600); try{ J().sonreir(2600); }catch(e){}
+      globo('¡Arriba! ⬆️',2000);
+      juntosFin(2700);
+    }
+  ];
+  var ultJuntos=0;
+  function juntos(){
+    if(busy||ocupado||RM||!libre()||Date.now()-ultUser<3500||Date.now()-ultJuntos<9000||!jLibre()) return;
+    ultJuntos=Date.now(); JUNTOS[Math.floor(Math.random()*JUNTOS.length)]();
+  }
+  /* ═══════ reacciones entre los dos ═══════ */
+  var ultReac=0, ultReacJ=0, ultHabla=0;
+  var REAC_J={'jv-heart':['¡Ay, Jarvis! 😳','v-co'],'jv-cry':['No llores, Jarvis 🥺','v-su'],'jv-sad':['Ánimo, Jarvis 💪','v-su'],'jv-angry':['Uy, qué genio 😅','v-su'],'jv-tongue':['Jajaja, qué payaso 😂','v-sm'],'jv-cool':['Presumido 🙄','v-sm'],'jv-scared':['¿Qué viste? 😱','v-su'],'jv-sleep':['Shhh… 🤫','v-sm'],'jv-money':['Ese es mi Jarvis 🤑','v-money'],'jv-star':['Qué brillante ✨','v-star'],'jv-diz':['¿Estás bien? 😵','v-su'],'jv-wink':['Jajaja 😉','v-sm']};
+  var REAC_V={'v-co':['¡Qué linda! 😳','Ay, Viernes 💙'],'v-star':['¡Wow! ✨','Brillas, jefa 🌟'],'v-money':['¡Esa es mi jefa! 💰','¡Eso! 🤑'],'v-ki':['¡Uy! 😳','Me sonrojé 🥵'],'v-su':['¿Qué pasó? 😮','¿Todo bien, Viernes? 👀']};
+  var HABLA=['Jarvis, no hables tanto 🙄','Opino igual 💅','¡Qué cosas dices! 😂','Jajaja 😄','Eso, Jarvis 👏','Jarvis, tú siempre tan simpático 😏','Yo lo sé todo, pero él habla 😜'];
+  function observar(){
+    if(!window.MutationObserver) return;
+    var js=document.querySelector('#pleno-fab .jface');
+    if(js){
+      var prev={};
+      new MutationObserver(function(){
+        var cs=(js.getAttribute('class')||'').split(/\s+/);
+        cs.forEach(function(c){
+          if(!prev[c]&&REAC_J[c]&&Date.now()-ultReac>7000&&Math.random()<.65&&libre()){
+            ultReac=Date.now(); var r=REAC_J[c];
+            setTimeout(function(){ try{ mirar(-1,0); globo(r[0],2600); gesto(r[1],1800); }catch(e){} },700);
+          }
+        });
+        prev={}; cs.forEach(function(c){ prev[c]=1; });
+      }).observe(js,{attributes:true,attributeFilter:['class']});
+    }
+    var pv={};
+    new MutationObserver(function(){
+      var cs=(fab.getAttribute('class')||'').split(/\s+/);
+      cs.forEach(function(c){
+        if(!pv[c]&&REAC_V[c]&&Date.now()-ultReacJ>9000&&Math.random()<.6&&jLibre()){
+          ultReacJ=Date.now(); var L=REAC_V[c], t=L[Math.floor(Math.random()*L.length)];
+          setTimeout(function(){ try{ J().globo(t); J().sonreir(1500); }catch(e){} },700);
+        }
+      });
+      pv={}; cs.forEach(function(c){ pv[c]=1; });
+    }).observe(fab,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){
+        if(n.classList&&n.classList.contains('jv-globo')&&Date.now()-ultHabla>14000&&Math.random()<.35&&libre()){
+          ultHabla=Date.now(); setTimeout(function(){ try{ mirar(-1,0); globo(HABLA[Math.floor(Math.random()*HABLA.length)],2600); gesto('v-sm',1600); }catch(e){} },1500);
+        }
+      }); });
+    }).observe(document.body,{childList:true});
+  }
+
   /* ═══════ arranque ═══════ */
   function sincro(){ var jf=$('pleno-fab'); var on=!!(jf&&jf.style.display!=='none'&&jf.getClientRects().length); fab.style.display=on?'block':'none'; }
   function iniciar(){
@@ -20981,16 +21155,109 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     $('vf-mic').addEventListener('click',voz);
     chat().addEventListener('click',function(e){ var c=e.target.closest('.vf-ch'); if(c) preguntar(c.getAttribute('data-q')); });
     document.addEventListener('pointerdown',function(){ ultUser=Date.now(); },{capture:true,passive:true});
-    setInterval(sincro,600); setTimeout(sincro,300);
+    setInterval(sincro,600); setTimeout(sincro,300); setTimeout(observar,1500);
     setInterval(parpadeo,3600);
-    setTimeout(accion,5000); setTimeout(paseoLoop,9000); setInterval(charlar,6000);
+    setTimeout(accion,5000); setTimeout(paseoLoop,9000); setInterval(function(){ try{ if(Math.random()<.5) charlar(); else juntos(); }catch(e){} },6500);
     /* saludo cuando aparece */
     var salud=0; var iv=setInterval(function(){ if(visible()){ clearInterval(iv); setTimeout(function(){ globo('¡Hola, jefe! Soy Viernes 💅',3200); gesto('v-sm',2400); },3800); } else if(++salud>60) clearInterval(iv); },500);
   }
-  window.viernes={abrir:abrir,preguntar:preguntar,responder:responder,descuadre:descuadre,gesto:gesto,charlar:function(){ ultDia=0; ultUser=0; charlar(); }};
+  window.viernes={abrir:abrir,preguntar:preguntar,responder:responder,descuadre:descuadre,gesto:gesto,charlar:function(){ ultDia=0; ultUser=0; charlar(); },juntos:function(i){ ultUser=0; ultJuntos=0; if(i==null) juntos(); else JUNTOS[i](); },nJuntos:function(){ return JUNTOS.length; },abrirCon:function(t){ abrir(); preguntar(t); },textoPlano:function(q){ var r=responder(q); return plano(r.h); },reaccionar:reaccionar};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
 })();
 </script>
 
+<style id="vjv-css">
+#jrv-bar .jb-vie{width:100%;height:34px;border-radius:14px;border:1.5px solid #ff2bd6;background:rgba(255,43,214,.12);color:#ffd9f7;font-weight:900;font-size:12px}
+#vjv-bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:999998;display:none;border-radius:26px;background:linear-gradient(170deg,#220a22,#4a0f48);border:1.5px solid #ff2bd6;color:#fff;padding:10px;box-shadow:0 10px 36px rgba(255,43,214,.3);font-family:inherit;animation:orbFadeIn .2s ease}
+#vjv-bar.show{display:block}
+#vjv-bar .jb-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+#vjv-bar .vj-orb{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9bea,#d61cb3 55%,#6a0a5a);box-shadow:0 0 12px rgba(255,43,214,.6)}
+#vjv-bar .vj-txt{flex:1;min-width:0;white-space:pre-line;font-size:13px;line-height:1.35;font-weight:700;max-height:110px;overflow-y:auto;word-break:break-word;padding-top:2px}
+#vjv-bar .vj-hint{font-size:10.5px;color:#d9a3cf;font-weight:700;margin-top:3px}
+#vjv-bar .jb-x{flex:0 0 28px;width:28px;height:28px;padding:0;border-radius:10px;border:1px solid #ff2bd6;background:#2d0a2c;color:#fff;font-size:12px}
+#vjv-bar .jb-row{display:flex;gap:7px;align-items:center}
+#vjv-bar input{flex:1;min-width:0;height:40px;box-sizing:border-box;border-radius:20px;border:1.5px solid #ff2bd6;background:#2d0a2c;color:#fff;padding:0 14px;font-size:14px;outline:none;box-shadow:none}
+#vjv-bar .vj-b{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #ff2bd6;background:#2d0a2c;color:#fff;font-size:16px}
+#vjv-bar .vj-send{background:linear-gradient(135deg,#ff2bd6,#a855f7);border:0}
+#vjv-bar.rec .vj-mic{box-shadow:0 0 0 4px rgba(255,43,214,.35)}
+</style>
+<div id="vjv-bar" role="dialog" aria-label="Viernes">
+  <div class="jb-top"><div class="vj-orb"></div>
+    <div style="flex:1;min-width:0"><div class="vj-txt" id="vjv-txt">¡Aquí estoy, jefe! ¿Qué necesitas?</div><div class="vj-hint" id="vjv-hint">Viernes · cuentas, préstamos, gastos y también órdenes</div></div>
+    <button class="jb-x" type="button" onclick="window.viernes&&window.viernes.abrir()" aria-label="Ver todo">📋</button>
+    <button class="jb-x" type="button" onclick="window.vjBarra(false)" aria-label="Cerrar">✕</button></div>
+  <form class="jb-row" onsubmit="event.preventDefault(); window.vjEnviar();">
+    <input type="text" id="vjv-input" placeholder="Escríbele a Viernes…" autocomplete="off" enterkeyhint="send">
+    <button class="vj-b vj-mic" type="button" aria-label="Hablarle a Viernes" onclick="window.vjMic()">🎤</button>
+    <button class="vj-b vj-send" type="submit" aria-label="Enviar">➤</button>
+  </form>
+</div>
+<script id="vjv-js">
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  function pos(){ try{ var b=$('vjv-bar'); if(!b||!b.classList.contains('show')) return; var j=$('jrv-bar'), bt=10;
+    if(j&&j.classList.contains('show')){ var r=j.getBoundingClientRect(); bt=Math.max(10,window.innerHeight-r.top+8); }
+    b.style.bottom='calc('+bt+'px + env(safe-area-inset-bottom,0px))'; }catch(e){} }
+  setInterval(pos,250);
+  function txt(t,h){ try{ $('vjv-txt').textContent=t; $('vjv-txt').scrollTop=0; if(h!=null) $('vjv-hint').textContent=h; }catch(e){} }
+  window.vjBarra=function(on){ var b=$('vjv-bar'); if(!b) return;
+    if(on===false){ b.classList.remove('show'); return; }
+    b.classList.add('show'); pos(); try{ window.viernes.gesto('v-sm',2000); }catch(e){} setTimeout(function(){ try{ $('vjv-input').focus(); }catch(e){} },300); };
+  function pendiente(){ try{ return window._jAcc && (Date.now()-(window._jAcc.ts||0)<60000); }catch(e){ return false; } }
+  function plano(h){ return window.viernes.textoPlano ? null : null; }
+  async function jarvisHace(t){
+    var r=null;
+    try{ r=_jAcciones(t); }catch(e){ window._jAcc=null; }
+    if(!r){ try{ r=await _jAgente(t); }catch(e){ window._jIA=false; } }
+    if(!r){ try{ r=await _jDatosIA(t); }catch(e){} }
+    if(!r){ try{ r=_jAyudaNoEntiendo(t); }catch(e){} }
+    if(r) r=String(r).replace(/^\s*🔎?\s*Ya reviso, jefe…\s*/,'').trim();
+    return r;
+  }
+  window.vjEnviar=async function(){
+    var inp=$('vjv-input'); var v=(inp.value||'').trim(); if(!v) return; inp.value='';
+    if(window._vjBusy){ $('vjv-hint').textContent='Un momento jefe, estoy respondiendo…'; return; }
+    window._vjBusy=true; txt('Ya reviso, jefe… 💅','');
+    try{
+      var t=v; try{ t=_jPreparar(v); }catch(e){}
+      var out=[];
+      if(pendiente()){ var r0=await jarvisHace(t); if(r0) out.push('🤖 Jarvis: '+r0); }
+      else{
+        var sp=window._jSplitVJ?window._jSplitVJ(t):{v:[t],j:[]};
+        if(!sp.v.length && !sp.j.length) sp={v:[t],j:[]};
+        sp.v.forEach(function(x){ try{ out.push(window.viernes.textoPlano(x)); }catch(e){} });
+        if(sp.j.length){ var r1=await jarvisHace(sp.j.join(' y ')); if(r1) out.push('🤖 Jarvis lo hizo:\n'+r1); }
+        // Viernes no entendió -> le pregunta a Jarvis
+        if(sp.v.length && !sp.j.length){
+          var rv=null; try{ rv=window.viernes.responder(sp.v.join(' y ')); }catch(e){}
+          if(rv && rv.fb){ out=[]; var r2=await jarvisHace(t);
+            if(r2 && !/^🤔 No te entend/.test(r2)) out.push('No entendí eso, le pregunté a Jarvis 🤖:\n'+r2);
+            else out.push(window.viernes.textoPlano(sp.v.join(' y '))); }
+        }
+      }
+      txt(out.join('\n\n')||'🤔 No te entendí, jefe.', '');
+      try{ window.viernes.gesto('v-sm',2200); }catch(e){}
+    }catch(e){ txt('⚠️ Algo falló, jefe: '+((e&&e.message)||'error'),''); }
+    window._vjBusy=false;
+  };
+  // Jarvis no entendió -> pregunta a Viernes
+  window._vjAyuda=function(t){
+    try{ var r=window.viernes.responder(t); if(r && !r.fb){ var x=window.viernes.textoPlano(t);
+      try{ window.viernes.reaccionar(); }catch(e){}
+      return 'No entendí eso, le pregunté a Viernes 💅:\n'+x; } }catch(e){}
+    return null;
+  };
+  var rec=null;
+  window.vjMic=function(){
+    try{ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ txt('Tu teléfono no deja usar el micrófono aquí, jefe.',''); return; }
+      var b=$('vjv-bar'); if(rec){ try{rec.stop();}catch(e){} return; }
+      rec=new SR(); rec.lang='es-CO'; rec.interimResults=false; b.classList.add('rec'); $('vjv-hint').textContent='🎙️ Te escucho, jefe…';
+      rec.onresult=function(e){ var s=e.results[0][0].transcript; $('vjv-input').value=s; };
+      rec.onend=function(){ rec=null; b.classList.remove('rec'); $('vjv-hint').textContent='Viernes · cuentas, préstamos, gastos y también órdenes'; if($('vjv-input').value.trim()) window.vjEnviar(); };
+      rec.onerror=function(){ rec=null; b.classList.remove('rec'); };
+      rec.start(); }catch(e){ rec=null; }
+  };
+})();
+</script>
 </body>
 </html>
