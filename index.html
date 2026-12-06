@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v289">
+<meta name="app-version" content="2026-12-06 v290">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v289';
+const APP_VERSION = '2026-12-06 v290';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20856,7 +20856,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 
   /* ═══════ ¿qué parte es de Viernes y cuál de Jarvis? ═══════ */
   var ORDEN=/^(metele|mete|metelo|borra|borrale|deshaz|deshacer|renueva|renovale|marca|devuelve|cambiale|pasalo|pasala|pon|ponle|ponlo|anotale|anota|ingresa|ingresale|registra|registrale|paga|pagale|cobra|cobrale|liquida|guarda|corrige|imprime|trabajemos|vuelve|llevame|abre|abreme|haz|hazme|restaura|recuerdame|recordame|el de la tienda|nota:|elimina|quita|sube|baja|muevelo|mueve|crea|nuevo cliente|agrega|agregale|saca|activa|desactiva|lleva)\b/;
-  var TEMA=/\b(meta|descuadre|descuadres|prestado|prestamos|prestamo|gasto|gastos|nuevos|nuevo|alzo|alzaron|subio|subieron|aumento|aumentaron|cuanto llevo|a quien le preste)\b/;
+  var TEMA=/\b(preste|presto|prestaron|presten|meta|descuadre|descuadres|prestado|prestamos|prestamo|gasto|gastos|nuevos|nuevo|alzo|alzaron|subio|subieron|aumento|aumentaron|cuanto llevo|a quien le preste)\b/;
   var CLIENTE=/\b(debe|saldo|cuota|telefono|direccion|nota|notas|pago|pagaron|atrasad)\b/;
   function esDeViernes(frag){
     var n=norm(frag).replace(/[¿?¡!]/g,' ').replace(/\s+/g,' ').trim(); if(!n) return false;
@@ -21214,6 +21214,9 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     if(r) r=String(r).replace(/^\s*🔎?\s*Ya reviso, jefe…\s*/,'').trim();
     return r;
   }
+  function clave(t){ try{ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|ayer|anteayer)\b/g,'#').replace(/\d+/g,'#').replace(/\s+/g,' ').trim(); }catch(e){ return t; } }
+  function aprende(t){ try{ var m=JSON.parse(localStorage.getItem('viernes_aprende')||'{}'); m[clave(t)]={n:((m[clave(t)]||{}).n||0)+1,ts:Date.now()}; localStorage.setItem('viernes_aprende',JSON.stringify(m)); }catch(e){} }
+  function sabido(t){ try{ return !!JSON.parse(localStorage.getItem('viernes_aprende')||'{}')[clave(t)]; }catch(e){ return false; } }
   window.vjEnviar=async function(){
     var inp=$('vjv-input'); var v=(inp.value||'').trim(); if(!v) return; inp.value='';
     if(window._vjBusy){ $('vjv-hint').textContent='Un momento jefe, estoy respondiendo…'; return; }
@@ -21227,12 +21230,17 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
         if(!sp.v.length && !sp.j.length) sp={v:[t],j:[]};
         sp.v.forEach(function(x){ try{ out.push(window.viernes.textoPlano(x)); }catch(e){} });
         if(sp.j.length){ var r1=await jarvisHace(sp.j.join(' y ')); if(r1) out.push('🤖 Jarvis lo hizo:\n'+r1); }
-        // Viernes no entendió -> le pregunta a Jarvis
+        // Viernes no entendió -> le pregunta a Jarvis (y aprende)
         if(sp.v.length && !sp.j.length){
           var rv=null; try{ rv=window.viernes.responder(sp.v.join(' y ')); }catch(e){}
           if(rv && rv.fb){ out=[]; var r2=await jarvisHace(t);
-            if(r2 && !/^🤔 No te entend/.test(r2)) out.push('No entendí eso, le pregunté a Jarvis 🤖:\n'+r2);
-            else out.push(window.viernes.textoPlano(sp.v.join(' y '))); }
+            if(r2 && !/^🤔/.test(r2)){ var ya=sabido(t); aprende(t); out.push(ya?'Eso ya lo aprendí: lo resuelve Jarvis 🤖:\n'+r2:'Eso no lo sabía, jefe. Le pregunté a Jarvis 🤖 y me ayudó:\n'+r2+'\n\n📚 Ya lo aprendí: la próxima vez me lo sé.'); }
+            else out.push('🤔 Ni Jarvis ni yo entendimos eso, jefe. Dímelo de otra forma, por ejemplo: "cuánto presté el jueves", "gastos del martes" o "descuadre del lunes".'); }
+        }
+        // Jarvis no entendió una parte -> se la paso a Viernes
+        else if(sp.j.length && out.length===0 || (out.length && /^🤖 Jarvis lo hizo:\n🤔/.test(out[out.length-1]))){
+          var rr=null; try{ rr=window.viernes.responder(t); }catch(e){}
+          if(rr && !rr.fb){ out=[window.viernes.textoPlano(t)]; }
         }
       }
       txt(out.join('\n\n')||'🤔 No te entendí, jefe.', '');
