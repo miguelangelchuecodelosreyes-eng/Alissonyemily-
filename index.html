@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v283">
+<meta name="app-version" content="2026-12-06 v285">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v283';
+const APP_VERSION = '2026-12-06 v285';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20192,6 +20192,29 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 @keyframes jv-z{from{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}to{opacity:0;transform:translate(18px,-40px) scale(1.3)}}
 #pleno-fab .jface .jf-hr{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .15s}
 #pleno-fab .jface .jf-tg{opacity:0;transition:opacity .15s}
+#pleno-fab .jface .jf-br,#pleno-fab .jface .jf-fr,#pleno-fab .jface .jf-ts,#pleno-fab .jface .jf-st,#pleno-fab .jface .jf-dl,#pleno-fab .jface .jf-gl{opacity:0;transition:opacity .15s}
+#pleno-fab .jface.jv-angry .jf-br{opacity:1}
+#pleno-fab .jface.jv-angry .jf-m1,#pleno-fab .jface.jv-sad .jf-m1,#pleno-fab .jface.jv-cry .jf-m1{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-angry .jf-fr,#pleno-fab .jface.jv-sad .jf-fr,#pleno-fab .jface.jv-cry .jf-fr{opacity:1}
+#pleno-fab .jface.jv-angry .jf-eye{animation:none!important;transform:scaleY(.7)}
+#pleno-fab .jface.jv-sad .jf-eye,#pleno-fab .jface.jv-cry .jf-eye{animation:none!important;transform:scaleY(.85)}
+#pleno-fab .jface.jv-cry .jf-ts{opacity:1;animation:jv-tear .7s ease-in infinite}
+#pleno-fab .jface.jv-cry .jf-fr{animation:jv-tem .15s linear infinite alternate}
+@keyframes jv-tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(16px);opacity:0}}
+@keyframes jv-tem{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+#pleno-fab .jface.jv-star .jf-st,#pleno-fab .jface.jv-money .jf-dl{opacity:1;animation:jv-lat .6s ease-in-out infinite}
+#pleno-fab .jface.jv-star .jf-pup,#pleno-fab .jface.jv-money .jf-pup{opacity:0}
+#pleno-fab .jface.jv-star .jf-m1,#pleno-fab .jface.jv-money .jf-m1{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-star .jf-m2,#pleno-fab .jface.jv-money .jf-m2{animation:none!important;opacity:1!important}
+#pleno-fab .jface.jv-cool .jf-gl{opacity:1}
+#pleno-fab .jface.jv-cool .jf-m1{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-cool .jf-m2{animation:none!important;opacity:1!important}
+#pleno-fab .jface.jv-scared .jf-eye{animation:none!important;transform:scale(1.25)}
+#pleno-fab .jface.jv-scared .jf-pup{transform:scale(.6)!important;transform-box:fill-box;transform-origin:center}
+#pleno-fab .jface.jv-scared .jf-m1{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-scared .jf-fr{opacity:1;animation:jv-tem .1s linear infinite alternate}
+#pleno-fab .jface.jv-scared{animation:jv-tem .08s linear infinite alternate}
+.jv-globo{max-width:230px;white-space:normal!important;text-align:center}
 #pleno-fab .jface.jv-heart .jf-hr{opacity:1;animation:jv-lat .5s ease-in-out infinite}
 #pleno-fab .jface.jv-heart .jf-pup{opacity:0}
 #pleno-fab .jface.jv-heart .jf-eye{animation:none!important}
@@ -20247,6 +20270,19 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
       eyes.forEach(function(g,i){ var h=document.createElementNS(NS,'path'); h.setAttribute('class','jf-hr'); h.setAttribute('d','M0 7 C-14 -3 -9 -15 0 -8 C9 -15 14 -3 0 7Z'); h.setAttribute('fill','#ff2d6f'); h.setAttribute('transform','translate('+(i?18:-18)+' -3)'); g.appendChild(h); });
       var tg=document.createElementNS(NS,'path'); tg.setAttribute('class','jf-tg'); tg.setAttribute('d','M-7 30 Q0 50 7 30Z'); tg.setAttribute('fill','#ff5c8a'); tg.setAttribute('stroke','#c2185b'); tg.setAttribute('stroke-width','1'); face.appendChild(tg);
     }
+    if(!svg.querySelector('.jf-br')){
+      function mk(t,at,cl){ var e=document.createElementNS(NS,t); for(var k in at) e.setAttribute(k,at[k]); e.setAttribute('class',cl); face.appendChild(e); return e; }
+      mk('path',{d:'M-30 -24 L-8 -16',stroke:'#00e5ff','stroke-width':4,'stroke-linecap':'round',fill:'none'},'jf-br');
+      mk('path',{d:'M30 -24 L8 -16',stroke:'#00e5ff','stroke-width':4,'stroke-linecap':'round',fill:'none'},'jf-br');
+      mk('path',{d:'M-14 34 Q0 22 14 34',stroke:'#00e5ff','stroke-width':3.2,'stroke-linecap':'round',fill:'none'},'jf-fr');
+      mk('path',{d:'M-24 6 Q-27 14 -24 16 Q-21 14 -24 6Z',fill:'#7dd3fc',stroke:'#0284c7','stroke-width':1},'jf-ts');
+      mk('path',{d:'M24 6 Q21 14 24 16 Q27 14 24 6Z',fill:'#7dd3fc',stroke:'#0284c7','stroke-width':1},'jf-ts');
+      var t1=mk('text',{x:-18,y:2,'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#f5b800'},'jf-st'); t1.textContent='★';
+      var t2=mk('text',{x:18,y:2,'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#f5b800'},'jf-st'); t2.textContent='★';
+      var d1=mk('text',{x:-18,y:3,'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#16a34a'},'jf-dl'); d1.textContent='$';
+      var d2=mk('text',{x:18,y:3,'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#16a34a'},'jf-dl'); d2.textContent='$';
+      var g=mk('g',{},'jf-gl'); g.innerHTML='<rect x="-31" y="-12" width="27" height="16" rx="5" fill="#0b0b12" stroke="#00e5ff" stroke-width="1.5"/><rect x="4" y="-12" width="27" height="16" rx="5" fill="#0b0b12" stroke="#00e5ff" stroke-width="1.5"/><path d="M-4 -6 L4 -6" stroke="#00e5ff" stroke-width="2"/><path d="M-27 -9 L-20 -9 M8 -9 L15 -9" stroke="#fff" stroke-width="1.5" opacity=".7"/>';
+    }
     svg.__jvListo=true; return true;
   }
 
@@ -20295,7 +20331,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var bw=b.offsetWidth, bh=b.offsetHeight;
     b.style.left=Math.max(8,Math.min(vw-bw-8,c.x-bw/2))+'px';
     b.style.top=(c.r.top>bh+20 ? c.r.top-bh-8 : c.r.bottom+8)+'px';
-    setTimeout(function(){ b.remove(); },3100);
+    var _lg=(texto||'').length>36; if(_lg) b.style.animationDuration='6s'; setTimeout(function(){ b.remove(); },_lg?6200:3100);
   }
   function saludar(texto){
     if(!preparar()||!libre()) return;
@@ -20310,8 +20346,14 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     setTimeout(saltar,250);
   }
   function textoSaludo(){
-    var h=new Date().getHours();
-    return h<12?'¡Buenos días, jefe! ☀️':(h<19?'¡Buenas tardes, jefe!':'¡Buenas noches, jefe! 🌙');
+    var h=new Date().getHours(), hoy=new Date().toDateString(), ult=0, ultDia='';
+    try{ ult=+localStorage.getItem('jrv_ult_abrir')||0; ultDia=localStorage.getItem('jrv_bend_dia')||''; localStorage.setItem('jrv_ult_abrir',String(Date.now())); }catch(e){}
+    var gap=ult?Date.now()-ult:0;
+    if(h<11 && ultDia!==hoy){ try{ localStorage.setItem('jrv_bend_dia',hoy); }catch(e){} return 'Hoy sea un día lleno de bendiciones para ti y te vaya muy bien 🙏'; }
+    var L = gap>6*3600000
+      ? ['¡Se había tardado mucho! 🥺','Pensé que me había olvidado 😢','¿Ya se olvidó de mí, jefe? 😔','¡Por fin volvió, jefe! 🎉','¡Cuánto tiempo, jefe! Ya lo extrañaba 💙','¿Y esa demora? Casi me duermo 😴']
+      : ['¡Hola, jefe! Si me necesitas, me dices 👋','¡Aquí estoy, jefe! 💪','¡Listo para trabajar, jefe!','¡Qué bueno verlo, jefe! 😄','¡A cobrar con toda, jefe! 🤑','¡Hoy sí cobramos todo! 🔥','¿Me extrañó, jefe? 😏'];
+    return L[Math.floor(Math.random()*L.length)];
   }
 
   /* ── dormir / despertar ── */
@@ -20381,6 +20423,75 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function negar(){ cuerpo([{translate:'0px 0px'},{translate:'-8px 0px'},{translate:'8px 0px'},{translate:'-8px 0px'},{translate:'8px 0px'},{translate:'0px 0px'}],{duration:900,easing:'ease-in-out'}); }
   function pensar(){ mirar(-.8,-.9); lookUntil=Date.now()+2600; globo(['Hmm… 🤔','Déjame pensar…','¿Quién me debe hoy? 🧐'][Math.floor(Math.random()*3)]); setTimeout(function(){ mirar(.8,-.8); },1300); }
   function bostezar(){ clase('jv-o',1600); mirar(0,-.4); lookUntil=Date.now()+1700; setTimeout(function(){ sonreir(1200); },1700); }
+  function enojado(){ clase('jv-angry',2200); cuerpo([{translate:'0px 0px'},{translate:'-4px 0px'},{translate:'4px 0px'},{translate:'-4px 0px'},{translate:'0px 0px'}],{duration:500,iterations:3}); globo(['¡Quién no pagó! 😠','¡Hay que cobrar, jefe!'][Math.floor(Math.random()*2)]); }
+  function triste(){ clase('jv-sad',2400); mirar(0,.7); lookUntil=Date.now()+2400; globo('Hoy no han pagado… 🥺'); }
+  function llorar(){ clase('jv-cry',2600); mirar(0,.5); lookUntil=Date.now()+2600; particulas(['💧'],3); }
+  function estrellas(){ clase('jv-star',2400); particulas(['⭐','✨','🌟'],5); }
+  function dinero(){ clase('jv-money',2600); particulas(['💰','💵','🤑'],5); globo('¡A cobrar, jefe! 🤑'); }
+  function cool(){ clase('jv-cool',2800); cuerpo([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:1400,easing:'ease-in-out'}); globo('Yo siempre al día 😎'); }
+  function susto(){ clase('jv-scared',1800); mirar(0,0); particulas(['😱'],1); }
+  function beso(){ clase('jv-o',900); mirar(0,0); setTimeout(function(){ particulas(['😘','❤️','💋'],4); sonreir(1400); },700); }
+  function confeti(cx,cy){
+    var C=['#ff2bd6','#00e5ff','#ffd400','#22d36b','#ff8a00','#a78bfa','#ff4d4d'];
+    for(var i=0;i<34;i++){
+      var d=document.createElement('div'), w=5+Math.random()*5;
+      d.style.cssText='position:fixed;z-index:8004;pointer-events:none;left:'+cx+'px;top:'+cy+'px;width:'+w+'px;height:'+(w*1.6)+'px;background:'+C[i%C.length]+';border-radius:2px';
+      document.body.appendChild(d);
+      var dx=rnd(-150,150), dy=rnd(-170,-40), rot=rnd(-540,540);
+      try{ d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx*.7+'px,'+dy+'px) rotate('+rot*.5+'deg)',opacity:1,offset:.4},{transform:'translate('+dx+'px,'+(dy+260)+'px) rotate('+rot+'deg)',opacity:0}],{duration:1700+rnd(0,500),easing:'ease-out'}); }catch(e){}
+      setTimeout(function(x){ return function(){ x.remove(); }; }(d),2300);
+    }
+  }
+  function explotar(){
+    if(busy||RM||!libre()) return; busy=true; despertar(true);
+    var c=centro();
+    var a=cuerpo([{scale:'1 1',opacity:1},{scale:'1.5 1.5',opacity:1,offset:.25},{scale:'2 2',opacity:0,offset:.4},{scale:'.3 .3',opacity:0,offset:.8},{scale:'1 1',opacity:1}],{duration:2600,easing:'ease-in-out'});
+    setTimeout(function(){ confeti(c.x,c.y); particulas(['🎉','✨','💥'],4); },700);
+    setTimeout(function(){ sonreir(1500); },2000);
+    var fin=function(){ busy=false; };
+    if(a){ a.onfinish=fin; a.oncancel=fin; } else fin();
+  }
+  function desaparecer(){
+    if(busy||RM||!libre()) return; busy=true; despertar(true);
+    var r=fab.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight;
+    var x=Math.round(rnd(10,vw-r.width-10)-r.left), y=Math.round(rnd(70,vh-r.height-90)-r.top);
+    var a=cuerpo([{translate:'0px 0px',opacity:1,scale:'1 1'},{translate:'0px 0px',opacity:0,scale:'.2 .2',offset:.15},{translate:x+'px '+y+'px',opacity:0,scale:'.2 .2',offset:.3},{translate:x+'px '+y+'px',opacity:1,scale:'1.15 1.15',offset:.42},{translate:x+'px '+y+'px',opacity:1,scale:'1 1',offset:.7},{translate:x+'px '+y+'px',opacity:0,scale:'.2 .2',offset:.82},{translate:'0px 0px',opacity:0,scale:'.2 .2',offset:.9},{translate:'0px 0px',opacity:1,scale:'1 1'}],{duration:5200,easing:'ease-in-out'});
+    setTimeout(function(){ particulas(['✨'],3); mirar(rnd(-1,1),rnd(-1,1)); sonreir(1600); },1700);
+    var fin=function(){ busy=false; };
+    if(a){ a.onfinish=fin; a.oncancel=fin; } else fin();
+  }
+  function colores(){
+    if(RM) return; busy=true;
+    var a=cuerpo([{filter:'hue-rotate(0deg) saturate(1)'},{filter:'hue-rotate(120deg) saturate(1.6)',offset:.25},{filter:'hue-rotate(240deg) saturate(1.6)',offset:.5},{filter:'hue-rotate(330deg) saturate(1.6)',offset:.75},{filter:'hue-rotate(360deg) saturate(1)'}],{duration:4200,easing:'ease-in-out'});
+    sonreir(2500); particulas(['🌈','✨'],3);
+    var fin=function(){ busy=false; };
+    if(a){ a.onfinish=fin; a.oncancel=fin; } else fin();
+  }
+  function forma(){
+    if(RM) return; busy=true;
+    var F=[['1.7 .6','0deg'],['.6 1.7','0deg'],['2 2','0deg'],['.5 .5','0deg'],['1 1','180deg'],['1.4 1.4','90deg']], f=F[Math.floor(Math.random()*F.length)];
+    var a=cuerpo([{scale:'1 1',rotate:'0deg'},{scale:f[0],rotate:f[1],offset:.25},{scale:f[0],rotate:f[1],offset:.7},{scale:'1 1',rotate:'0deg'}],{duration:3600,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    clase('jv-wide',900); setTimeout(function(){ sonreir(1500); },2600);
+    var fin=function(){ busy=false; };
+    if(a){ a.onfinish=fin; a.oncancel=fin; } else fin();
+  }
+  function saltarin(){
+    if(busy||RM||!libre()) return; busy=true; despertar(true);
+    var r=fab.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight, n=4+Math.floor(Math.random()*3);
+    var kf=[{translate:'0px 0px',scale:'1 1',easing:'ease-out'}], px=0, py=0, tot=n+1;
+    for(var i=1;i<=n+1;i++){
+      var nx=i===n+1?0:Math.round(rnd(10,vw-r.width-10)-r.left), ny=i===n+1?0:Math.round(rnd(80,vh-r.height-100)-r.top);
+      kf.push({translate:Math.round((px+nx)/2)+'px '+(Math.round((py+ny)/2)-50)+'px',scale:'.94 1.08',offset:(i-.5)/tot,easing:'ease-in'});
+      kf.push({translate:nx+'px '+ny+'px',scale:'1.1 .9',offset:i/tot,easing:'ease-out'});
+      px=nx; py=ny;
+    }
+    var a=cuerpo(kf,{duration:tot*750});
+    sonreir(tot*750); lookUntil=Date.now()+tot*750;
+    var fin=function(){ busy=false; mirar(0,0); };
+    if(a){ a.onfinish=fin; a.oncancel=fin; } else fin();
+  }
+  function risaLlorando(){ clase('jv-cry',2400); clase('jv-smile',2400); particulas(['😂','💧'],4); cuerpo([{rotate:'0deg'},{rotate:'-8deg'},{rotate:'8deg'},{rotate:'-8deg'},{rotate:'0deg'}],{duration:900,iterations:2}); }
+  function holaJefe(){ saludar('¡Hola, jefe! Si me necesitas, me dices 👋'); }
   function hablar(){ var F=['¡Aquí estoy, jefe!','¿Cobramos? 💪','¡Vamos con toda!','Te cuido la cartera 👀','¡Qué buen día para cobrar!','¿Ya pasaste por todos?','¡Eso, jefe! 🔥','No se me pierde ni un peso 💰','¡Hola de nuevo!']; globo(F[Math.floor(Math.random()*F.length)]); sonreir(2200); }
   function asomarse(){
     if(busy||RM||!vivoOn()||!libre()) return; despertar(true);
@@ -20394,7 +20505,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   }
 
   /* ── acciones al azar mientras está quieto ── */
-  var ACC=[[sonreir,3],[guinar,2],[mirarTodo,3],[saltar,2],[girar,1],[menear,2],[function(){ particulas(['✨','💙','⭐'],4); sonreir(1200); },1],[function(){ saludar(pickFrase()); },1],[pasear,6],[asomarse,2],[corazones,2],[mareado,1],[lengua,2],[bizco,2],[asentir,2],[negar,1],[pensar,2],[bostezar,1],[hablar,2]];
+  var ACC=[[sonreir,3],[guinar,2],[mirarTodo,3],[saltar,2],[girar,1],[menear,2],[function(){ particulas(['✨','💙','⭐'],4); sonreir(1200); },1],[function(){ saludar(pickFrase()); },1],[pasear,6],[asomarse,2],[corazones,2],[mareado,1],[lengua,2],[bizco,2],[asentir,2],[negar,1],[pensar,2],[bostezar,1],[hablar,2],[saltarin,4],[explotar,2],[desaparecer,3],[colores,2],[forma,3],[risaLlorando,1],[enojado,1],[triste,1],[llorar,1],[estrellas,2],[dinero,2],[cool,2],[susto,1],[beso,2]];
   function pickFrase(){ var F=['¡Aquí estoy, jefe!','¿Cobramos? 💪','¡Vamos con toda!','Te estoy cuidando la cartera 👀','¡Hola de nuevo!']; return F[Math.floor(Math.random()*F.length)]; }
   function accion(){
     try{
@@ -20489,6 +20600,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   /* apagar/encender los paseos: orbeVivo(false) / orbeVivo(true) */
   window.orbeVivo=function(on){ try{ localStorage.setItem('jrv_orbe_vivo',on===false?'0':'1'); }catch(e){} if(on===false&&anim){ try{ anim.cancel(); }catch(e){} } return on!==false; };
   window.orbeSaludar=function(t){ saludar(t); };
+  window._jvExtra={saltarin:saltarin,explotar:explotar,desaparecer:desaparecer,colores:colores,forma:forma,risa:risaLlorando,confeti:confeti};
   window.orbePasear=function(){ ultPaseo=0; pasear(); };
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(iniciar,400); });
