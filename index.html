@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v282">
+<meta name="app-version" content="2026-12-06 v283">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1335,7 +1335,7 @@ body.nv-on #nav-v273 button.s{background:rgba(255,213,79,.18);border-radius:12px
 #nav-v273 #nav-mas{font-size:12px!important}
 body:not(.nv-on) #gastos-semana-label,body:not(.nv-on) #pap-semana{background:#fff!important}
 body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.nv-on) #pap-sec button[onclick*="papNav"]{background:#fff!important}
-#nav-v273 #nav-mas i{display:block!important;font-size:24px!important;line-height:.8;font-weight:900}
+#nav-v273 #nav-mas i{display:block!important;font-size:36px!important;line-height:.6;font-weight:900;padding-bottom:8px}
 #nav-v273 #nav-mas{gap:0}
 </style>
 
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v282';
+const APP_VERSION = '2026-12-06 v283';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20041,7 +20041,6 @@ body.nav-on #lupa-fab{bottom:74px!important;left:calc(50% - 64px)!important;righ
 body.nav-on #pleno-fab{bottom:70px!important;left:calc(50% - 4px)!important;right:auto!important}
 #cl-fab{display:none!important}
 body.nav-on #cl-menu{z-index:99000!important;left:auto!important;right:8px!important;bottom:70px!important;width:230px!important;max-height:60vh;overflow-y:auto}
-body:not(.nav-cl) #cl-menu button:not(.aj){display:none!important}
 body.nav-on #nav-mas i{font-size:24px;font-weight:900}
 body.nav-on #nv-regalos{bottom:62px!important}
 body.nav-on #toast{bottom:max(150px,env(safe-area-inset-bottom) + 130px)!important}
@@ -20058,7 +20057,7 @@ body.nv-on #nav-v273 button.s::before{background:#ef4444}
  <button data-p="prestamos"><i>💸</i>Préstamos</button>
  <button data-p="cuentas"><i>💰</i>Cuentas</button>
  <button data-p="gastos"><i>🧾</i>Gasto</button>
- <button data-m="1" id="nav-mas"><i>⋯</i>Más</button>
+ <button data-m="1" id="nav-mas" aria-label="Más opciones"><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><circle cx="5" cy="7" r="3.6" fill="currentColor"/><circle cx="17" cy="7" r="3.6" fill="currentColor"/><circle cx="29" cy="7" r="3.6" fill="currentColor"/></svg></button>
 </div>
 <script id="nav-v273-js">
 (function(){
@@ -20191,6 +20190,17 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 @keyframes jv-float{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-64px) scale(1.25)}}
 .jv-zzz{position:fixed;z-index:8003;pointer-events:none;font:900 14px/1 system-ui,sans-serif;color:#67e8f9;text-shadow:0 0 6px #00e5ff;animation:jv-z 2.2s ease-out forwards}
 @keyframes jv-z{from{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}to{opacity:0;transform:translate(18px,-40px) scale(1.3)}}
+#pleno-fab .jface .jf-hr{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .15s}
+#pleno-fab .jface .jf-tg{opacity:0;transition:opacity .15s}
+#pleno-fab .jface.jv-heart .jf-hr{opacity:1;animation:jv-lat .5s ease-in-out infinite}
+#pleno-fab .jface.jv-heart .jf-pup{opacity:0}
+#pleno-fab .jface.jv-heart .jf-eye{animation:none!important}
+@keyframes jv-lat{0%,100%{scale:1}50%{scale:1.3}}
+#pleno-fab .jface.jv-tongue .jf-m1{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-tongue .jf-m2{animation:none!important;opacity:1!important}
+#pleno-fab .jface.jv-tongue .jf-tg{opacity:1}
+#pleno-fab .jface.jv-diz .jf-pup{animation:jv-diz .6s linear infinite}
+@keyframes jv-diz{0%{transform:translate(5px,0)}25%{transform:translate(0,5px)}50%{transform:translate(-5px,0)}75%{transform:translate(0,-5px)}100%{transform:translate(5px,0)}}
 </style>
 <script>
 (function(){
@@ -20232,6 +20242,10 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
       mo.setAttribute('class','jf-mo'); mo.setAttribute('cx','0'); mo.setAttribute('cy','28'); mo.setAttribute('rx','6'); mo.setAttribute('ry','6.5');
       mo.setAttribute('fill','#003a4a'); mo.setAttribute('stroke','#00e5ff'); mo.setAttribute('stroke-width','2.4');
       face.appendChild(mo);
+    }
+    if(!svg.querySelector('.jf-hr')){
+      eyes.forEach(function(g,i){ var h=document.createElementNS(NS,'path'); h.setAttribute('class','jf-hr'); h.setAttribute('d','M0 7 C-14 -3 -9 -15 0 -8 C9 -15 14 -3 0 7Z'); h.setAttribute('fill','#ff2d6f'); h.setAttribute('transform','translate('+(i?18:-18)+' -3)'); g.appendChild(h); });
+      var tg=document.createElementNS(NS,'path'); tg.setAttribute('class','jf-tg'); tg.setAttribute('d','M-7 30 Q0 50 7 30Z'); tg.setAttribute('fill','#ff5c8a'); tg.setAttribute('stroke','#c2185b'); tg.setAttribute('stroke-width','1'); face.appendChild(tg);
     }
     svg.__jvListo=true; return true;
   }
@@ -20358,19 +20372,40 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     if(b){ b.onfinish=fin; b.oncancel=fin; } else fin();
   }
 
+  /* ── gestos nuevos ── */
+  function corazones(){ clase('jv-heart',2600); sonreir(2600); particulas(['❤️','💖','💕'],5); }
+  function mareado(){ clase('jv-diz',2200); cuerpo([{rotate:'0deg'},{rotate:'-12deg'},{rotate:'12deg'},{rotate:'-8deg'},{rotate:'8deg'},{rotate:'0deg'}],{duration:2200,easing:'ease-in-out'}); particulas(['💫','⭐'],4); }
+  function lengua(){ clase('jv-tongue',1900); cuerpo([{rotate:'0deg'},{rotate:'8deg'},{rotate:'-8deg'},{rotate:'0deg'}],{duration:1200,easing:'ease-in-out'}); }
+  function bizco(){ clase('jv-fast',1800); pups[0]&&(pups[0].style.transform='translate(4px,1px)'); pups[1]&&(pups[1].style.transform='translate(-4px,1px)'); lookUntil=Date.now()+1900; setTimeout(function(){ if(!busy) mirar(0,0); },1800); }
+  function asentir(){ cuerpo([{translate:'0px 0px'},{translate:'0px 7px'},{translate:'0px -5px'},{translate:'0px 7px'},{translate:'0px 0px'}],{duration:900,easing:'ease-in-out'}); sonreir(1000); }
+  function negar(){ cuerpo([{translate:'0px 0px'},{translate:'-8px 0px'},{translate:'8px 0px'},{translate:'-8px 0px'},{translate:'8px 0px'},{translate:'0px 0px'}],{duration:900,easing:'ease-in-out'}); }
+  function pensar(){ mirar(-.8,-.9); lookUntil=Date.now()+2600; globo(['Hmm… 🤔','Déjame pensar…','¿Quién me debe hoy? 🧐'][Math.floor(Math.random()*3)]); setTimeout(function(){ mirar(.8,-.8); },1300); }
+  function bostezar(){ clase('jv-o',1600); mirar(0,-.4); lookUntil=Date.now()+1700; setTimeout(function(){ sonreir(1200); },1700); }
+  function hablar(){ var F=['¡Aquí estoy, jefe!','¿Cobramos? 💪','¡Vamos con toda!','Te cuido la cartera 👀','¡Qué buen día para cobrar!','¿Ya pasaste por todos?','¡Eso, jefe! 🔥','No se me pierde ni un peso 💰','¡Hola de nuevo!']; globo(F[Math.floor(Math.random()*F.length)]); sonreir(2200); }
+  function asomarse(){
+    if(busy||RM||!vivoOn()||!libre()) return; despertar(true);
+    var r=fab.getBoundingClientRect(), vw=window.innerWidth, der=Math.random()<.5;
+    var tx=Math.round(der?(vw-r.left-r.width*.45):(-r.left-r.width*.55)), ty=Math.round(rnd(-130,130));
+    anim=cuerpo([{translate:'0px 0px'},{translate:tx+'px '+ty+'px',offset:.3},{translate:tx+'px '+ty+'px',offset:.72},{translate:'0px 0px'}],{duration:5200,easing:'ease-in-out'});
+    if(!anim) return; busy=true; ultPaseo=Date.now(); mirar(der?-1:1,0); lookUntil=Date.now()+5200;
+    setTimeout(function(){ if(busy) guinar(); },2300);
+    var fin=function(){ busy=false; anim=null; lookUntil=0; mirar(0,0); };
+    anim.onfinish=fin; anim.oncancel=fin;
+  }
+
   /* ── acciones al azar mientras está quieto ── */
-  var ACC=[[sonreir,3],[guinar,2],[mirarTodo,3],[saltar,2],[girar,1],[menear,2],[function(){ particulas(['✨','💙','⭐'],4); sonreir(1200); },1],[function(){ saludar(pickFrase()); },1],[pasear,3]];
+  var ACC=[[sonreir,3],[guinar,2],[mirarTodo,3],[saltar,2],[girar,1],[menear,2],[function(){ particulas(['✨','💙','⭐'],4); sonreir(1200); },1],[function(){ saludar(pickFrase()); },1],[pasear,6],[asomarse,2],[corazones,2],[mareado,1],[lengua,2],[bizco,2],[asentir,2],[negar,1],[pensar,2],[bostezar,1],[hablar,2]];
   function pickFrase(){ var F=['¡Aquí estoy, jefe!','¿Cobramos? 💪','¡Vamos con toda!','Te estoy cuidando la cartera 👀','¡Hola de nuevo!']; return F[Math.floor(Math.random()*F.length)]; }
   function accion(){
     try{
       if(vivoOn() && !busy && !sleeping && libre() && Date.now()-lastUser>2500){
-        var tot=0, lista=ACC.filter(function(a){ return a[0]!==pasear || Date.now()-ultPaseo>35000; });
+        var tot=0, lista=ACC.filter(function(a){ return a[0]!==pasear || Date.now()-ultPaseo>7000; });
         lista.forEach(function(a){ tot+=a[1]; });
         var x=Math.random()*tot;
         for(var i=0;i<lista.length;i++){ x-=lista[i][1]; if(x<=0){ lista[i][0](); break; } }
       }
     }catch(e){}
-    setTimeout(accion, rnd(7000,15000));
+    setTimeout(accion, rnd(2200,5000));
   }
   function miradaLibre(){
     try{
@@ -20442,7 +20477,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     });
     setInterval(tic,180);
     setTimeout(miradaLibre,1500);
-    setTimeout(accion,9000);
+    setTimeout(accion,4000);
     /* saludo con la mano cada vez que abre el sistema */
     var intentos=0;
     (function esperar(){
