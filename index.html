@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v279">
+<meta name="app-version" content="2026-12-06 v281">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1320,9 +1320,9 @@ button[onclick="exportarDatos()"]{
 </style>
 
 <style id="fondo-v279">
-body:not(.nv-on){background:#050b1c!important}
-body:not(.nv-on)::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(5,11,28,.45),rgba(5,11,28,.45)),var(--circ) center/cover no-repeat,#050b1c}
-body:not(.nv-on) #app,body:not(.nv-on) .pantalla{background:transparent!important;position:relative;z-index:1}
+body{background:#050b1c!important}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(5,11,28,.45),rgba(5,11,28,.45)),var(--circ) center/cover no-repeat,#050b1c}
+body #app,body .pantalla{background:transparent!important;position:relative;z-index:1}
 body:not(.nv-on) .pantalla > .sec-titulo,body:not(.nv-on) #pantalla-clientes h2{color:#fff!important}
 #nav-v273 button i{display:none!important}
 #nav-v273 button{font-size:12px!important;font-weight:900!important}
@@ -1331,10 +1331,25 @@ body:not(.nv-on) #nav-v273 button{color:#d6f5ff}
 body:not(.nv-on) #nav-v273 button.s{color:#001;background:#00e5ff;border-radius:12px;box-shadow:0 0 10px #00e5ff;margin:7px 3px}
 body:not(.nv-on) #nav-v273 button.s::before{display:none}
 body.nv-on #nav-v273 button.s{background:rgba(255,213,79,.18);border-radius:12px;margin:7px 3px}
-body:not(.nv-on) .clientes-titulo,body:not(.nv-on) .pantalla > .section-title{color:#fff!important}
+.clientes-titulo,.pantalla > .section-title{color:#fff!important}
 #nav-v273 #nav-mas{font-size:12px!important}
 body:not(.nv-on) #gastos-semana-label,body:not(.nv-on) #pap-semana{background:#fff!important}
 body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.nv-on) #pap-sec button[onclick*="papNav"]{background:#fff!important}
+#nav-v273 #nav-mas i{display:block!important;font-size:24px!important;line-height:.8;font-weight:900}
+#nav-v273 #nav-mas{gap:0}
+</style>
+
+<style id="jarvis-cara-v280">
+#pleno-fab .pfo,#pleno-fab .pfo-tw,#pleno-fab .pfab-label{display:none!important}
+#pleno-fab .jface{position:absolute;left:6px;top:0;width:72px;height:64px;overflow:visible;filter:drop-shadow(0 0 5px #00e5ff) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none}
+#pleno-fab .pfab-monto{position:absolute!important;left:0;right:0;bottom:0;margin:0 auto!important;text-align:center;font-size:12px!important}
+.jf-eye{animation:jf-blink 4.6s infinite}
+.jf-eye:nth-of-type(2){animation-delay:0s}
+@keyframes jf-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.jf-m2{opacity:0;animation:jf-sm 11s infinite}
+.jf-m1{animation:jf-sm1 11s infinite}
+@keyframes jf-sm{0%,80%{opacity:0}84%,92%{opacity:1}96%,100%{opacity:0}}
+@keyframes jf-sm1{0%,80%{opacity:1}84%,92%{opacity:0}96%,100%{opacity:1}}
 </style>
 </head>
 <body class="panel-manual-oculto">
@@ -6334,7 +6349,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v279';
+const APP_VERSION = '2026-12-06 v280';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -15455,7 +15470,11 @@ window.orbIANuevoChat = orbIANuevoChat;
 <!-- ══ ORBE TECNOLÓGICO IA — PLENO ══ -->
 <div id="pleno-fab" onclick="abrirOrbeIA()">
   <div class="pfab-burbuja" id="pfab-burbuja">
-    <div class="pfab-shine"></div>
+    <div class="pfab-shine"></div><svg class="jface" viewBox="-40 -30 80 70" aria-hidden="true"><g class="jf-g">
+<g class="jf-eye" style="transform-origin:-18px -4px"><ellipse cx="-18" cy="-4" rx="11" ry="14" fill="#eaffff" stroke="#00b8d9" stroke-width="1.5"/><circle cx="-18" cy="-2" r="6" fill="#003a4a"/><circle cx="-20.5" cy="-5" r="2" fill="#fff"/></g>
+<g class="jf-eye" style="transform-origin:18px -4px"><ellipse cx="18" cy="-4" rx="11" ry="14" fill="#eaffff" stroke="#00b8d9" stroke-width="1.5"/><circle cx="18" cy="-2" r="6" fill="#003a4a"/><circle cx="15.5" cy="-5" r="2" fill="#fff"/></g>
+<path class="jf-m1" d="M-12 26 Q0 31 12 26" fill="none" stroke="#00e5ff" stroke-width="3.2" stroke-linecap="round"/>
+<path class="jf-m2" d="M-20 22 Q0 44 20 22 Q0 29 -20 22Z" fill="#fff" stroke="#00b8d9" stroke-width="2" stroke-linejoin="round"/></g></svg>
     <svg class="pfo pfo1" viewBox="0 0 140 140" aria-hidden="true"><g fill="none" stroke="#ffb300"><ellipse cx="70" cy="70" rx="64" ry="64" stroke-width="1" stroke-dasharray="2 5" opacity=".9"/><ellipse cx="70" cy="70" rx="62" ry="22" stroke-width="1.8" transform="rotate(20 70 70)"/><ellipse cx="70" cy="70" rx="62" ry="34" stroke-width="1.2" stroke-dasharray="14 5 2 5" transform="rotate(75 70 70)"/><ellipse cx="70" cy="70" rx="58" ry="46" stroke-width="1" transform="rotate(130 70 70)" opacity=".85"/></g></svg>
     <svg class="pfo pfo2" viewBox="0 0 140 140" aria-hidden="true"><g fill="none" stroke="#ffd54f"><ellipse cx="70" cy="70" rx="60" ry="14" stroke-width="2.2" stroke-dasharray="30 8 4 8" transform="rotate(-35 70 70)"/><ellipse cx="70" cy="70" rx="52" ry="40" stroke-width="1.4" stroke-dasharray="1 3" transform="rotate(50 70 70)"/><ellipse cx="70" cy="70" rx="46" ry="24" stroke-width="1.6" stroke-dasharray="22 10" transform="rotate(100 70 70)"/></g></svg>
     <svg class="pfo pfo3" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="40" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="18 70 4 40" stroke-linecap="round"/></svg>
@@ -20111,5 +20130,287 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   }
 })();
 </script>
+<!-- ══ ORBE VIVO: Jarvis mira a todos lados, pasea por la pantalla, sonríe y saluda ══ -->
+<style id="orbe-vivo-css">
+#pleno-fab .jface .jf-pup{transition:transform .38s cubic-bezier(.3,1.5,.5,1)}
+#pleno-fab .jface.jv-fast .jf-pup{transition:transform .14s ease-out}
+#pleno-fab .jface.jv-smile .jf-m1{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-smile .jf-m2{animation:none!important;opacity:1!important}
+#pleno-fab .jface.jv-smile .jf-eye{animation:none!important;transform:scaleY(.72)}
+#pleno-fab .jface .jf-mo{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .12s}
+#pleno-fab .jface.jv-o .jf-m1,#pleno-fab .jface.jv-o .jf-m2,#pleno-fab .jface.jv-talk .jf-m1,#pleno-fab .jface.jv-talk .jf-m2{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-o .jf-mo{opacity:1}
+#pleno-fab .jface.jv-talk .jf-mo{opacity:1;animation:jv-talk .2s ease-in-out infinite alternate}
+@keyframes jv-talk{from{transform:scaleY(.3)}to{transform:scaleY(1.1)}}
+#pleno-fab .jface.jv-wide .jf-eye{animation:none!important;transform:scale(1.18)}
+#pleno-fab .jface.jv-sleep .jf-eye{animation:none!important;transform:scaleY(.08)!important}
+#pleno-fab .jface.jv-sleep .jf-m1{animation:none!important;opacity:1!important}
+#pleno-fab .jface.jv-sleep .jf-m2{animation:none!important;opacity:0!important}
+#pleno-fab .jface.jv-wink .jf-eyeR{animation:jv-wink .55s ease!important}
+@keyframes jv-wink{0%,100%{transform:scaleY(1)}35%,65%{transform:scaleY(.08)}}
+.jv-mano{position:fixed;z-index:8003;font-size:28px;line-height:1;pointer-events:none;transform-origin:70% 90%;animation:jv-wave 2.8s ease-in-out forwards;filter:drop-shadow(0 0 6px #00e5ff)}
+@keyframes jv-wave{0%{opacity:0;transform:scale(.3) rotate(0)}10%{opacity:1;transform:scale(1) rotate(-12deg)}20%{transform:rotate(20deg)}30%{transform:rotate(-12deg)}40%{transform:rotate(20deg)}50%{transform:rotate(-12deg)}60%{transform:rotate(18deg)}72%{transform:rotate(-6deg)}86%{opacity:1;transform:rotate(0)}100%{opacity:0;transform:scale(.4)}}
+.jv-globo{position:fixed;z-index:8003;pointer-events:none;background:rgba(6,18,43,.95);color:#ecfeff;border:1px solid rgba(34,211,238,.75);box-shadow:0 0 12px rgba(34,211,238,.5);border-radius:14px;padding:6px 11px;font:800 12px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;animation:jv-pop 3s ease forwards}
+@keyframes jv-pop{0%{opacity:0;transform:translateY(6px) scale(.8)}10%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.jv-part{position:fixed;z-index:8003;pointer-events:none;font-size:16px;line-height:1;animation:jv-float 1.5s ease-out forwards}
+@keyframes jv-float{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-64px) scale(1.25)}}
+.jv-zzz{position:fixed;z-index:8003;pointer-events:none;font:900 14px/1 system-ui,sans-serif;color:#67e8f9;text-shadow:0 0 6px #00e5ff;animation:jv-z 2.2s ease-out forwards}
+@keyframes jv-z{from{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}to{opacity:0;transform:translate(18px,-40px) scale(1.3)}}
+</style>
+<script>
+(function(){
+  'use strict';
+  var NS='http://www.w3.org/2000/svg';
+  var RM=false; try{ RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var fab=null, svg=null, pups=[], lastUser=Date.now(), busy=false, anim=null, lookUntil=0, sleeping=false, zzzT=null, ultPaseo=0, oculto=0;
+  var medios=[];
+  function $(id){ return document.getElementById(id); }
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function vivoOn(){ try{ return localStorage.getItem('jrv_orbe_vivo')!=='0'; }catch(e){ return true; } }
+  function visible(){
+    if(!fab||!document.body.contains(fab)) return false;
+    var cs=getComputedStyle(fab); if(cs.display==='none'||cs.visibility==='hidden') return false;
+    var r=fab.getBoundingClientRect(); return r.width>0 && r.height>0;
+  }
+  function panelOpen(){
+    var b=$('jrv-bar'), o=$('orb-ia-overlay');
+    if(b && b.classList.contains('show')) return true;
+    if(o && getComputedStyle(o).display!=='none') return true;
+    return false;
+  }
+  function libre(){ return visible() && !panelOpen() && !document.hidden; }
+
+  function preparar(){
+    fab=$('pleno-fab'); if(!fab) return false;
+    svg=fab.querySelector('svg.jface'); if(!svg) return false;
+    if(svg.__jvListo) return true;
+    var face=svg.querySelector('.jf-g')||svg;
+    var eyes=[].slice.call(svg.querySelectorAll('.jf-eye'));
+    eyes.forEach(function(g,i){
+      g.classList.add(i?'jf-eyeR':'jf-eyeL');
+      var cs=[].slice.call(g.querySelectorAll('circle')); if(!cs.length) return;
+      var p=document.createElementNS(NS,'g'); p.setAttribute('class','jf-pup');
+      g.insertBefore(p,cs[0]); cs.forEach(function(c){ p.appendChild(c); }); pups.push(p);
+    });
+    if(!svg.querySelector('.jf-mo')){
+      var mo=document.createElementNS(NS,'ellipse');
+      mo.setAttribute('class','jf-mo'); mo.setAttribute('cx','0'); mo.setAttribute('cy','28'); mo.setAttribute('rx','6'); mo.setAttribute('ry','6.5');
+      mo.setAttribute('fill','#003a4a'); mo.setAttribute('stroke','#00e5ff'); mo.setAttribute('stroke-width','2.4');
+      face.appendChild(mo);
+    }
+    svg.__jvListo=true; return true;
+  }
+
+  /* ── ojos ── */
+  function mirar(x,y){
+    x=Math.max(-1,Math.min(1,x)); y=Math.max(-1,Math.min(1,y));
+    pups.forEach(function(p){ p.style.transform='translate('+(x*4.6).toFixed(2)+'px,'+(y*5.2).toFixed(2)+'px)'; });
+  }
+  function mirarPunto(cx,cy){
+    if(!svg) return; var r=svg.getBoundingClientRect();
+    var dx=cx-(r.left+r.width/2), dy=cy-(r.top+r.height/2), d=Math.hypot(dx,dy)||1, k=Math.min(1,d/110);
+    mirar(dx/d*k, dy/d*k);
+  }
+  function clase(c,ms){ if(!svg) return; svg.classList.add(c); if(ms) setTimeout(function(){ svg.classList.remove(c); },ms); }
+  function sonreir(ms){ clase('jv-smile',ms||1800); }
+  function guinar(){ clase('jv-wink',600); sonreir(1000); }
+  function sorpresa(){ clase('jv-wide',900); clase('jv-o',700); }
+  function mirarTodo(){
+    clase('jv-fast',2600);
+    var P=[[-1,0],[1,0],[0,-1],[0,1],[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8],[0,0]];
+    P.forEach(function(p,i){ setTimeout(function(){ mirar(p[0],p[1]); }, i*280); });
+    lookUntil=Date.now()+2700;
+  }
+
+  /* ── cuerpo (usa translate/rotate/scale sueltos para no chocar con el transform del CSS) ── */
+  function cuerpo(frames,opt){ if(RM||!fab||!fab.animate) return null; try{ return fab.animate(frames,opt); }catch(e){ return null; } }
+  function saltar(){ if(busy) return; cuerpo([{translate:'0px 0px',scale:'1 1'},{translate:'0px 3px',scale:'1.1 .88',offset:.18},{translate:'0px -28px',scale:'.94 1.07',offset:.5},{translate:'0px 0px',scale:'1.08 .92',offset:.84},{translate:'0px 0px',scale:'1 1'}],{duration:720,easing:'ease-out'}); }
+  function girar(){ if(busy) return; sonreir(1200); cuerpo([{rotate:'0deg'},{rotate:'360deg'}],{duration:900,easing:'cubic-bezier(.5,0,.3,1)'}); }
+  function menear(){ if(busy) return; cuerpo([{rotate:'0deg'},{rotate:'-14deg'},{rotate:'12deg'},{rotate:'-8deg'},{rotate:'5deg'},{rotate:'0deg'}],{duration:800,easing:'ease-in-out'}); }
+  function apachurrar(){ cuerpo([{scale:'1 1'},{scale:'1.15 .85'},{scale:'.95 1.06'},{scale:'1 1'}],{duration:420,easing:'ease-out'}); }
+
+  /* ── efectos ── */
+  function centro(){ var r=fab.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2, r:r}; }
+  function particulas(lista,n){
+    if(!visible()) return; var c=centro();
+    for(var i=0;i<(n||5);i++){
+      var s=document.createElement('div'); s.className='jv-part'; s.textContent=lista[i%lista.length];
+      s.style.left=(c.x-8+rnd(-14,14))+'px'; s.style.top=(c.y-10+rnd(-8,8))+'px';
+      s.style.setProperty('--dx',rnd(-40,40).toFixed(0)+'px'); s.style.animationDelay=(i*70)+'ms';
+      document.body.appendChild(s); setTimeout(function(x){ return function(){ x.remove(); }; }(s),1800);
+    }
+  }
+  function globo(texto){
+    var c=centro(), vw=window.innerWidth;
+    var b=document.createElement('div'); b.className='jv-globo'; b.textContent=texto; document.body.appendChild(b);
+    var bw=b.offsetWidth, bh=b.offsetHeight;
+    b.style.left=Math.max(8,Math.min(vw-bw-8,c.x-bw/2))+'px';
+    b.style.top=(c.r.top>bh+20 ? c.r.top-bh-8 : c.r.bottom+8)+'px';
+    setTimeout(function(){ b.remove(); },3100);
+  }
+  function saludar(texto){
+    if(!preparar()||!libre()) return;
+    despertar(true);
+    var c=centro(), vw=window.innerWidth, izq=c.x>vw/2;
+    var h=document.createElement('div'); h.className='jv-mano'; h.textContent='👋';
+    h.style.top=(c.r.top+c.r.height*.15)+'px';
+    h.style.left=(izq ? c.r.left-30 : c.r.right-2)+'px';
+    document.body.appendChild(h); setTimeout(function(){ h.remove(); },2900);
+    globo(texto||textoSaludo());
+    sonreir(2800); mirar(izq?-.9:.9,-.3); lookUntil=Date.now()+2600;
+    setTimeout(saltar,250);
+  }
+  function textoSaludo(){
+    var h=new Date().getHours();
+    return h<12?'¡Buenos días, jefe! ☀️':(h<19?'¡Buenas tardes, jefe!':'¡Buenas noches, jefe! 🌙');
+  }
+
+  /* ── dormir / despertar ── */
+  function dormir(){
+    if(sleeping||busy||!libre()) return;
+    sleeping=true; clase('jv-sleep'); mirar(0,.3);
+    zzzT=setInterval(function(){
+      if(!visible()) return; var c=centro();
+      var z=document.createElement('div'); z.className='jv-zzz'; z.textContent=Math.random()<.5?'z':'Z';
+      z.style.left=(c.r.right-14)+'px'; z.style.top=(c.r.top+4)+'px';
+      document.body.appendChild(z); setTimeout(function(){ z.remove(); },2300);
+    },1100);
+  }
+  function despertar(silencio){
+    if(!sleeping) return; sleeping=false;
+    clearInterval(zzzT); zzzT=null; if(svg) svg.classList.remove('jv-sleep');
+    if(!silencio){ sorpresa(); setTimeout(function(){ sonreir(1400); },700); }
+  }
+
+  /* ── paseo por toda la pantalla ── */
+  function pasear(){
+    if(busy||RM||!vivoOn()||!libre()) return;
+    despertar(true);
+    var r=fab.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight, m=10;
+    if(vw<r.width+40||vh<r.height+180) return;
+    var n=Math.random()<.5?3:4, pts=[];
+    for(var i=0;i<n;i++){
+      var x=rnd(m,vw-r.width-m), y=rnd(70,vh-r.height-90);
+      pts.push([Math.round(x-r.left),Math.round(y-r.top)]);
+    }
+    var seg=n+1, dur=seg*1800, kf=[{translate:'0px 0px',easing:'ease-in-out'}];
+    pts.forEach(function(p,i){ kf.push({translate:p[0]+'px '+p[1]+'px',offset:(i+1)/seg,easing:'ease-in-out'}); });
+    kf.push({translate:'0px 0px'});
+    anim=cuerpo(kf,{duration:dur,easing:'linear'});
+    if(!anim) return;
+    busy=true; ultPaseo=Date.now(); lookUntil=Date.now()+dur;
+    var ruta=pts.concat([[0,0]]), prev=[0,0];
+    ruta.forEach(function(p,i){
+      setTimeout(function(){
+        if(!busy) return;
+        var dx=p[0]-prev[0], dy=p[1]-prev[1], d=Math.hypot(dx,dy)||1; prev=p;
+        mirar(dx/d,dy/d);
+        if(i>0 && Math.random()<.45) sonreir(1100);
+        if(i>0 && Math.random()<.2) guinar();
+      }, i*dur/seg+60);
+    });
+    var fin=function(){ busy=false; anim=null; lookUntil=0; mirar(0,0); };
+    anim.onfinish=fin; anim.oncancel=fin;
+  }
+
+  /* ── acciones al azar mientras está quieto ── */
+  var ACC=[[sonreir,3],[guinar,2],[mirarTodo,3],[saltar,2],[girar,1],[menear,2],[function(){ particulas(['✨','💙','⭐'],4); sonreir(1200); },1],[function(){ saludar(pickFrase()); },1],[pasear,3]];
+  function pickFrase(){ var F=['¡Aquí estoy, jefe!','¿Cobramos? 💪','¡Vamos con toda!','Te estoy cuidando la cartera 👀','¡Hola de nuevo!']; return F[Math.floor(Math.random()*F.length)]; }
+  function accion(){
+    try{
+      if(vivoOn() && !busy && !sleeping && libre() && Date.now()-lastUser>2500){
+        var tot=0, lista=ACC.filter(function(a){ return a[0]!==pasear || Date.now()-ultPaseo>35000; });
+        lista.forEach(function(a){ tot+=a[1]; });
+        var x=Math.random()*tot;
+        for(var i=0;i<lista.length;i++){ x-=lista[i][1]; if(x<=0){ lista[i][0](); break; } }
+      }
+    }catch(e){}
+    setTimeout(accion, rnd(7000,15000));
+  }
+  function miradaLibre(){
+    try{
+      if(!busy && !sleeping && Date.now()>lookUntil && libre()){
+        if(Math.random()<.3) mirar(0,0);
+        else { var a=Math.random()*Math.PI*2, k=rnd(.5,1); mirar(Math.cos(a)*k, Math.sin(a)*k); }
+      }
+    }catch(e){}
+    setTimeout(miradaLibre, rnd(1300,3200));
+  }
+
+  /* ── el usuario toca la pantalla: lo mira, se despierta ── */
+  function alTocar(e){
+    lastUser=Date.now();
+    if(sleeping) despertar(false);
+    if(!svg||busy) return;
+    var p=e.touches&&e.touches[0]?e.touches[0]:e;
+    if(p && typeof p.clientX==='number'){ clase('jv-fast',500); mirarPunto(p.clientX,p.clientY); lookUntil=Date.now()+1800; }
+  }
+  var ultMov=0;
+  function alMover(e){
+    if(e.pointerType && e.pointerType!=='mouse') return;
+    var n=Date.now(); if(n-ultMov<60) return; ultMov=n; lastUser=n;
+    if(sleeping) despertar(false);
+    if(svg && !busy){ mirarPunto(e.clientX,e.clientY); lookUntil=n+1500; }
+  }
+
+  /* ── boca hablando cuando Jarvis tiene voz ── */
+  try{
+    var MP=HTMLMediaElement.prototype, playOrig=MP.play;
+    MP.play=function(){ try{ if(medios.indexOf(this)<0) medios.push(this); }catch(e){} return playOrig.apply(this,arguments); };
+  }catch(e){}
+  function hablando(){
+    var s=false; try{ s=!!(window.speechSynthesis && window.speechSynthesis.speaking); }catch(e){}
+    medios=medios.filter(function(m){ return !m.ended; });
+    if(!s) for(var i=0;i<medios.length;i++){ if(!medios[i].paused){ s=true; break; } }
+    return s;
+  }
+
+  function tic(){
+    try{
+      if(!preparar()) return;
+      if(anim && panelOpen()){ try{ anim.cancel(); }catch(e){} }
+      svg.classList.toggle('jv-talk', hablando());
+      if(!sleeping && !busy && Date.now()-lastUser>100000 && libre()) dormir();
+    }catch(e){}
+  }
+
+  function iniciar(){
+    if(!preparar()) return;
+    document.addEventListener('pointerdown',alTocar,{capture:true,passive:true});
+    document.addEventListener('touchstart',alTocar,{capture:true,passive:true});
+    document.addEventListener('pointermove',alMover,{passive:true});
+    document.addEventListener('keydown',function(){ lastUser=Date.now(); if(sleeping) despertar(false); },true);
+    fab.addEventListener('pointerdown',function(){ if(anim){ try{ anim.cancel(); }catch(e){} } apachurrar(); sonreir(1500); particulas(['💙','✨'],4); },{passive:true});
+    /* cuando suben los cobros (la burbuja hace flash): se pone feliz */
+    var bur=$('pfab-burbuja');
+    if(bur && window.MutationObserver){
+      new MutationObserver(function(){ if(bur.classList.contains('flash') && libre() && !busy){ sonreir(2000); saltar(); particulas(['💰','✨','💵'],5); } }).observe(bur,{attributes:true,attributeFilter:['class']});
+    }
+    /* volver a abrir la app desde segundo plano = saludo otra vez */
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden){ oculto=Date.now(); }
+      else if(oculto && Date.now()-oculto>60000){ lastUser=Date.now(); setTimeout(function(){ saludar(); },900); }
+    });
+    setInterval(tic,180);
+    setTimeout(miradaLibre,1500);
+    setTimeout(accion,9000);
+    /* saludo con la mano cada vez que abre el sistema */
+    var intentos=0;
+    (function esperar(){
+      if(libre()){ setTimeout(function(){ saludar(); },900); return; }
+      if(++intentos<40) setTimeout(esperar,500);
+    })();
+  }
+
+  /* apagar/encender los paseos: orbeVivo(false) / orbeVivo(true) */
+  window.orbeVivo=function(on){ try{ localStorage.setItem('jrv_orbe_vivo',on===false?'0':'1'); }catch(e){} if(on===false&&anim){ try{ anim.cancel(); }catch(e){} } return on!==false; };
+  window.orbeSaludar=function(t){ saludar(t); };
+  window.orbePasear=function(){ ultPaseo=0; pasear(); };
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(iniciar,400); });
+  else setTimeout(iniciar,400);
+})();
+</script>
+
 </body>
 </html>
