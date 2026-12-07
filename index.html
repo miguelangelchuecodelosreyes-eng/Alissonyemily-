@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v290">
+<meta name="app-version" content="2026-12-06 v292">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v290';
+const APP_VERSION = '2026-12-06 v292';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -14660,8 +14660,9 @@ async function orbIAEnviarMensaje(){
     if(_sp && _sp.v.length){
       _sp.v.forEach(function(x){ try{ _orbeMostrarMsg('ai','💅 Viernes:\n'+window.viernes.textoPlano(x), false); }catch(e){} });
       try{ window.viernes.reaccionar(); }catch(e){}
+      try{ if(window.vjDesdeJarvis) window.vjDesdeJarvis(textoOriginal,_sp.v); }catch(e){}
       if(_sp.j.length) texto = _sp.j.join(' y ');
-      else _acc = '📊 Eso es de Viernes, jefe 💅 Ya te respondió ahí arriba.';
+      else _acc = '📊 Eso es de Viernes, jefe 💅 Ella se encarga de esa información, ya te responde en su burbuja rosada.';
     }
   }catch(e){}
   if(!_acc){ try { _acc = _jAcciones(texto); } catch(e){ console.error('jarvis acciones', e); window._jAcc = null; } }
@@ -21147,7 +21148,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function iniciar(){
     $('vf-hface').innerHTML=fab.querySelector('svg').outerHTML.replace('class="vf-svg"','width="44" height="46" style="filter:drop-shadow(0 0 4px #ff2bd6)"').replace(/ id="vf-e[LR]"/g,'');
     fab.addEventListener('pointerdown',function(){ ultUser=Date.now(); volver(); cuerpo([{scale:'1 1'},{scale:'1.15 .85'},{scale:'.95 1.06'},{scale:'1 1'}],{duration:380}); parts(['💖'],2); },{passive:true});
-    fab.addEventListener('click',function(){ abrir(); });
+    fab.addEventListener('click',function(){ if(window.vjBarra) window.vjBarra(true); else abrir(); });
     $('vf-x').addEventListener('click',cerrar);
     $('vf-ov').addEventListener('click',function(e){ if(e.target===$('vf-ov')) cerrar(); });
     $('vf-go').addEventListener('click',enviar);
@@ -21161,7 +21162,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     /* saludo cuando aparece */
     var salud=0; var iv=setInterval(function(){ if(visible()){ clearInterval(iv); setTimeout(function(){ globo('¡Hola, jefe! Soy Viernes 💅',3200); gesto('v-sm',2400); },3800); } else if(++salud>60) clearInterval(iv); },500);
   }
-  window.viernes={abrir:abrir,preguntar:preguntar,responder:responder,descuadre:descuadre,gesto:gesto,charlar:function(){ ultDia=0; ultUser=0; charlar(); },juntos:function(i){ ultUser=0; ultJuntos=0; if(i==null) juntos(); else JUNTOS[i](); },nJuntos:function(){ return JUNTOS.length; },abrirCon:function(t){ abrir(); preguntar(t); },textoPlano:function(q){ var r=responder(q); return plano(r.h); },reaccionar:reaccionar};
+  window.viernes={abrir:abrir,preguntar:preguntar,responder:responder,descuadre:descuadre,gesto:gesto,charlar:function(){ ultDia=0; ultUser=0; charlar(); },juntos:function(i){ ultUser=0; ultJuntos=0; if(i==null) juntos(); else JUNTOS[i](); },nJuntos:function(){ return JUNTOS.length; },abrirCon:function(t){ if(window.vjBarra){ window.vjBarra(true); try{ document.getElementById('vjv-input').value=t; window.vjEnviar(); }catch(e){} } else { abrir(); preguntar(t); } },textoPlano:function(q){ var r=responder(q); return plano(r.h); },reaccionar:reaccionar};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
 })();
 </script>
@@ -21179,13 +21180,15 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 #vjv-bar input{flex:1;min-width:0;height:40px;box-sizing:border-box;border-radius:20px;border:1.5px solid #ff2bd6;background:#2d0a2c;color:#fff;padding:0 14px;font-size:14px;outline:none;box-shadow:none}
 #vjv-bar .vj-b{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #ff2bd6;background:#2d0a2c;color:#fff;font-size:16px}
 #vjv-bar .vj-send{background:linear-gradient(135deg,#ff2bd6,#a855f7);border:0}
+#vjv-chips{flex-wrap:wrap;gap:6px;margin-bottom:8px;max-height:150px;overflow-y:auto}#vjv-chips.on{display:flex!important}#vjv-chips span{border:1px solid #ff2bd6;background:#2d0a2c;border-radius:14px;padding:6px 10px;font-size:12px;font-weight:800}
 #vjv-bar.rec .vj-mic{box-shadow:0 0 0 4px rgba(255,43,214,.35)}
 </style>
 <div id="vjv-bar" role="dialog" aria-label="Viernes">
   <div class="jb-top"><div class="vj-orb"></div>
     <div style="flex:1;min-width:0"><div class="vj-txt" id="vjv-txt">¡Aquí estoy, jefe! ¿Qué necesitas?</div><div class="vj-hint" id="vjv-hint">Viernes · cuentas, préstamos, gastos y también órdenes</div></div>
-    <button class="jb-x" type="button" onclick="window.viernes&&window.viernes.abrir()" aria-label="Ver todo">📋</button>
+    <button class="jb-x" type="button" onclick="window.vjChips()" aria-label="Qué sé hacer">📋</button>
     <button class="jb-x" type="button" onclick="window.vjBarra(false)" aria-label="Cerrar">✕</button></div>
+  <div id="vjv-chips" style="display:none"></div>
   <form class="jb-row" onsubmit="event.preventDefault(); window.vjEnviar();">
     <input type="text" id="vjv-input" placeholder="Escríbele a Viernes…" autocomplete="off" enterkeyhint="send">
     <button class="vj-b vj-mic" type="button" aria-label="Hablarle a Viernes" onclick="window.vjMic()">🎤</button>
@@ -21249,12 +21252,20 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     window._vjBusy=false;
   };
   // Jarvis no entendió -> pregunta a Viernes
+  window.vjDesdeJarvis=function(orig,partes){
+    try{ var o=partes.map(function(x){ return window.viernes.textoPlano(x); }).join('\n\n');
+      window.vjBarra(true);
+      txt('Jefe, la pregunta que le hiciste a Jarvis ("'+orig+'") yo estoy encargada de esa información 💅:\n\n'+o,'Viernes · respondiéndote lo que le pediste a Jarvis');
+    }catch(e){}
+  };
   window._vjAyuda=function(t){
     try{ var r=window.viernes.responder(t); if(r && !r.fb){ var x=window.viernes.textoPlano(t);
       try{ window.viernes.reaccionar(); }catch(e){}
       return 'No entendí eso, le pregunté a Viernes 💅:\n'+x; } }catch(e){}
     return null;
   };
+  var CH=[['💸 ¿Cuánto llevo prestado?','cuanto llevo prestado'],['🎯 ¿Cuánto falta para la meta?','cuanto falta para la meta'],['📤 ¿A quién le presté hoy?','a quien le preste hoy'],['🆕 Clientes nuevos','clientes nuevos de la semana'],['📈 ¿A quién se le subió?','a quien se le subio el prestamo'],['🧾 Gastos de la semana','gastos de la semana'],['📅 Gastos de un día','gastos del '],['⚖️ Descuadre de un día','descuadre del '],['⚖️ ¿Cuánto en descuadre?','cuanto llevo en descuadre']];
+  window.vjChips=function(){ var c=$('vjv-chips'); if(!c.children.length){ CH.forEach(function(x){ var e=document.createElement('span'); e.textContent=x[0]; e.onclick=function(){ c.classList.remove('on'); var i=$('vjv-input'); i.value=x[1]; i.focus(); if(!/ del $/.test(x[1])) window.vjEnviar(); else $('vjv-hint').textContent='Escribe el día: lunes, martes, ayer…'; }; c.appendChild(e); }); } c.classList.toggle('on'); };
   var rec=null;
   window.vjMic=function(){
     try{ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ txt('Tu teléfono no deja usar el micrófono aquí, jefe.',''); return; }
