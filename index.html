@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v292">
+<meta name="app-version" content="2026-12-06 v293">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v292';
+const APP_VERSION = '2026-12-06 v293';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20837,8 +20837,26 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     return '⚖️ Falta por entregar '+nomPeriodo(sem)+': <b>'+F(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">En todos los días con cuentas falta: <b>'+F(all)+'</b> ('+na+' días con faltante)</div>';
   }
   var AYUDA='Puedo decirte:<br>💸 cuánto llevas prestado y a quién<br>🎯 cuánto falta para la meta<br>🆕 clientes nuevos de la semana<br>📈 a quién se le subió el préstamo<br>🧾 gastos de la semana o de un día, y el total<br>⚖️ descuadre de un día (dime cuál) o el total';
+  var PIDE_CLI=/(cedula|direccion|telefono|celular|numero de|ficha|datos de|informacion de|info de|cuanto debe|cuanto le preste|de cuanto es|prestamo de|prestamo tiene|saldo de|quien es)/;
+  function fichaCli(txt,t){
+    try{
+      if(typeof _jBuscar!=='function') return null;
+      if(/descuadre|gasto|meta\b|nuevos|llevo/.test(t) && !/(cedula|direccion|telefono|celular)/.test(t)) return null;
+      if(!PIDE_CLI.test(t)) return null;
+      var l=_jBuscar(txt)||[]; if(!l.length||l.length>3) return null;
+      return l.map(function(c){
+        var tel=c.tel||c.telefono||c.celular||'', dir=c.dir||c.direccion||'';
+        return '<div style="margin:6px 0;padding:8px 10px;border:1px solid #ff2bd6;border-radius:12px">👤 <b>'+esc(c.nombre||'')+'</b><br>'
+          +'🪪 Cédula: <b>'+esc(c.cedula||'no tiene')+'</b><br>'
+          +'📍 Dirección: <b>'+esc(dir||'no tiene')+'</b><br>'
+          +'📞 Teléfono: <b>'+esc(tel||'no tiene')+'</b><br>'
+          +'💸 Préstamo: <b>'+F(c.prestamo||c.capital||0)+'</b> · Debe: <b>'+F(c.saldo||0)+'</b></div>';
+      }).join('');
+    }catch(e){ return null; }
+  }
   function responder(txt){
     var t=norm(txt).replace(/^\s*(oye|hey|ey|hola)?[\s,]*viernes[\s,:]+/,'').trim(), p=leerPeriodo(t);
+    var _fc=fichaCli(txt,t); if(_fc) return {h:_fc,e:'v-co'};
     if(/descuadre|cuadr|sobra/.test(t)){ return {h:rDescuadre(p,t),e:'v-sm'}; }
     if(/gasto/.test(t)){ return {h:rGastos(p,/total/.test(t)),e:'v-su'}; }
     if(/meta|falta/.test(t)) return {h:rMeta(t),e:'v-star'};
@@ -20863,6 +20881,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var n=norm(frag).replace(/[¿?¡!]/g,' ').replace(/\s+/g,' ').trim(); if(!n) return false;
     if(/\bmeta\b/.test(n)) return true;
     if(ORDEN.test(n)) return false;
+    if(PIDE_CLI.test(n)){ try{ var _l=_jBuscar(frag)||[]; if(_l.length&&_l.length<=3) return true; }catch(e){} }
     if(/cuanto llevo en descuadre|descuadre/.test(n)) return true;
     if(CLIENTE.test(n)) return false;
     return TEMA.test(n);
