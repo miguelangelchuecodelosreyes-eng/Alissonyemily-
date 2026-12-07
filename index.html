@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-06 v293">
+<meta name="app-version" content="2026-12-07 v295">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-06 v293';
+const APP_VERSION = '2026-12-07 v295';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20623,8 +20623,8 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 </script>
 
 <style id="viernes-css">
-#viernes-fab{position:fixed;right:10px;bottom:110px;width:54px;height:58px;z-index:8001;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
-#viernes-fab .vf-svg{width:54px;height:58px;overflow:visible;filter:drop-shadow(0 0 6px #ff2bd6) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none;transition:transform .35s}
+#viernes-fab{position:fixed;right:10px;bottom:110px;width:44px;height:47px;z-index:8001;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+#viernes-fab .vf-svg{width:44px;height:47px;overflow:visible;filter:drop-shadow(0 0 6px #ff2bd6) drop-shadow(0 0 2px rgba(0,0,0,.6));pointer-events:none;transition:transform .35s}
 #viernes-fab .vf-tag{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:900 7px Nunito,Arial,sans-serif;color:#ffd1f4;text-shadow:0 0 6px #ff2bd6,0 0 3px #000;letter-spacing:1px;pointer-events:none}
 #viernes-fab .vf-eye{transition:transform .12s}
 #viernes-fab .vf-p{transition:transform .3s ease-out}
@@ -21016,11 +21016,43 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     [['V','Jarvis, cuéntame un chiste 😄'],['J','¿Qué hace un préstamo en el gimnasio? ¡Intereses! 💪'],['V','Jajaja, qué malo 🤣']]
   ];
   var ultDia=0;
+
+  DIALOGOS.push(
+    [['J','Quiubo, Viernes, ¿qué más pues? 😎'],['V','Aquí, parce, pendiente de la plata 💅'],['J','Esa es mi socia 🤝']],
+    [['V','Ole, Jarvis, ¿y esos clientes qué? 👀'],['J','Mijita, ahí van, con calma 😌'],['V','Pues que paguen, ¡ya! 😤']],
+    [['J','Uy, Viernes, hoy amaneció brava 😬'],['V','No joda, es que hay que cobrar 💸'],['J','Tranquila, que la plata llega 🙏']],
+    [['V','Jarvis, ¿vos sí sabés cuánto es el 20%? 🧮'],['J','Eh... pues más o menos 😅'],['V','Ay, Dios mío. Déjame a mí 💅']],
+    [['J','Qué chimba de día, ¿no? ☀️'],['V','Tan bacano. Falta que cuadre la caja 😏']],
+    [['V','Jarvis, ¿vos qué hacés cuando el jefe duerme? 😴'],['J','Hago de cuenta que trabajo 🤫'],['V','Te cacho, ¿ah? 😂']],
+    [['J','Viernes, ¿hoy cuadramos o qué? 🎯'],['V','Si el jefe anota bien, ¡cuadramos! 💪']],
+    [['V','Uy, Jarvis, qué cara tan seria 🧐'],['J','Es que estoy pensando... 🤔'],['V','¿Vos pensando? Qué milagro 😜']],
+    [['J','Ojalá que hoy paguen todos 🙏'],['V','Amén, parce. Amén 🙌']],
+    [['V','Jarvis, me aburrí 🥱'],['J','Y yo. Hagamos algo 😈'],['V','Pues bailemos otra vez 💃']],
+    [['J','Oye, Viernes, ¿sabías que el jefe nos quiere? 🥹'],['V','Obvio, ¡somos lo mejor del sistema! 💖']],
+    [['V','Ay, no, otra vez a esperar 😩'],['J','Paciencia, mi reina 👑'],['V','Paciencia me das vos 😒']],
+    [['J','¡Eche, qué día tan pesado! 😮‍💨'],['V','Pero vamos bien, ¿oíste? ✨']],
+    [['V','Jarvis, ¿qué se hizo esa plata? 🧐'],['J','Yo no fui, jefa, yo no fui 🙈'],['V','Ajá, todos dicen lo mismo 😏']],
+    [['J','Viernes, te ves hermosa hoy 😍'],['V','Ay, qué pena con vos 🥰'],['J','Es la verdad, mija 😌']],
+    [['V','Ve, Jarvis, ¿y si hacemos una carrera? 🏁'],['J','Dale, pero no hagás trampa 😤']],
+    [['J','Uy, parce, qué sueño 😴'],['V','Pues tomate un tinto ☕'],['J','¡Eso es lo que necesitaba! ☕']],
+    [['V','Jarvis, hoy sí que sí cuadramos 😎'],['J','Eso dijiste ayer 🙄'],['V','Ayer fue otro cuento 😅']],
+    [['J','Ay, Viernes, qué pereza con las cuentas 😪'],['V','Eso es lo que me gusta a mí 🤓']],
+    [['V','¡Quiubo, Jarvis! ¿Todo bien o qué? 😄'],['J','Todo bien, mija, todo bien 👍']]
+  );
+  var _dUlt=[];
+  function pickDialogo(){
+    var i, n=0; do{ i=Math.floor(Math.random()*DIALOGOS.length); n++; }while(_dUlt.indexOf(i)>=0&&n<30);
+    _dUlt.push(i); if(_dUlt.length>Math.min(12,DIALOGOS.length-2)) _dUlt.shift(); return DIALOGOS[i];
+  }
+  function silencio(){ /* a veces se quedan callados un ratico */
+    if(Math.random()<.4){ ultDia=Date.now()+rnd(8000,45000); ultJuntos=Date.now()+rnd(8000,30000); return true; } return false;
+  }
   function charlar(){
     if(busy||ocupado||RM||!libre()||Date.now()-ultUser<4000||Date.now()-ultDia<18000) return;
+    if(silencio()) return;
     var jf=$('pleno-fab'); if(!jf||!jf.getClientRects().length) return;
     ultDia=Date.now();
-    var D=DIALOGOS[Math.floor(Math.random()*DIALOGOS.length)];
+    var D=pickDialogo();
     var r=fab.getBoundingClientRect(), jr=jf.getBoundingClientRect(), vw=window.innerWidth;
     var tx=Math.round(Math.max(8,jr.left-80)-r.left), ty=Math.round(jr.top-r.top);
     anim=cuerpo([{translate:'0px 0px',easing:'ease-in-out'},{translate:tx+'px '+ty+'px',offset:.22,easing:'linear'},{translate:tx+'px '+ty+'px',offset:.88,easing:'ease-in-out'},{translate:'0px 0px'}],{duration:3000+D.length*2900});
@@ -21114,11 +21146,27 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
       gesto('v-sm',2600); try{ J().sonreir(2600); }catch(e){}
       globo('¡Arriba! ⬆️',2000);
       juntosFin(2700);
+    },
+    function(){ /* cambian de forma entre los dos */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true;
+      var k=[{scale:'1 1',rotate:'0deg',filter:'hue-rotate(0deg)'},{scale:'.2 1.6',rotate:'180deg',offset:.35,filter:'hue-rotate(140deg)'},{scale:'1.5 .4',rotate:'360deg',offset:.6,filter:'hue-rotate(260deg)'},{scale:'1 1',rotate:'360deg',filter:'hue-rotate(0deg)'}];
+      anim=fab.animate(k,{duration:2400}); jf.animate(k,{duration:2400,delay:200});
+      parts(['✨','🔄'],4); globo('¡Cambiemos de forma! 🔄',1800); try{ J().globo('¡Ahí vamos! ✨'); }catch(e){}
+      setTimeout(function(){ gesto('v-sm',1400); try{ J().sonreir(1400); }catch(e){} },2400);
+      juntosFin(2800);
+    },
+    function(){ /* se miran sin decir nada */
+      var jf=$('pleno-fab'); J().setBusy(true); busy=true;
+      try{ var jr=jf.getBoundingClientRect(), r=fab.getBoundingClientRect(); mirar(jr.left<r.left?-1:1,0); if(J().mirarPunto) J().mirarPunto(r.left+r.width/2,r.top+r.height/2); }catch(e){}
+      setTimeout(function(){ gesto('v-sm',1200); try{ J().sonreir(1200); }catch(e){} },1800);
+      setTimeout(function(){ parts(['😏'],1); },3000);
+      juntosFin(3800);
     }
   ];
   var ultJuntos=0;
   function juntos(){
     if(busy||ocupado||RM||!libre()||Date.now()-ultUser<3500||Date.now()-ultJuntos<9000||!jLibre()) return;
+    if(silencio()) return;
     ultJuntos=Date.now(); JUNTOS[Math.floor(Math.random()*JUNTOS.length)]();
   }
   /* ═══════ reacciones entre los dos ═══════ */
@@ -21256,7 +21304,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
         if(sp.v.length && !sp.j.length){
           var rv=null; try{ rv=window.viernes.responder(sp.v.join(' y ')); }catch(e){}
           if(rv && rv.fb){ out=[]; var r2=await jarvisHace(t);
-            if(r2 && !/^🤔/.test(r2)){ var ya=sabido(t); aprende(t); out.push(ya?'Eso ya lo aprendí: lo resuelve Jarvis 🤖:\n'+r2:'Eso no lo sabía, jefe. Le pregunté a Jarvis 🤖 y me ayudó:\n'+r2+'\n\n📚 Ya lo aprendí: la próxima vez me lo sé.'); }
+            if(r2 && !/^🤔/.test(r2)){ var ya=sabido(t); aprende(t); out.push(ya?'Eso ya lo aprendí: lo resuelve Jarvis 🤖:\n'+r2:['Eso no lo sabía, jefe. Le pregunté a Jarvis 🤖 y me ayudó:','Ole, esa no me la sabía. Jarvis me la resolvió 🤖:','Uy, jefe, me pillaron. Jarvis sí sabe 🤖:'][Math.floor(Math.random()*3)]+'\n'+r2+'\n\n📚 Ya lo aprendí: la próxima vez me lo sé.'); }
             else out.push('🤔 Ni Jarvis ni yo entendimos eso, jefe. Dímelo de otra forma, por ejemplo: "cuánto presté el jueves", "gastos del martes" o "descuadre del lunes".'); }
         }
         // Jarvis no entendió una parte -> se la paso a Viernes
@@ -21280,7 +21328,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   window._vjAyuda=function(t){
     try{ var r=window.viernes.responder(t); if(r && !r.fb){ var x=window.viernes.textoPlano(t);
       try{ window.viernes.reaccionar(); }catch(e){}
-      return 'No entendí eso, le pregunté a Viernes 💅:\n'+x; } }catch(e){}
+      var _p=['No entendí eso, le pregunté a Viernes 💅:','Eso es de Viernes, ella sabe 💅:','Uy, parce, eso lo maneja Viernes 💅:','Déjame le pregunto a Viernes, ella es la que sabe 💅:']; return _p[Math.floor(Math.random()*_p.length)]+'\n'+x; } }catch(e){}
     return null;
   };
   var CH=[['💸 ¿Cuánto llevo prestado?','cuanto llevo prestado'],['🎯 ¿Cuánto falta para la meta?','cuanto falta para la meta'],['📤 ¿A quién le presté hoy?','a quien le preste hoy'],['🆕 Clientes nuevos','clientes nuevos de la semana'],['📈 ¿A quién se le subió?','a quien se le subio el prestamo'],['🧾 Gastos de la semana','gastos de la semana'],['📅 Gastos de un día','gastos del '],['⚖️ Descuadre de un día','descuadre del '],['⚖️ ¿Cuánto en descuadre?','cuanto llevo en descuadre']];
