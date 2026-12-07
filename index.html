@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-07 v296">
+<meta name="app-version" content="2026-12-07 v298">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-07 v296';
+const APP_VERSION = '2026-12-07 v298';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -16083,6 +16083,7 @@ function _jarvisHablar(texto,_ya){
     .replace(/\n+/g,'. ')
     .replace(/\.{2,}/g,'.')
     .replace(/\s+/g,' ')
+    .replace(/^\s*R\b\s*\.?\s*/,'Erre. ')
     .trim();
   if(!limpio) return;
   // En la app del celular (APK/WebView) no existe la voz del navegador: se usa la voz en línea
@@ -19321,11 +19322,11 @@ window.plenoNotifProbar=function(){
   if(window._jEnMulti) return r;
   var pre='';
   var mp=/^✅ Listo jefe, registré (?:el pago|la cuota) de (\$[\d.,]+) a ([^\n]*?)(?: con fecha|\.|\n|$)/.exec(r);
-  if(mp) pre='Es decir, '+mp[1]+' a '+cap(mp[2])+' 👌 Eso va, ya lo ingresé 💪\n\n';
+  if(mp) pre='';
   else if(/^🧩/.test(r)) pre=pick(IR,'ir')+'\n\n';
   else if(/^(?:✅|🧠|🧽|📝)/u.test(r) && !/manos libres|silencio/i.test(r)) pre=pick(IR,'ir')+'\n\n';
   else if(!/^(?:⚠️|🤔|¿|❌|🔎|🙈)/u.test(r) && /^\W*(muestr|mostr|dime|dame|ensen|ver\b|abre|cuanto|cuantos|cuantas|como (va|vamos|esta|ha pagado)|quien|que (debe|tiene|lleva)|lista|resumen|busca|mira|cual|a quien|donde)/.test(norm(texto))) pre=pick(RV,'rv')+'\n\n';
-  if(/^✅ Listo jefe,/.test(r)) r=pick(OK,'ok')+r.slice('✅ Listo jefe,'.length);
+  if(/^✅ Listo jefe,/.test(r)) r='R ✅'+r.slice('✅ Listo jefe,'.length);
   return pre+r;
  }
  function metaMsg(){
@@ -20854,9 +20855,12 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
       }).join('');
     }catch(e){ return null; }
   }
+  function ES_PLENO(t){ return !/corrig|cambi|borr|quit|agreg|pon |anot|mete|restal|suma|\bprest|meta|descuadre|gasto/.test(t) && (/\bpleno\b/.test(t) || /\bcomo (voy|vamos)\b/.test(t) || /^\s*(cuanto|en cuanto) (llevo|llevamos|voy|vamos)( hoy)?\s*\??$/.test(t) || /\bcuanto (he|hemos) cobrado\b/.test(t)); }
+  function rPleno(){ try{ var S=_orbeRecolectarStats(); var r=_orbeRespuestaLocal('como va el dia',S); return esc(String(r)).replace(/\n/g,'<br>'); }catch(e){ return '🤔 No pude sacar el pleno ahorita, jefe.'; } }
   function responder(txt){
     var t=norm(txt).replace(/^\s*(oye|hey|ey|hola)?[\s,]*viernes[\s,:]+/,'').trim(), p=leerPeriodo(t);
     var _fc=fichaCli(txt,t); if(_fc) return {h:_fc,e:'v-co'};
+    if(ES_PLENO(t)) return {h:rPleno(),e:'v-money'};
     if(/descuadre|cuadr|sobra/.test(t)){ return {h:rDescuadre(p,t),e:'v-sm'}; }
     if(/gasto/.test(t)){ return {h:rGastos(p,/total/.test(t)),e:'v-su'}; }
     if(/meta|falta/.test(t)) return {h:rMeta(t),e:'v-star'};
@@ -20880,6 +20884,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function esDeViernes(frag){
     var n=norm(frag).replace(/[¿?¡!]/g,' ').replace(/\s+/g,' ').trim(); if(!n) return false;
     if(/\bmeta\b/.test(n)) return true;
+    if(ES_PLENO(n)) return true;
     if(ORDEN.test(n)) return false;
     if(PIDE_CLI.test(n)){ try{ var _l=_jBuscar(frag)||[]; if(_l.length&&_l.length<=3) return true; }catch(e){} }
     if(/cuanto llevo en descuadre|descuadre/.test(n)) return true;
@@ -21248,6 +21253,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 #vjv-bar .vj-b{flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #ff2bd6;background:#2d0a2c;color:#fff;font-size:16px}
 #vjv-bar .vj-send{background:linear-gradient(135deg,#ff2bd6,#a855f7);border:0}
 #vjv-chips{flex-wrap:wrap;gap:6px;margin-bottom:8px;max-height:150px;overflow-y:auto}#vjv-chips.on{display:flex!important}#vjv-chips span{border:1px solid #ff2bd6;background:#2d0a2c;border-radius:14px;padding:6px 10px;font-size:12px;font-weight:800}
+#vjv-bar.habla .vj-orb{animation:vjHab .5s ease-in-out infinite alternate}@keyframes vjHab{to{transform:scale(1.18);box-shadow:0 0 22px #ff2bd6}}
 #vjv-bar.rec .vj-mic{box-shadow:0 0 0 4px rgba(255,43,214,.35)}
 </style>
 <div id="vjv-bar" role="dialog" aria-label="Viernes">
@@ -21271,7 +21277,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   setInterval(pos,250);
   function txt(t,h){ try{ $('vjv-txt').textContent=t; $('vjv-txt').scrollTop=0; if(h!=null) $('vjv-hint').textContent=h; }catch(e){} }
   window.vjBarra=function(on){ var b=$('vjv-bar'); if(!b) return;
-    if(on===false){ b.classList.remove('show'); return; }
+    if(on===false){ b.classList.remove('show'); try{ speechSynthesis.cancel(); }catch(e){} return; }
     b.classList.add('show'); pos(); try{ window.viernes.gesto('v-sm',2000); }catch(e){} setTimeout(function(){ try{ $('vjv-input').focus(); }catch(e){} },300); };
   function pendiente(){ try{ return window._jAcc && (Date.now()-(window._jAcc.ts||0)<60000); }catch(e){ return false; } }
   function plano(h){ return window.viernes.textoPlano ? null : null; }
@@ -21287,6 +21293,19 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function clave(t){ try{ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy|ayer|anteayer)\b/g,'#').replace(/\d+/g,'#').replace(/\s+/g,' ').trim(); }catch(e){ return t; } }
   function aprende(t){ try{ var m=JSON.parse(localStorage.getItem('viernes_aprende')||'{}'); m[clave(t)]={n:((m[clave(t)]||{}).n||0)+1,ts:Date.now()}; localStorage.setItem('viernes_aprende',JSON.stringify(m)); }catch(e){} }
   function sabido(t){ try{ return !!JSON.parse(localStorage.getItem('viernes_aprende')||'{}')[clave(t)]; }catch(e){ return false; } }
+  function vozOff(){ try{ return localStorage.getItem('jrv_voz_off')==='1'||localStorage.getItem('jrv_silencio')==='1'; }catch(e){ return false; } }
+  window.vjHablar=function(t){
+    try{ if(vozOff()||!window.speechSynthesis||!t) return;
+      var x=String(t).replace(/<[^>]*>/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\$\s?([\d.,]+)/g,'$1 pesos').replace(/\s+/g,' ').trim().slice(0,420); if(!x) return;
+      var vs=speechSynthesis.getVoices()||[];
+      var es=vs.filter(function(v){ return v.lang&&/^es/i.test(v.lang); });
+      var v=es.filter(function(v){ return /female|mujer|paulina|monica|mónica|helena|sabina|laura|luciana|camila|sofia|sofía|elvira|dalia|salome|salomé/i.test(v.name); })[0]||es.filter(function(v){return /CO|US|419/i.test(v.lang);})[0]||es[0]||null;
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(x); u.lang='es-CO'; u.pitch=1.35; u.rate=1.02; u.volume=1; if(v) u.voice=v;
+      var b=$('vjv-bar'); u.onstart=function(){ b.classList.add('habla'); try{ window.viernes.gesto('v-sm',1500); }catch(e){} }; u.onend=u.onerror=function(){ b.classList.remove('habla'); };
+      setTimeout(function(){ speechSynthesis.speak(u); },120);
+    }catch(e){}
+  };
   window.vjEnviar=async function(){
     var inp=$('vjv-input'); var v=(inp.value||'').trim(); if(!v) return; inp.value='';
     if(window._vjBusy){ $('vjv-hint').textContent='Un momento jefe, estoy respondiendo…'; return; }
@@ -21313,7 +21332,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
           if(rr && !rr.fb){ out=[window.viernes.textoPlano(t)]; }
         }
       }
-      txt(out.join('\n\n')||'🤔 No te entendí, jefe.', '');
+      txt(out.join('\n\n')||'🤔 No te entendí, jefe.', ''); try{ window.vjHablar(out.join('. ')); }catch(e){}
       try{ window.viernes.gesto('v-sm',2200); }catch(e){}
     }catch(e){ txt('⚠️ Algo falló, jefe: '+((e&&e.message)||'error'),''); }
     window._vjBusy=false;
@@ -21322,7 +21341,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   window.vjDesdeJarvis=function(orig,partes){
     try{ var o=partes.map(function(x){ return window.viernes.textoPlano(x); }).join('\n\n');
       window.vjBarra(true);
-      txt('Jefe, la pregunta que le hiciste a Jarvis ("'+orig+'") yo estoy encargada de esa información 💅:\n\n'+o,'Viernes · respondiéndote lo que le pediste a Jarvis');
+      txt('Jefe, la pregunta que le hiciste a Jarvis ("'+orig+'") yo estoy encargada de esa información 💅:\n\n'+o,'Viernes · respondiéndote lo que le pediste a Jarvis'); window.vjHablar('Jefe, eso es mío, yo me encargo. '+o);
     }catch(e){}
   };
   window._vjAyuda=function(t){
