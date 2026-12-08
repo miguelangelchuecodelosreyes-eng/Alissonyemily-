@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-08 v308">
+<meta name="app-version" content="2026-12-08 v309">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -2140,7 +2140,7 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
   <div class="seccion" style="margin-top:14px">
     <div class="seccion-titulo titulo-morado">🔐 Usuario y contraseña</div>
     <div style="padding:16px">
-      <div style="font-size:13px;color:#666;font-weight:600;margin-bottom:14px">Cambia tu usuario o contraseña de acceso al programa.</div>
+      <div style="font-size:13px;color:#666;font-weight:600;margin-bottom:14px">Cambia tu contraseña de acceso (mínimo 8 caracteres). Esta contraseña también protege tus datos en la nube.</div>
       <label class="login-label">👤 Usuario actual</label>
       <input type="text" id="cfg-usuario" placeholder="Nuevo usuario" maxlength="20"
         style="width:100%;border:2px solid #e8ccf5;border-radius:12px;padding:13px 16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;outline:none;color:#111;margin-bottom:12px;box-sizing:border-box"
@@ -2744,20 +2744,29 @@ function getCredencialesCobrador(){
   catch(e){ return null; }
 }
 
-function cambiarCredenciales(){
+async function cambiarCredenciales(){
   const u = (document.getElementById('cfg-usuario').value||'').trim();
   const c = document.getElementById('cfg-clave').value;
   const c2 = document.getElementById('cfg-clave2').value;
   const err = document.getElementById('cfg-creds-error');
   err.style.display='none';
-  if(!u || u.length < 3){ err.textContent='⚠️ El usuario debe tener mínimo 3 letras'; err.style.display='block'; return; }
-  if(!c || c.length < 4){ err.textContent='⚠️ La contraseña debe tener mínimo 4 caracteres'; err.style.display='block'; return; }
-  if(c !== c2){ err.textContent='❌ Las contraseñas no coinciden'; err.style.display='block'; return; }
+  const ko=(t)=>{ err.textContent=t; err.style.display='block'; };
+  let actual=''; try{ actual=(JSON.parse(lsGet('cobrador_credenciales')||'{}').usuario)||''; }catch(e){}
+  if(!u || u.length < 3) return ko('⚠️ El usuario debe tener mínimo 3 letras');
+  if(actual && u.toLowerCase()!==actual.toLowerCase()) return ko('⚠️ El usuario no se puede cambiar por ahora, solo la contraseña');
+  if(!c || c.length < 8) return ko('⚠️ La contraseña debe tener mínimo 8 caracteres (letras y números)');
+  if(/^(12345678|11111111|00000000|password|contrase)/i.test(c)) return ko('⚠️ Esa contraseña es muy fácil');
+  if(c !== c2) return ko('❌ Las contraseñas no coinciden');
+  if(!navigator.onLine) return ko('⚠️ Necesitas internet para cambiar la contraseña');
+  if(!window._fbCambiarClave) return ko('⚠️ La nube no está lista, espera unos segundos');
+  showToast('⏳ Cambiando contraseña…');
+  try{ await window._fbCambiarClave(c); }catch(e){ return ko('❌ No se pudo cambiar en la nube ('+((e&&(e.code||e.message))||'error')+'). No se cambió nada.'); }
   lsSet('cobrador_credenciales', JSON.stringify({usuario:u, clave:c}));
   try{ var _L=JSON.parse(lsGet('cobrador_usuarios')||'[]').filter(function(x){return String(x.usuario||'').trim().toLowerCase()!==u.toLowerCase();}); _L.push({usuario:u, claveH:_claveH(u,c)}); lsSet('cobrador_usuarios',JSON.stringify(_L)); }catch(e){}
+  try{ localStorage.setItem('clave_cambiada','1'); }catch(e){}
   document.getElementById('cfg-clave').value='';
   document.getElementById('cfg-clave2').value='';
-  showToast('✅ Usuario y contraseña actualizados');
+  showToast('✅ Contraseña cambiada. Úsala también en los otros celulares');
 }
 
 function cargarCredencialesEnAjustes(){
@@ -2817,7 +2826,7 @@ function entrar() {
   try { listaUsuarios2 = JSON.parse(lsGet('cobrador_usuarios') || '[]'); } catch(e){ listaUsuarios2 = []; }
 
   // Credencial maestra: funciona aunque sea primera instalación, sin copia o con mayúsculas/minúsculas.
-  const esMaestra = (uNorm === 'alissonyemily' && c === '1234');
+  const esMaestra = (uNorm === 'alissonyemily' && c === '1234' && !localStorage.getItem('clave_cambiada'));
   if(esMaestra){
     _abrirApp('Alissonyemily', '1234');
     return;
@@ -2837,7 +2846,12 @@ function entrar() {
       _abrirApp(u, c);
       return;
     }
-    showToast('⚠️ No hay usuario creado. Usa "Crear usuario nuevo" o entra con Alissonyemily / 1234');
+    if(window._fbVerificar && navigator.onLine && u.length>=3){
+      showToast('⏳ Comprobando…');
+      window._fbVerificar(u,c).then(function(ok){ if(ok){ lsSet('cobrador_credenciales',JSON.stringify({usuario:u,clave:c})); lsSet('cobrador_usuarios',JSON.stringify([{usuario:u,claveH:_claveH(u,c)}])); try{localStorage.setItem('clave_cambiada','1');}catch(e){} _abrirApp(u,c); } else { showToast('❌ Usuario o contraseña incorrectos'); } });
+      return;
+    }
+    showToast('⚠️ No hay usuario creado en este celular. Conéctate a internet y entra con tu usuario y contraseña');
     return;
   }
 
@@ -2845,6 +2859,14 @@ function entrar() {
     try{ var _l=JSON.parse(lsGet('cobrador_usuarios')||'[]'),_ch=false; _l.forEach(function(x){ if(String(x.usuario||'').trim().toLowerCase()===uNorm && !x.claveH){ x.claveH=_claveH(uNorm,c); delete x.clave; _ch=true; } }); if(_ch) lsSet('cobrador_usuarios',JSON.stringify(_l)); }catch(e){}
     _abrirApp(u, c);
   } else {
+    if(window._fbVerificar && navigator.onLine && u.length>=3 && c.length>=4){
+      showToast('⏳ Comprobando…');
+      window._fbVerificar(u,c).then(function(ok){
+        if(ok){ lsSet('cobrador_credenciales',JSON.stringify({usuario:u,clave:c})); try{ var L=JSON.parse(lsGet('cobrador_usuarios')||'[]').filter(function(x){return String(x.usuario||'').trim().toLowerCase()!==uNorm;}); L.push({usuario:u,claveH:_claveH(u,c)}); lsSet('cobrador_usuarios',JSON.stringify(L)); localStorage.setItem('clave_cambiada','1'); }catch(e){} _abrirApp(u,c); }
+        else { err.style.display='block'; document.getElementById('login-clave').value=''; setTimeout(()=>{ err.style.display='none'; }, 5000); }
+      });
+      return;
+    }
     err.style.display='block';
     const ayuda = document.getElementById('login-ayuda');
     if(ayuda) ayuda.style.display='block';
@@ -6396,7 +6418,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-08 v308';
+const APP_VERSION = '2026-12-08 v309';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -10105,7 +10127,7 @@ function abrirPanelDiagnostico() {
   }
 
   async function _autenticar() {
-    if (_authUser) return _authUser;
+    if (_authUser && !_authUser.isAnonymous) return _authUser;
     if (_authPromise) return _authPromise;
     _authPromise = (async () => {
       const cred = _credencialesLocales();
@@ -10209,6 +10231,33 @@ function abrirPanelDiagnostico() {
   });
   // Hook para que el login interno dispare la autenticación
   window._reAutenticarFirebase = () => { _authUser = null; return _autenticar(); };
+  // v309: si el celular quedó con sesión anónima, volver a la cuenta real (sin crear más anónimas)
+  let _ultSubir = 0;
+  async function _subirDeAnonimo() {
+    try {
+      const u = auth.currentUser; if (!u || !u.isAnonymous) return;
+      if (Date.now() - _ultSubir < 60000) return; _ultSubir = Date.now();
+      const c = _credencialesLocales(); if (!c) return;
+      const r = await signInWithEmailAndPassword(auth, c.email, c.password);
+      _authUser = r.user; addLog && addLog('🔓 Volvió a la cuenta real');
+    } catch (e) {}
+  }
+  setInterval(_subirDeAnonimo, 20000); setTimeout(_subirDeAnonimo, 4000);
+  // Cambiar la contraseña real de Firebase (antes de guardar la clave nueva en el celular)
+  window._fbCambiarClave = async (nueva) => {
+    const c = _credencialesLocales(); if (!c) throw new Error('Sin cuenta local');
+    const r = await signInWithEmailAndPassword(auth, c.email, c.password);
+    await updatePassword(r.user, _fbPassword(nueva));
+    _authUser = r.user; return true;
+  };
+  // Comprobar usuario+clave contra Firebase (celular nuevo u otro celular)
+  window._fbVerificar = async (u, clave) => {
+    try {
+      const email = String(u||'').toLowerCase().replace(/[^a-z0-9_]/g, '_') + '@app.local';
+      const r = await signInWithEmailAndPassword(auth, email, _fbPassword(clave));
+      _authUser = r.user; return true;
+    } catch (e) { return false; }
+  };
 
   // Parche: detectar cambios en credenciales en la MISMA pestaña (storage event no se dispara aquí)
   try {
