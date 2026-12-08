@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-07 v303">
+<meta name="app-version" content="2026-12-08 v305">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6384,7 +6384,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-07 v303';
+const APP_VERSION = '2026-12-08 v305';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -14685,16 +14685,7 @@ async function orbIAEnviarMensaje(){
 
   let respuesta = '';
   let _acc = null;
-  try{
-    const _sp = window._jSplitVJ ? window._jSplitVJ(texto) : null;
-    if(_sp && _sp.v.length){
-      _sp.v.forEach(function(x){ try{ _orbeMostrarMsg('ai','💅 Viernes:\n'+window.viernes.textoPlano(x), false); }catch(e){} });
-      try{ window.viernes.reaccionar(); }catch(e){}
-      try{ if(window.vjDesdeJarvis) window.vjDesdeJarvis(textoOriginal,_sp.v); }catch(e){}
-      if(_sp.j.length) texto = _sp.j.join(' y ');
-      else _acc = '📊 Eso es de Viernes, jefe 💅 Ella se encarga de esa información, ya te responde en su burbuja rosada.';
-    }
-  }catch(e){}
+  if(window.jvEquipo){ _acc = await window.jvEquipo.resolver('J',textoOriginal); }
   if(!_acc){ try { _acc = _jAcciones(texto); } catch(e){ console.error('jarvis acciones', e); window._jAcc = null; } }
   if(!_acc){ try{ const _ag=await _jAgente(texto); if(_ag) _acc=_ag; }catch(e){ window._jIA=false; } }
   if(!_acc){
@@ -20735,6 +20726,8 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function nombreDia(f){ var p=f.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]); var n=DIAS[d.getDay()]; return DIAS_BONITO[n]+' '+(+p[2])+'/'+(+p[1]); }
   /* devuelve {tipo:'dia',f:'YYYY-MM-DD'} | {tipo:'semana',ini,fin} | null */
   function leerPeriodo(t){
+    var fi=String(t).match(/\b(\d{4}-\d{2}-\d{2})\b/); if(fi){var dt=new Date(fi[1]+'T12:00:00'); if(!isNaN(dt)&&dt.toISOString().slice(0,10)===fi[1]) return {tipo:'dia',f:fi[1]}; return null;}
+
     var h=hoyD();
     if(/\banteayer\b/.test(t)) return {tipo:'dia',f:iso(addD(h,-2))};
     if(/\bayer\b/.test(t)) return {tipo:'dia',f:iso(addD(h,-1))};
@@ -20940,6 +20933,13 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function burbuja(h,cl){ var d=document.createElement('div'); d.className='vf-b '+cl; d.innerHTML=h; chat().appendChild(d); chat().scrollTop=chat().scrollHeight; return d; }
   function chipsInicio(){ return '<div class="vf-chips">'+CHIPS.map(function(c){return '<span class="vf-ch" data-q="'+esc(c[1])+'">'+c[0]+'</span>';}).join('')+'</div>'; }
   function preguntar(q){
+    if(window.jvEquipo && q.charAt(0)!=='#'){
+      burbuja(esc(q),'vf-me');
+      var espera=burbuja('Consultando al equipo…','vf-vi');
+      window.jvEquipo.resolver('V',q).then(function(r){ espera.innerHTML=esc(r).replace(/\n/g,'<br>'); }).catch(function(){ espera.textContent='No pude verificar esa respuesta. Inténtalo otra vez.'; });
+      return;
+    }
+
     if(q==='#diag'){ burbuja('Gastos de un día','vf-me'); burbuja('¿De qué día? 📅'+chipsDia('gastos del ','g'),'vf-vi'); return; }
     if(q==='#diad'){ burbuja('Descuadre de un día','vf-me'); burbuja('¿De qué día quieres el descuadre? ⚖️'+chipsDia('descuadre del ','d'),'vf-vi'); return; }
     var shown=q.replace(/^(gastos|descuadre) del (\d{4})-(\d{2})-(\d{2})$/,function(m,a,y,mo,d){ return (a==='gastos'?'Gastos':'Descuadre')+' del '+nombreDia(y+'-'+mo+'-'+d); });
@@ -21345,30 +21345,10 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     if(window._vjBusy){ $('vjv-hint').textContent='Un momento jefe, estoy respondiendo…'; return; }
     window._vjBusy=true; window._vjNoVoz=true; txt('Ya reviso, jefe… 💅','');
     try{
-      var t=v; try{ t=_jPreparar(v); }catch(e){}
-      var out=[];
-      if(pendiente()){ var r0=await jarvisHace(t); if(r0) out.push('🤖 Jarvis: '+r0); }
-      else{
-        var sp=window._jSplitVJ?window._jSplitVJ(t):{v:[t],j:[]};
-        if(!sp.v.length && !sp.j.length) sp={v:[t],j:[]};
-        sp.v.forEach(function(x){ try{ out.push(window.viernes.textoPlano(x)); }catch(e){} });
-        if(sp.j.length){ var r1=await jarvisHace(sp.j.join(' y ')); if(r1) out.push('🤖 Jarvis lo hizo:\n'+r1); }
-        // Viernes no entendió -> le pregunta a Jarvis (y aprende)
-        if(sp.v.length && !sp.j.length){
-          var rv=null; try{ rv=window.viernes.responder(sp.v.join(' y ')); }catch(e){}
-          if(rv && rv.fb){ out=[]; var r2=await jarvisHace(t);
-            if(r2 && !/^🤔/.test(r2)){ var ya=sabido(t); aprende(t); out.push(ya?'Eso ya lo aprendí: lo resuelve Jarvis 🤖:\n'+r2:['Eso no lo sabía, jefe. Le pregunté a Jarvis 🤖 y me ayudó:','Ole, esa no me la sabía. Jarvis me la resolvió 🤖:','Uy, jefe, me pillaron. Jarvis sí sabe 🤖:'][Math.floor(Math.random()*3)]+'\n'+r2+'\n\n📚 Ya lo aprendí: la próxima vez me lo sé.'); }
-            else out.push('🤔 Ni Jarvis ni yo entendimos eso, jefe. Dímelo de otra forma, por ejemplo: "cuánto presté el jueves", "gastos del martes" o "descuadre del lunes".'); }
-        }
-        // Jarvis no entendió una parte -> se la paso a Viernes
-        else if(sp.j.length && out.length===0 || (out.length && /^🤖 Jarvis lo hizo:\n🤔/.test(out[out.length-1]))){
-          var rr=null; try{ rr=window.viernes.responder(t); }catch(e){}
-          if(rr && !rr.fb){ out=[window.viernes.textoPlano(t)]; }
-        }
-      }
-      txt(out.join('\n\n')||'🤔 No te entendí, jefe.', ''); try{ window.vjHablar(out.join('. ')); }catch(e){}
-      try{ window.viernes.gesto('v-sm',2200); }catch(e){}
-    }catch(e){ txt('⚠️ Algo falló, jefe: '+((e&&e.message)||'error'),''); }
+      var respuesta=await window.jvEquipo.resolver('V',v);
+      txt(respuesta,'Viernes · cuentas; Jarvis · acciones');
+      window.vjHablar(respuesta);
+    }catch(e){ txt('No pude verificar la respuesta. Inténtalo otra vez; no voy a adivinar.',''); }
     window._vjBusy=false; setTimeout(function(){ window._vjNoVoz=false; },400);
   };
   // Jarvis no entendió -> pregunta a Viernes
@@ -21421,8 +21401,180 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
 </style>
 <script id="iris-pupila">
 (function(){ function f(){ try{ document.querySelectorAll('#pleno-fab .jf-pup, #viernes-fab .vf-p').forEach(function(g){ if(g.getAttribute('data-p')) return; var c=g.querySelector('circle'); if(!c) return; var n=document.createElementNS('http://www.w3.org/2000/svg','circle'); n.setAttribute('cx',c.getAttribute('cx')); n.setAttribute('cy',c.getAttribute('cy')); n.setAttribute('r','2.9'); n.setAttribute('fill','#06102a'); c.after(n); g.setAttribute('data-p','1'); });
-    document.querySelectorAll('#pleno-fab .jf-eye').forEach(function(g){ if(g.getAttribute('data-l')) return; var el=g.querySelector('ellipse'); var L=el&&parseFloat(el.getAttribute('cx'))<0; var n=document.createElementNS('http://www.w3.org/2000/svg','path'); n.setAttribute('d',L?'M-29 -12 L-33 -17 M-18 -18 L-18 -23 M-7 -12 L-3 -17':'M29 -12 L33 -17 M18 -18 L18 -23 M7 -12 L3 -17'); n.setAttribute('stroke','#00f0ff'); n.setAttribute('stroke-width','2.2'); n.setAttribute('stroke-linecap','round'); n.setAttribute('fill','none'); g.appendChild(n); g.setAttribute('data-l','1'); }); }catch(e){} }
+    }catch(e){} }
   f(); setTimeout(f,800); setTimeout(f,3000); setInterval(f,6000); })();
+</script>
+<style id="jarvis-viernes-v304">
+/* Asistentes en la esquina izquierda, sin cambiar sus acciones ni paseos. */
+body #pleno-fab,body.nav-on #pleno-fab{
+  left:12px!important;right:auto!important;top:auto!important;
+  bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;
+  transform-origin:bottom left!important;
+}
+body #viernes-fab{
+  left:84px!important;right:auto!important;top:auto!important;
+  bottom:calc(102px + env(safe-area-inset-bottom,0px))!important;
+}
+#pleno-fab{--pleno-fondo:#ffd54f;--pleno-texto:#111827}
+#pleno-fab .pfab-monto{
+  top:-48px!important;bottom:auto!important;left:0!important;right:auto!important;
+  width:max-content!important;min-width:84px;max-width:180px!important;
+  box-sizing:border-box;padding:5px 9px;border-radius:8px;
+  background:var(--pleno-fondo)!important;color:var(--pleno-texto)!important;
+  border:2px solid white;font-size:22px!important;line-height:1.2!important;
+  letter-spacing:0!important;text-shadow:none!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.6)!important;
+}
+#pleno-fab .pfab-hoy{
+  position:absolute;top:-11px;bottom:auto;left:0;min-width:84px;
+  box-sizing:border-box;margin:0!important;padding:2px 6px!important;
+  color:var(--pleno-texto)!important;background:var(--pleno-fondo)!important;
+  font-size:10px!important;letter-spacing:0!important;text-align:center;
+  text-shadow:none!important;box-shadow:none!important;
+}
+/* La confirmación queda por encima de la barra y de los asistentes. */
+#modal-confirmar-overlay{
+  z-index:2147483646!important;box-sizing:border-box;
+  padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));
+}
+#modal-confirmar-overlay .modal{
+  box-sizing:border-box;border-radius:24px;
+  max-height:calc(100vh - 32px - env(safe-area-inset-bottom,0px));
+  max-height:calc(100dvh - 32px - env(safe-area-inset-bottom,0px));
+  overflow-y:auto;
+}
+#modal-confirmar-overlay .modal button{min-height:48px}
+#modal-confirmar-overlay .modal button:last-child{color:var(--text)!important}
+</style>
+
+<style id="jv-equipo-v305-css">
+#jv-entrega{position:fixed;left:12px;bottom:calc(200px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 48px);z-index:1000001;background:linear-gradient(120deg,#082f49,#581c87);color:#fff;border:1px solid #67e8f9;border-radius:16px;padding:10px 14px;font:800 13px Nunito,sans-serif;box-shadow:0 4px 20px #0008;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+#jv-entrega.show{opacity:1;transform:translateY(0)}
+.jv-paquete{position:fixed;z-index:1000002;font-size:24px;pointer-events:none;filter:drop-shadow(0 0 8px #f0abfc)}
+#pleno-fab .jface,#viernes-fab .vf-svg{filter:drop-shadow(0 1px 2px #ffffff55) drop-shadow(0 3px 5px #0008)}
+#pleno-fab .jf-pup,#viernes-fab .vf-p{transition:transform .18s ease-out}
+#pleno-fab.jv-atento .jface,#viernes-fab.jv-atento .vf-svg{animation:jvEscucha .65s ease-in-out 2;filter:drop-shadow(0 0 7px #fff8)}
+@keyframes jvEscucha{50%{transform:rotate(-6deg) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#jv-entrega{transition:none}#pleno-fab.jv-atento .jface,#viernes-fab.jv-atento .vf-svg{animation:none}}
+</style>
+<script id="jv-equipo-v305">
+/* Jarvis + Viernes: memoria de sesión, reparto local y entrega visible v305. */
+(function(){
+  'use strict';
+  var TTL=5*60*1000, memoria=null, ocupado=false;
+  var $=function(id){return document.getElementById(id);};
+  function norm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[¿?¡!]/g,'').trim();}
+  function limpiar(){
+    memoria={cliente:null,fecha:null,preguntas:[],apodos:Object.create(null),ts:0};
+    ['_jUltCli','_jUltimoCliente','_jCtxTema','_jTema','_jForzar'].forEach(function(k){window[k]=null;});
+  }
+  function estado(){if(!memoria||Date.now()-memoria.ts>=TTL) limpiar(); return memoria;}
+  function todos(){try{return getClientes()||[];}catch(e){return [];}}
+  function actual(){var m=estado();return todos().find(function(c){return String(c.id)===String(m.cliente);})||null;}
+  function recordar(c){var m=estado();m.cliente=c.id;m.ts=Date.now();window._jUltCli={id:c.id,ts:m.ts};window._jUltimoCliente=c.id;}
+  function expandir(t){var m=estado();Object.keys(m.apodos).sort(function(a,b){return b.length-a.length;}).forEach(function(k){var c=todos().find(function(c){return String(c.id)===String(m.apodos[k]);});if(c) t=t.replace(_jAliasRegex(k),c.nombre);});return t;}
+  function coincidencias(t){
+    var q=norm(t).replace(/[,.:;]/g,' '), list=todos(), completos=list.filter(function(c){return c.nombre&&(' '+q+' ').includes(' '+norm(c.nombre)+' ') || c.cedula&&String(c.cedula).length>=5&&q.split(/\W+/).includes(String(c.cedula));});
+    if(completos.length) return completos;
+    var stop=new Set(['de','del','la','el','los','las','cliente','saldo','cuota','pago','hoy','ayer','viernes','jarvis','cobra','buscar','gastos','prestamo','ruta']);
+    var tok=q.split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>=3&&!stop.has(w);});
+    return list.filter(function(c){return norm(c.nombre).split(/\s+/).some(function(w){return w.length>=3&&!stop.has(w)&&tok.includes(w);});});
+  }
+  function partes(t){
+    // No cortar nombres (p. ej. Luz y María), importes ni apodos.
+    return String(t).split(/\s+(?:y|e|también|tambien|además|ademas|luego|después|despues)\s+(?=(?:¿?\s*(?:cu[aá]nt[oa]|qu[eé]|cobra|c[oó]brale|busca|abre|ruta|dame|dime|ingresa|anota|registra|m[eé]tele|pon|elimina|borra|renueva|gastos|saldo|descuadre))\b)|;\s*/i).map(function(x){return x.trim();}).filter(Boolean);
+  }
+  function dueno(t){var n=norm(t).replace(/^(?:oye |hola )?(?:jarvis|viernes)[,: ]+/, '').replace(/^y\s+/,'');
+    if(/^(?:cobra|cobrale|busca|buscar|abre|abrir|ruta|llevame|mete|metele|ingresa|registra|anota|pon|borra|elimina|quita|renueva|cambia|corrige|marca|paga|agrega|deshaz|devuelve|guarda|imprime|aprende|recuerda|olvida)\b|\bapodo\b/.test(n))return 'J';
+    if(/\b(saldo|debe|queda|resta|prestado|preste|prestamos?|gastos?|descuadre|cuadramos|cuadra|meta|cuotas?|pagos?|abonos?|pleno|cobrado)\b|cuanto (?:llevo|llevamos|falta)|como (?:voy|vamos)/.test(n))return 'V';
+    return 'J';
+  }
+  function fecha(t){var n=norm(t), iso=n.match(/\b\d{4}-\d{2}-\d{2}\b/);if(iso){var d=new Date(iso[0]+'T12:00:00');return !isNaN(d)&&d.toISOString().slice(0,10)===iso[0]?iso[0]:null;}
+    if(/\b(hoy|ayer|anteayer|antier|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b|\b\d{1,2}[\/-]\d{1,2}\b|\b\d{1,2} de [a-z]+/.test(n)){try{return _jParseFecha(n);}catch(e){}}
+    return null;
+  }
+  function textoPlano(h){var d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>/g,'\n').replace(/<\/?div[^>]*>/g,'\n');return d.textContent||'';}
+  function aviso(t){var el=$('jv-entrega');if(!el){el=document.createElement('div');el.id='jv-entrega';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el);}el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show');},2800);}
+  async function entregar(de,a){
+    aviso(de==='J'?'🤖 Jarvis → 💅 Viernes: te paso las cuentas.':'💅 Viernes → 🤖 Jarvis: te paso la acción.');
+    var from=$(de==='J'?'pleno-fab':'viernes-fab'), to=$(a==='J'?'pleno-fab':'viernes-fab');
+    try{window.viernes.gesto('v-sm',1200);}catch(e){}
+    [from,to].forEach(function(el){if(el){el.classList.add('jv-atento');setTimeout(function(){el.classList.remove('jv-atento');},1500);}});
+    if(from&&to&&from.getClientRects().length&&to.getClientRects().length&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      var x=from.getBoundingClientRect(),y=to.getBoundingClientRect(), packet=document.createElement('div');packet.className='jv-paquete';packet.textContent='✉️';packet.style.left=(x.left+x.width/2)+'px';packet.style.top=(x.top+x.height/2)+'px';document.body.appendChild(packet);
+      var a1=packet.animate([{transform:'translate(-50%,-50%) scale(.7)',opacity:0},{transform:'translate('+((y.left+y.width/2)-(x.left+x.width/2)-12)+'px,'+((y.top+y.height/2)-(x.top+x.height/2)-12)+'px) scale(1.2)',opacity:1}],{duration:650,easing:'ease-in-out'});
+      await a1.finished.catch(function(){});packet.remove();
+    }
+  }
+  var originalViernes=window.viernes.responder;
+  function numeros(t){
+    var n=norm(t), list=coincidencias(t), c=list.length===1?list[0]:null;
+    var individual=/\b(saldo|debe|le queda|le resta|cuanto queda|cuanto le falta)\b/.test(n)||list.length>0&&/prestamo|cuota|pago|abono/.test(n);
+    if(list.length>1)return 'Hay varios clientes con ese nombre: '+list.map(function(c){return c.nombre;}).join(', ')+'. Dime el nombre completo; no voy a escoger por ti.';
+    if(individual){
+      var referencia=/\b(le|el|ella|ese|esa|su)\b/.test(n), nombre=n.match(/\b(?:de|a)\s+(.+)$/);
+      if(!c&&nombre&&!/^(?:hoy|ayer|la semana|esta semana|un dia|todos)\b/.test(nombre[1]))return 'No encuentro ese cliente con seguridad. Dime su nombre completo o cédula.';
+      if(!c&&(referencia||!nombre))c=actual();
+      if(!c)return '¿De qué cliente? Dime el nombre completo o cédula.';
+      recordar(c);
+      if(/saldo|debe|queda|resta|falta/.test(n)){var saldo=c.volado?c.saldoPerdido:c.saldo;return Number.isFinite(Number(saldo))&&saldo!=null?'👤 '+c.nombre+'\n💰 Saldo registrado ahora: '+_jFm(Number(saldo))+'.':'No tengo un saldo válido registrado para '+c.nombre+'. Revisa su ficha.';}
+      if(/historial|cuotas|pagos|abonos|renovaciones|cuantos prestamos/.test(n)){try{return /prestamos|renovaciones/.test(n)?_jRespuestaPrestamos(c,_jFm):_jRespuestaCuotas(c,_jFm);}catch(e){return 'No pude verificar esos datos; no voy a inventarlos.';}}
+      if(/prestamo/.test(n)){var v=c.prestamo;return v!=null&&Number.isFinite(Number(v))?'👤 '+c.nombre+'\n💸 Préstamo registrado: '+_jFm(Number(v))+'.':'No tengo el importe del préstamo registrado para '+c.nombre+'.';}
+    }
+    if(/\bsaldos?\b/.test(n))return 'Dime de qué cliente necesitas el saldo.';
+    var m=estado(), consulta=t;
+    if(!fecha(t)&&m.fecha&&!/semana|total|todos|cartera|calle|meta/.test(n)&&/gasto|descuadre|cobrado/.test(n))consulta+=' del '+m.fecha;
+    var r=originalViernes(consulta);return r&&!r.fb?textoPlano(r.h):'No pude verificar esa cuenta. Dime si necesitas préstamos, saldo, gastos o descuadre y de qué fecha o cliente.';
+  }
+  async function resolver(origen, pregunta){
+    if(ocupado)return 'Un momento, estamos respondiendo. Vuelve a enviar la pregunta cuando terminemos.';
+    ocupado=true;
+    try{
+      var m=estado();m.ts=Date.now();m.preguntas.push({de:origen,texto:String(pregunta),fecha:m.ts});m.preguntas=m.preguntas.slice(-5);
+      if(!m.fecha){try{m.fecha=getFechaActiva();}catch(e){}}
+      var t=expandir(String(pregunta).replace(/^(?:oye\s+|hola\s+)?(?:jarvis|viernes)[,:\s]+/i,'')), f=fecha(t);if(f)m.fecha=f;
+      var ps=partes(t), js=ps.filter(function(p){return dueno(p)==='J';}), vs=ps.filter(function(p){return dueno(p)==='V';}), out=[];
+      // Una confirmación se atiende sólo cuando no es una nueva consulta de cuentas.
+      if(window._jAcc&&vs.length===0){js=[t];}
+      if(js.length){if(origen==='V')await entregar('V','J');
+        for(var i=0;i<js.length;i++){
+          var p=expandir(js[i]), cs=coincidencias(p);
+          if(/^(hola|buenos dias|buenas tardes|buenas noches|gracias|saluda)[.! ]*$/.test(norm(p))){aviso('🤖 ¡Hola, jefe! 💅 Aquí estamos los dos.');try{window.viernes.juntos(0);}catch(e){}out.push('🤖 Jarvis: ¡Aquí estamos! Yo me encargo de las acciones y Viernes de tus cuentas.');continue;}
+          if(cs.length>1){out.push('🤖 Jarvis: Hay varios clientes: '+cs.map(function(c){return c.nombre;}).join(', ')+'. Dime el nombre completo. No hice cambios.');continue;}
+          if(cs.length===1)recordar(cs[0]);
+          if(/^(?:cobra|cobrale|busca|buscar|abre|abrir)(?:\s+la ficha)?\s+(?:a\s+|de\s+)?/i.test(norm(p))&&!cs.length&&!/\b(clientes|cuentas|gastos|prestamos|ruta|menu|ajustes|sistema|historial|notas)\b/.test(norm(p))&&!/\b(le|el|ella|ese|esa|su)\b/.test(norm(p))){out.push('🤖 Jarvis: No identifico ese cliente con seguridad. Dime su nombre completo o cédula. No hice cambios.');continue;}
+          var r;
+          if(cs.length===1 && /^(busca|buscar)\b/.test(norm(p))){
+            try{lupaIrACliente(cs[0].id);r='Te muestro a '+cs[0].nombre+'.';}catch(e){r='No pude abrir ese cliente. Inténtalo otra vez.';}
+          }else if(cs.length===1 && /^(cobra|cobrale)\b/.test(norm(p)) && !/\d/.test(p)){
+            window._jAcc={tipo:'pago',paso:'monto',cid:cs[0].id,monto:null,fecha:m.fecha,ts:Date.now()};
+            r='¿Cuánto cobro a '+cs[0].nombre+'? No registré nada todavía.';
+          }else{try{r=await _jAcciones(p);}catch(e){r=null;}}
+
+          out.push('🤖 Jarvis: '+(r||'No entendí la acción. Dime si quieres cobrar, buscar un cliente, abrir su ficha o seguir la ruta. No hice cambios.'));
+          if(window._jUltCli){var cc=todos().find(function(c){return c.id===window._jUltCli.id;});if(cc)recordar(cc);}
+          if(window._jAcc&&i<js.length-1){out.push('Termina la confirmación anterior antes de otra acción.');break;}
+        }
+      }
+      if(vs.length){
+        if(origen==='J'||js.length)await entregar('J','V');
+        var respuestasV=[];
+        for(var k=0;k<vs.length;k++){var cuenta=numeros(expandir(vs[k]));respuestasV.push(cuenta);out.push('💅 Viernes: '+cuenta);}
+        if(origen==='J' && window.vjBarra){window.vjBarra(true);if($('vjv-txt'))$('vjv-txt').textContent=respuestasV.join('\n\n');if($('vjv-hint'))$('vjv-hint').textContent='Viernes · Jarvis me pasó las cuentas';}
+      }
+      return out.join('\n\n');
+    }finally{ocupado=false;}
+  }
+  window.jvEquipo={resolver:resolver,numeros:numeros,dueno:dueno,partes:partes,memoria:function(){return JSON.parse(JSON.stringify(estado()));},limpiar:limpiar,entregar:entregar};
+  // Ambos usan exactamente el mismo almacén temporal, nunca una respuesta aprendida como dato.
+  _jAliasGet=function(){return Object.assign({},estado().apodos);};
+  _jAliasSet=function(o){var m=estado();m.apodos=Object.assign(Object.create(null),o);m.ts=Date.now();};
+  window.viernes.responder=function(t){return {h:(function(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/\n/g,'<br>');})(numeros(expandir(t))),e:'v-sm'};};
+  window.viernes.textoPlano=function(t){return numeros(expandir(t));};
+  setInterval(function(){estado();},10000);
+  document.addEventListener('visibilitychange',function(){estado();});
+})();
+
 </script>
 </body>
 </html>
