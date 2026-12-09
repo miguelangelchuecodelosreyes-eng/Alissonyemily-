@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-08 v314">
+<meta name="app-version" content="2026-12-08 v316">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1557,19 +1557,19 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
         <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">💵 Base.c</span>
         <input type="number" id="input-base" placeholder="0" inputmode="numeric"
           style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
-          oninput="recalcularCuentas()" autocomplete="off">
+          oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;font-weight:800;color:#6d28d9;white-space:nowrap">🤝 Base.p</span>
         <input type="number" id="input-basep" placeholder="0" inputmode="numeric"
           style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
-          oninput="recalcularCuentas()" autocomplete="off">
+          oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap;flex:none">⚖️ Descuadre</span>
         <input type="number" id="input-dscd" placeholder="0" inputmode="numeric"
           style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
-          oninput="recalcularCuentas()" autocomplete="off">
+          oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;background:#e0fff0">
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1599,19 +1599,19 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
         <span style="display:flex;align-items:center;gap:8px"><span style="font-size:22px;font-weight:900;color:#ef4444;line-height:1;white-space:nowrap">−</span><button type="button" onclick="negAgregar()" style="border:none;background:#fee2e2;color:#dc2626;font-weight:900;border-radius:8px;width:26px;height:26px;font-size:15px;line-height:1;cursor:pointer">+</button></span>
         <input type="number" id="input-negativo" placeholder="0" inputmode="numeric"
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
-          oninput="recalcularCuentas()" autocomplete="off">
+          oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;font-weight:700;color:#555">💳 Neki</span>
         <input type="number" id="input-neki" placeholder="0" inputmode="numeric"
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
-          oninput="recalcularCuentas()" autocomplete="off">
+          oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;font-weight:700;color:#555">💸 Gasto</span>
         <input type="number" id="input-gasto" placeholder="0" inputmode="numeric" readonly
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#ff4444;text-align:right;background:transparent;cursor:default"
-          oninput="recalcularCuentas()" autocomplete="off">
+          oninput="_recalcDeb()" autocomplete="off">
       </div>
 
       <div style="padding:5px 8px;background:#ffe8e8;display:flex;justify-content:space-between;align-items:center">
@@ -1653,7 +1653,7 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
         <div class="entregado-label">💵 Efectivo</div>
         <input type="number" id="input-entregado" placeholder="0"
           style="background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,0.3);color:white;font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;text-align:right;width:140px;outline:none;padding:4px 0"
-          oninput="recalcularCuentas()" inputmode="numeric" autocomplete="off">
+          oninput="_recalcDeb()" inputmode="numeric" autocomplete="off">
       </div>
       <div class="descuadre-caja neutro" id="caja-descuadre">
         <div class="descuadre-label neutro" id="descuadre-label">DESCUADRE</div>
@@ -6418,7 +6418,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-08 v314';
+const APP_VERSION = '2026-12-08 v316';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21701,6 +21701,85 @@ body #viernes-fab{
 <script id="figuras-ojos-v314">
 (function(){ function m(){ try{ document.querySelectorAll('#pleno-fab .jf-eye').forEach(function(e){ var p=e.querySelector('.jf-pup'),f=e.querySelector(':scope>.jf-fig'); if(p&&f){ p.insertBefore(f,p.lastElementChild); } }); }catch(x){} }
   m(); setInterval(m,700); })();
+</script>
+<script id="viernes-buenosdias-v315">
+(function(){
+  window._recalcDeb=function(){ clearTimeout(window._rcT); window._rcT=setTimeout(function(){ try{ recalcularCuentas(); }catch(e){} },180); };
+  // anti doble toque en pagos
+  try{ var op=window.pagarCuota; if(typeof op==='function' && !op._dt){ var ult={}; var np=function(id){ var k=String(id&&id.id!=null?id.id:id), t=Date.now(); if(ult[k]&&t-ult[k]<900) return; ult[k]=t; return op.apply(this,arguments); }; np._dt=1; window.pagarCuota=np; } }catch(e){}
+  function fm(n){ return '$'+String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+  function semHoy(){
+    var out=[];
+    try{
+      var hoy=getFechaActiva(), dow=new Date(hoy+'T00:00:00').getDay();
+      (getClientes()||[]).forEach(function(c){
+        if(!c||c.volado||c.cancelado||(c.tipo||'')!=='semanal'||!(c.saldo>0)) return;
+        if(diaSemanaNombre2Num(c.diaSemana)!==dow) return;
+        if((c.pagos||[]).some(function(p){ return p.fecha===hoy; })) return;
+        out.push({n:String(c.nombre||'').trim().split(/\s+/).slice(0,2).join(' ').toLowerCase().replace(/(^|\s)\S/g,function(x){return x.toUpperCase();}),q:c.cuotaSugerida||0});
+      });
+    }catch(e){}
+    return out;
+  }
+  function texto(){
+    var h=new Date().getHours(), sal=h<12?'Buenos días':(h<19?'Buenas tardes':'Buenas noches');
+    var l=semHoy();
+    if(!l.length) return sal+', jefe 💅\nPara hoy no hay semanales por cobrar.';
+    return sal+', jefe 💅\nPara hoy '+(l.length===1?'hay 1 semanal':'hay '+l.length+' semanales')+':\n'+l.slice(0,10).map(function(x){ return '¿Ya le cobró a '+x.n+'? Tiene que dar '+fm(x.q); }).join('\n')+(l.length>10?'\n… y '+(l.length-10)+' más':'');
+  }
+  function mostrar(force){
+    try{
+      var f=getFechaActiva(), k='vj_buenosdias';
+      if(!force){ if(localStorage.getItem(k)===f) return; }
+      var fab=document.getElementById('viernes-fab'); if(!fab||getComputedStyle(fab).display==='none') return false;
+      localStorage.setItem(k,f);
+      var t=texto(), r=fab.getBoundingClientRect(), b=document.createElement('div');
+      b.className='vf-globo'; b.style.whiteSpace='pre-line'; b.style.textAlign='center'; b.style.maxWidth='78vw'; b.textContent=t; document.body.appendChild(b);
+      var bw=b.offsetWidth,bh=b.offsetHeight; b.style.left=Math.max(8,Math.min(window.innerWidth-bw-8,r.left+r.width/2-bw/2))+'px'; b.style.top=Math.max(8,r.top-bh-8)+'px';
+      setTimeout(function(){ b.remove(); },14000);
+      try{ window.viernes&&window.viernes.gesto&&window.viernes.gesto('v-sm',3000); }catch(e){}
+      try{ window.vjHablar&&window.vjHablar(t.replace(/\n/g,'. ')); }catch(e){}
+      return true;
+    }catch(e){ return false; }
+  }
+  window._vjBuenosDias=mostrar;
+  window._vjSemHoy=semHoy; window._vjFm=fm;
+  var n=0, iv=setInterval(function(){ n++; var ok=mostrar(false); if(ok===true||ok===undefined&&localStorage.getItem('vj_buenosdias')===(window.getFechaActiva&&getFechaActiva())||n>40) clearInterval(iv); },3000);
+})();
+</script>
+<script id="viernes-reporte-v316">
+(function(){
+  function fm(n){ return window._vjFm?window._vjFm(n):'$'+n; }
+  function reporte(){
+    var f=getFechaActiva(), m=null; try{ m=JSON.parse(lsGet('sup_manual_'+f)||'null'); }catch(e){}
+    m=m||{};
+    var base=(m.basec!=null||m.basep!=null||m.dscd!=null)?((m.basec||0)+(m.basep||0)):(m.base||0);
+    var dsc=m.dscd||0, neg=m.negativo||0, l=window._vjSemHoy?window._vjSemHoy():[];
+    var r='Jefe, el reporte es:\n';
+    var p=[];
+    if(base>0) p.push('sale con base de '+fm(base));
+    if(neg>0) p.push((p.length?'y ':'sale ')+'con un negativo de '+fm(neg));
+    var linea=p.length?(p.join(' ')):'no tiene base registrada hoy';
+    if(dsc>0) linea+=' más '+fm(dsc)+' en descuadre';
+    r+=linea.charAt(0).toUpperCase()+linea.slice(1)+'.\n';
+    if(l.length){ r+='Y tiene '+l.length+' semanal'+(l.length>1?'es':'')+' de hoy:\n'+l.slice(0,12).map(function(x){ return x.n+' de '+fm(x.q); }).join('\n'); }
+    else r+='No tiene semanales pendientes hoy.';
+    return r;
+  }
+  window._vjReporte=reporte;
+  function pide(t){ t=String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); return /\b(reporte|resumen)\b.{0,12}\bdia\b|\breporte de hoy\b|\bel reporte\b|^reporte$/.test(t); }
+  function enganchar(){
+    try{
+      var J=window.jvEquipo; if(!J||J._rep) return false;
+      var o=J.resolver; J.resolver=async function(q,t){ if(q==='V'&&pide(t)){ try{ return reporte(); }catch(e){} } return o.apply(this,arguments); }; J._rep=1;
+      var V=window.viernes; if(V){ var tp=V.textoPlano, rs=V.responder;
+        V.textoPlano=function(t){ if(pide(t)) return reporte(); return tp.apply(this,arguments); };
+        V.responder=function(t){ if(pide(t)){ var d=document.createElement('div'); d.textContent=reporte(); return {h:d.innerHTML.replace(/\n/g,'<br>'),e:'v-money'}; } return rs.apply(this,arguments); }; }
+      return true;
+    }catch(e){ return false; }
+  }
+  var n=0, iv=setInterval(function(){ n++; if(enganchar()||n>30) clearInterval(iv); },1000);
+})();
 </script>
 </body>
 </html>
