@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-08 v321">
+<meta name="app-version" content="2026-12-09 v323">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6418,7 +6418,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-08 v321';
+const APP_VERSION = '2026-12-09 v323';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21894,7 +21894,7 @@ body #viernes-fab{
         var pre=quien==='V'?'Dilo con voz de mujer joven, dulce, suave y cálida, natural, sin sonar robótica: ':'Dilo con voz de hombre, serena, segura y natural: ';
         var k=quien+'|'+txt, ya=gcache[k];
         var p=ya?Promise.resolve(ya):fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gk.trim()},body:JSON.stringify({contents:[{parts:[{text:pre+txt}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voz}}}}})}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){ var pt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]; var b=pt&&pt.inlineData&&pt.inlineData.data; if(!b) throw new Error('sin audio'); var buf=_jrvPcmABuffer(b,ac); gcache[k]=buf; return buf; });
-        p.then(function(buf){ var src=ac.createBufferSource(); src.buffer=buf; src.connect(ac.destination); src.onended=function(){ res(); }; src.start(); }).catch(function(e){ rej(e); });
+        p.then(function(buf){ var src=ac.createBufferSource(); src.buffer=buf; src.connect(ac.destination); src.onended=function(){ try{ window._habla&&window._habla(quien,false); }catch(e){} res(); }; try{ window._habla&&window._habla(quien,true); }catch(e){} src.start(); }).catch(function(e){ rej(e); });
       }catch(e){ rej(e); }
     });
   }
@@ -21907,7 +21907,7 @@ body #viernes-fab{
   function globo(quien,texto,ms){
     try{
       var fab=document.getElementById(quien==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){};
-      var r=fab.getBoundingClientRect(), b=document.createElement('div'); b.className=(quien==='V'?'vf-globo':'jv-globo'); b.setAttribute('data-hablado','1'); b.style.whiteSpace='pre-line'; b.style.textAlign='center'; b.style.maxWidth='80vw'; b.style.animation='none'; b.style.opacity='1'; b.textContent=texto; document.body.appendChild(b);
+      var r=fab.getBoundingClientRect(), b=document.createElement('div'); b.className=(quien==='V'?'vf-globo':'jv-globo'); b.setAttribute('data-hablado','1'); b.style.whiteSpace='pre-line'; b.style.textAlign='center'; b.style.maxWidth='80vw'; b.style.animation='none'; b.style.opacity='1'; b.textContent=texto; document.body.appendChild(b); try{ window._ocultarGlobo&&window._ocultarGlobo(b,quien); }catch(e){}
       var bw=b.offsetWidth,bh=b.offsetHeight; b.style.left=Math.max(8,Math.min(window.innerWidth-bw-8,r.left+r.width/2-bw/2))+'px'; b.style.top=Math.max(8,r.top-bh-8)+'px';
       return function(){ try{ b.remove(); }catch(e){} };
     }catch(e){ return function(){}; }
@@ -21987,7 +21987,7 @@ body #viernes-fab{
 (function(){
   function off(){ try{ return localStorage.getItem('jrv_voz_off')==='1'||localStorage.getItem('jrv_silencio')==='1'||localStorage.getItem('vj_charla_voz')==='0'; }catch(e){ return false; } }
   var cola=0;
-  function hablar(quien,texto){
+  function hablar(quien,texto,nodo){
     try{
       if(off()||!window.speechSynthesis||!window._limpiarVoz) return;
       if(window._saludoCorriendo) return;
@@ -21997,15 +21997,15 @@ body #viernes-fab{
       u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
       if(quien==='V'){ u.pitch=1.12; u.rate=.97; } else { u.pitch=.8; u.rate=1.0; }
       u.volume=1; cola++; var fin=function(){ cola=Math.max(0,cola-1); }; u.onend=fin; u.onerror=fin;
-      speechSynthesis.speak(u);
+      u._q=quien; speechSynthesis.speak(u); try{ if(nodo&&window._ocultarGlobo) window._ocultarGlobo(nodo,quien); }catch(e){}
     }catch(e){}
   }
   var mo=new MutationObserver(function(ms){
     ms.forEach(function(m){ m.addedNodes.forEach(function(n){
       try{
         if(n.nodeType!==1||!n.classList||n.getAttribute('data-hablado')) return;
-        if(n.classList.contains('vf-globo')){ n.setAttribute('data-hablado','1'); hablar('V',n.textContent); }
-        else if(n.classList.contains('jv-globo')){ n.setAttribute('data-hablado','1'); hablar('J',n.textContent); }
+        if(n.classList.contains('vf-globo')){ n.setAttribute('data-hablado','1'); hablar('V',n.textContent,n); }
+        else if(n.classList.contains('jv-globo')){ n.setAttribute('data-hablado','1'); hablar('J',n.textContent,n); }
       }catch(e){}
     }); });
   });
@@ -22059,7 +22059,7 @@ body #viernes-fab{
       window._saludoCorriendo=true;
       var nota={}, dec=window._decir;
       var j='Dígame, jefe. ¿Me estaba llamando?', v='Dime, jefe… ¿me llamabas? Aquí estoy para lo que necesites.';
-      function gl(q,tx){ var fab=document.getElementById(q==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){}; var r=fab.getBoundingClientRect(), g=document.createElement('div'); g.className=(q==='V'?'vf-globo':'jv-globo'); g.setAttribute('data-hablado','1'); g.style.whiteSpace='pre-line'; g.style.textAlign='center'; g.style.maxWidth='80vw'; g.style.animation='none'; g.style.opacity='1'; g.textContent=tx; document.body.appendChild(g); var gw=g.offsetWidth,gh=g.offsetHeight; g.style.left=Math.max(8,Math.min(innerWidth-gw-8,r.left+r.width/2-gw/2))+'px'; g.style.top=Math.max(8,r.top-gh-8)+'px'; return function(){ g.remove(); }; }
+      function gl(q,tx){ var fab=document.getElementById(q==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){}; var r=fab.getBoundingClientRect(), g=document.createElement('div'); g.className=(q==='V'?'vf-globo':'jv-globo'); g.setAttribute('data-hablado','1'); g.style.whiteSpace='pre-line'; g.style.textAlign='center'; g.style.maxWidth='80vw'; g.style.animation='none'; g.style.opacity='1'; g.textContent=tx; document.body.appendChild(g); try{ window._ocultarGlobo&&window._ocultarGlobo(g,q); }catch(e){} var gw=g.offsetWidth,gh=g.offsetHeight; g.style.left=Math.max(8,Math.min(innerWidth-gw-8,r.left+r.width/2-gw/2))+'px'; g.style.top=Math.max(8,r.top-gh-8)+'px'; return function(){ g.remove(); }; }
       if(quien!=='V'){ var q1=gl('J',j); try{ window.viernes&&window.viernes.gesto&&window.viernes.gesto('v-sm',1200); }catch(e){}
       if(dec) await dec(j,'J',nota); else await new Promise(function(r){setTimeout(r,1800);}); q1(); }
       if(quien!=='J'){ var q2=gl('V',v); try{ window.viernes&&window.viernes.gesto&&window.viernes.gesto('v-co',2400); }catch(e){}
@@ -22068,6 +22068,68 @@ body #viernes-fab{
     window._saludoCorriendo=false; try{ window._jvExtra&&window._jvExtra.setBusy&&window._jvExtra.setBusy(false); }catch(e){}
     reiniciar();
   };
+})();
+</script>
+<script id="boca-voz-v322">
+(function(){
+  var st=document.createElement('style'); st.id='boca-voz-v322-css';
+  st.textContent='@keyframes vfm3{0%{opacity:1}33%,100%{opacity:0}}@keyframes vfm2{0%{opacity:0}33%{opacity:1}66%,100%{opacity:0}}@keyframes vfm1{0%,66%{opacity:0}67%,100%{opacity:1}}'+
+  '#viernes-fab.v-habla .vf-m3{animation:vfm3 .42s steps(1,end) infinite!important}#viernes-fab.v-habla .vf-m2{animation:vfm2 .42s steps(1,end) infinite!important}#viernes-fab.v-habla .vf-m1{animation:vfm1 .42s steps(1,end) infinite!important}'+
+  '@keyframes jfm1{0%,66%{opacity:0}67%,100%{opacity:1}}@keyframes jfm2{0%{opacity:0}33%{opacity:1}66%,100%{opacity:0}}@keyframes jfm3{0%{opacity:1}33%,100%{opacity:0}}'+
+  '#pleno-fab .jface.jv-habla .jf-m1{animation:jfm1 .42s steps(1,end) infinite!important}#pleno-fab .jface.jv-habla .jf-m2{animation:jfm2 .42s steps(1,end) infinite!important}#pleno-fab .jface.jv-habla .jf-mo{animation:jfm3 .42s steps(1,end) infinite!important}';
+  document.head.appendChild(st);
+  var cnt={J:0,V:0}, rev={J:null,V:null};
+  function ponerBoca(q,on){
+    try{
+      if(q==='V'){ var f=document.getElementById('viernes-fab'); if(f) f.classList.toggle('v-habla',!!on); }
+      else { var j=document.querySelector('#pleno-fab .jface'); if(j) j.classList.toggle('jv-habla',!!on); }
+    }catch(e){}
+  }
+  window._habla=function(q,on){
+    q=(q==='V')?'V':'J'; cnt[q]=Math.max(0,cnt[q]+(on?1:-1));
+    if(on){ clearTimeout(rev[q]); }
+    ponerBoca(q,cnt[q]>0);
+  };
+  /* letras: si habla con voz, el globo de texto no se ve; si la voz falla o no arranca, se muestra */
+  function vozActiva(){ try{ return !!window.speechSynthesis&&localStorage.getItem('jrv_voz_off')!=='1'&&localStorage.getItem('jrv_silencio')!=='1'; }catch(e){ return false; } }
+  window._ocultarGlobo=function(b,q){
+    try{
+      if(!b||!vozActiva()) return; q=(q==='V')?'V':'J';
+      b.style.visibility='hidden'; b._oc=1;
+      clearTimeout(rev[q]); rev[q]=setTimeout(function(){ if(b&&b.style) b.style.visibility='visible'; },2800);
+    }catch(e){}
+  };
+  function revelarTodos(q){ try{ document.querySelectorAll(q==='V'?'.vf-globo':'.jv-globo').forEach(function(b){ if(b._oc) b.style.visibility='visible'; }); }catch(e){} }
+  /* hablar por letras: la boca se mueve mientras el globo está visible */
+  function bocaTexto(b,q){ try{ var n=((b.textContent||'').length); var ms=Math.min(7000,Math.max(1300,n*65)); window._habla(q,true); setTimeout(function(){ window._habla(q,false); },ms); }catch(e){} }
+  try{
+    new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){
+      try{ if(n.nodeType!==1||!n.classList) return; var q=n.classList.contains('vf-globo')?'V':(n.classList.contains('jv-globo')?'J':null); if(!q) return;
+        if(!vozActiva()) bocaTexto(n,q);
+        else setTimeout(function(){ if(n._oc&&n.style.visibility==='visible'&&!n._bt){ n._bt=1; bocaTexto(n,q); } },2900);
+      }catch(e){} }); }); }).observe(document.body,{childList:true});
+  }catch(e){}
+  /* escuchar toda la voz del navegador: mueve la boca de quien habla */
+  try{
+    var S=window.speechSynthesis;
+    if(S&&!S._v322){ var sp=S.speak; S._v322=1;
+      S.speak=function(u){
+        try{
+          var q=u._q||((u.pitch>1.05)?'V':'J'), on=false;
+          u.addEventListener('start',function(){ if(!on){ on=true; window._habla(q,true); } });
+          var fin=function(){ if(on){ on=false; window._habla(q,false); } };
+          u.addEventListener('end',fin);
+          u.addEventListener('error',function(e){ fin(); if(e&&/not-allowed/.test(e.error||'')) revelarTodos(q); });
+        }catch(e){}
+        return sp.call(this,u);
+      };
+    }
+  }catch(e){}
+  /* voz online de Jarvis (Gemini/Google) cuando contesta en el chat */
+  try{
+    var ot=window._jrvTocarBuffer;
+    if(typeof ot==='function'&&!ot._v322){ var nt=function(){ var r; try{ window._habla('J',true); r=ot.apply(this,arguments); }catch(e){ window._habla('J',false); throw e; } return Promise.resolve(r).then(function(x){ window._habla('J',false); return x; },function(e){ window._habla('J',false); throw e; }); }; nt._v322=1; window._jrvTocarBuffer=nt; }
+  }catch(e){}
 })();
 </script>
 </body>
