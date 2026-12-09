@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-08 v319">
+<meta name="app-version" content="2026-12-08 v320">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6418,7 +6418,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-08 v319';
+const APP_VERSION = '2026-12-08 v320';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21843,7 +21843,7 @@ body #viernes-fab{
 <script id="saludo-voces-v318">
 (function(){
   function vozOff(){ try{ return localStorage.getItem('jrv_voz_off')==='1'||localStorage.getItem('jrv_silencio')==='1'; }catch(e){ return false; } }
-  function esVoces(){ try{ return (speechSynthesis.getVoices()||[]).filter(function(v){ return v.lang&&/^es/i.test(v.lang); }); }catch(e){ return []; } }
+  function esVoces(){ try{ return (speechSynthesis.getVoices()||[]).filter(function(v){ return v.lang&&/^es/i.test(v.lang); }).sort(function(a,b){ return (b.localService?1:0)-(a.localService?1:0); }); }catch(e){ return []; } }
   var FEM=/female|mujer|paulina|monica|mónica|helena|sabina|laura|luciana|camila|sofia|sofía|elvira|dalia|salome|salomé|isabela|esperanza|lupe|marisol|valentina|catalina|carolina|sfb|eea|eec|ces|sff/i;
   var MAS=/male\b|hombre|jorge|diego|carlos|juan|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|esteban|miguel|\beed\b|\bsfd\b|\bbaa\b/i;
   function vozViernes(){
@@ -21857,7 +21857,7 @@ body #viernes-fab{
   }
   function limpiar(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\$\s?([\d.,]+)/g,'$1 pesos').replace(/\n+/g,'. ').replace(/\s+/g,' ').trim().slice(0,520); }
   /* hablar y esperar a que termine */
-  function decir(texto,quien,nota){
+  function decirB(texto,quien,nota){
     return new Promise(function(res){
       var x=limpiar(texto), listo=false, fin=function(){ if(!listo){ listo=true; res(); } };
       var seg=Math.max(2500,x.length*80+800);
@@ -21866,15 +21866,36 @@ body #viernes-fab{
         speechSynthesis.cancel();
         var u=new SpeechSynthesisUtterance(x), v=quien==='V'?vozViernes():vozJarvis();
         u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
-        if(quien==='V'){ u.pitch=1.3; u.rate=1.02; } else { u.pitch=.75; u.rate=.98; }
+        if(quien==='V'){ u.pitch=1.12; u.rate=.95; } else { u.pitch=.8; u.rate=.98; }
         u.volume=1; u.onend=fin;
         u.onerror=function(e){ if(e&&/not-allowed|interrupted|canceled/.test(e.error||'')) nota.sinVoz=true; setTimeout(fin,Math.min(seg,9000)); };
         var arr=setTimeout(function(){ if(!listo&&!nota.vio){ nota.sinVoz=true; fin(); } },2200); u.onstart=function(){ nota.vio=true; clearTimeout(arr); };
-        setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){ fin(); } },120);
+        setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){ fin(); } },40);
         setTimeout(fin,seg+12000);
       }catch(e){ setTimeout(fin,Math.min(seg,9000)); }
     });
   }
+  var gcache={};
+  function gemKey(){ try{ return localStorage.getItem('jrv_gemini_key')||''; }catch(e){ return ''; } }
+  function gemHablar(txt,quien){
+    return new Promise(function(res,rej){
+      try{
+        var gk=gemKey(); if(!gk||typeof _jrvCtx!=='function'||typeof _jrvPcmABuffer!=='function') return rej('sin gemini');
+        var ac=_jrvCtx(); if(!ac) return rej('sin audio'); try{ ac.resume&&ac.resume(); }catch(e){}
+        var voz=quien==='V'?'Achernar':'Charon';
+        var pre=quien==='V'?'Dilo con voz de mujer joven, dulce, suave y cálida, natural, sin sonar robótica: ':'Dilo con voz de hombre, serena, segura y natural: ';
+        var k=quien+'|'+txt, ya=gcache[k];
+        var p=ya?Promise.resolve(ya):fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gk.trim()},body:JSON.stringify({contents:[{parts:[{text:pre+txt}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voz}}}}})}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){ var pt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0]; var b=pt&&pt.inlineData&&pt.inlineData.data; if(!b) throw new Error('sin audio'); var buf=_jrvPcmABuffer(b,ac); gcache[k]=buf; return buf; });
+        p.then(function(buf){ var src=ac.createBufferSource(); src.buffer=buf; src.connect(ac.destination); src.onended=function(){ res(); }; src.start(); }).catch(function(e){ rej(e); });
+      }catch(e){ rej(e); }
+    });
+  }
+  function decir(texto,quien,nota){
+    var x=limpiar(texto);
+    if(!x||vozOff()||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota);
+    return gemHablar(x,quien).catch(function(){ nota.gemFalla=true; return decirB(texto,quien,nota); });
+  }
+  window._decir=decir;
   function globo(quien,texto,ms){
     try{
       var fab=document.getElementById(quien==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){};
@@ -21947,7 +21968,7 @@ body #viernes-fab{
     try{ if(vozOff()||!window.speechSynthesis||!t) return;
       var x=limpiar(t).slice(0,420); if(!x) return;
       speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(x), v=vozViernes(); u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } u.pitch=1.3; u.rate=1.02; u.volume=1;
+      var u=new SpeechSynthesisUtterance(x), v=vozViernes(); u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } u.pitch=1.12; u.rate=.95; u.volume=1;
       var bar=document.getElementById('vjv-bar'); u.onstart=function(){ if(bar) bar.classList.add('habla'); try{ window.viernes.gesto('v-sm',1500); }catch(e){} }; u.onend=u.onerror=function(){ if(bar) bar.classList.remove('habla'); };
       setTimeout(function(){ speechSynthesis.speak(u); },120);
     }catch(e){}
@@ -21966,7 +21987,7 @@ body #viernes-fab{
       if(cola>=3) return; /* no acumular */
       var u=new SpeechSynthesisUtterance(x), v=quien==='V'?window._vozV():window._vozJ();
       u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
-      if(quien==='V'){ u.pitch=1.3; u.rate=1.05; } else { u.pitch=.75; u.rate=1.0; }
+      if(quien==='V'){ u.pitch=1.12; u.rate=.97; } else { u.pitch=.8; u.rate=1.0; }
       u.volume=1; cola++; var fin=function(){ cola=Math.max(0,cola-1); }; u.onend=fin; u.onerror=fin;
       speechSynthesis.speak(u);
     }catch(e){}
@@ -21991,6 +22012,37 @@ body #viernes-fab{
     box.appendChild(d);
   });
   try{ mo2.observe(document.body,{childList:true,subtree:true}); }catch(e){}
+})();
+</script>
+<script id="llamar-v320">
+(function(){
+  var st=document.createElement('style'); st.id='llamar-v320-css';
+  st.textContent='body:not(:has(#pantalla-clientes.activa)):not(.sp-llamado) #pleno-fab,body:not(:has(#pantalla-clientes.activa)):not(.sp-llamado) #viernes-fab,body:not(:has(#pantalla-clientes.activa)):not(.sp-llamado) .jv-globo,body:not(:has(#pantalla-clientes.activa)):not(.sp-llamado) .vf-globo{display:none!important}'+
+  '#llamar-fab{position:fixed;right:10px;bottom:96px;z-index:7990;width:46px;height:46px;border-radius:50%;border:2px solid #00f0ff;background:linear-gradient(135deg,#06182b,#2a0a3a);color:#fff;font:900 20px Nunito,system-ui,sans-serif;display:none;align-items:center;justify-content:center;box-shadow:0 0 12px #00f0ff88,0 0 12px #ff4fd855}'+
+  'body:not(:has(#pantalla-clientes.activa)):not(.sp-llamado):not(.pin-bloq) #llamar-fab{display:flex}'+
+  'html.pin-lock #llamar-fab{display:none!important}';
+  document.head.appendChild(st);
+  var b=document.createElement('button'); b.id='llamar-fab'; b.setAttribute('aria-label','Llamar a Jarvis y Viernes'); b.innerHTML='🎧'; document.body.appendChild(b);
+  var t=null;
+  function ocultar(){ document.body.classList.remove('sp-llamado'); clearTimeout(t); }
+  function reiniciar(){ clearTimeout(t); t=setTimeout(ocultar,45000); }
+  document.addEventListener('pointerdown',function(){ if(document.body.classList.contains('sp-llamado')) reiniciar(); },true);
+  b.onclick=async function(){
+    try{
+      document.body.classList.add('sp-llamado'); reiniciar();
+      try{ window._jvExtra&&window._jvExtra.setBusy&&window._jvExtra.setBusy(true); }catch(e){}
+      window._saludoCorriendo=true;
+      var nota={}, dec=window._decir;
+      var j='Dígame, jefe. ¿Me estaba llamando?', v='Dime, jefe… ¿me llamabas? Aquí estoy para lo que necesites.';
+      function gl(q,tx){ var fab=document.getElementById(q==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){}; var r=fab.getBoundingClientRect(), g=document.createElement('div'); g.className=(q==='V'?'vf-globo':'jv-globo'); g.setAttribute('data-hablado','1'); g.style.whiteSpace='pre-line'; g.style.textAlign='center'; g.style.maxWidth='80vw'; g.style.animation='none'; g.style.opacity='1'; g.textContent=tx; document.body.appendChild(g); var gw=g.offsetWidth,gh=g.offsetHeight; g.style.left=Math.max(8,Math.min(innerWidth-gw-8,r.left+r.width/2-gw/2))+'px'; g.style.top=Math.max(8,r.top-gh-8)+'px'; return function(){ g.remove(); }; }
+      var q1=gl('J',j); try{ window.viernes&&window.viernes.gesto&&window.viernes.gesto('v-sm',1200); }catch(e){}
+      if(dec) await dec(j,'J',nota); q1();
+      var q2=gl('V',v); try{ window.viernes&&window.viernes.gesto&&window.viernes.gesto('v-co',2400); }catch(e){}
+      if(dec) await dec(v,'V',nota); await new Promise(function(r){ setTimeout(r,1500); }); q2();
+    }catch(e){}
+    window._saludoCorriendo=false; try{ window._jvExtra&&window._jvExtra.setBusy&&window._jvExtra.setBusy(false); }catch(e){}
+    reiniciar();
+  };
 })();
 </script>
 </body>
