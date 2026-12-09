@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-08 v316">
+<meta name="app-version" content="2026-12-08 v319">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6418,7 +6418,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-08 v316';
+const APP_VERSION = '2026-12-08 v319';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21062,7 +21062,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     setTimeout(function(){ b.remove(); },ms||3500);
   }
   function parts(l,n){ if(!visible()) return; var c=cen(); for(var i=0;i<n;i++){ var s=document.createElement('div'); s.className='vf-part'; s.textContent=l[i%l.length]; s.style.left=(c.x-8+rnd(-14,14))+'px'; s.style.top=(c.y-10)+'px'; s.style.setProperty('--dx',rnd(-40,40).toFixed(0)+'px'); s.style.animationDelay=(i*70)+'ms'; document.body.appendChild(s); setTimeout(function(x){return function(){x.remove();};}(s),1800); } }
-  function libre(){ var o=$('vf-ov'); return visible()&&!document.hidden&&!(o&&o.classList.contains('on')); }
+  function libre(){ var o=$('vf-ov'); return !window._saludoCorriendo&&visible()&&!document.hidden&&!(o&&o.classList.contains('on')); }
   function J(){ return window._jvExtra||{}; }
 
   var FRASES=['Todo en orden, jefe 💅','Yo llevo las cuentas, tranquilo 🧮','¿Ya cobró hoy, jefe? 💰','Pregúntame lo que quiera 💬','No se me pasa ni un peso 👀','¡Qué buen día para prestar! 😎','Cuentas claras, amistades largas ✨'];
@@ -21328,7 +21328,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     setInterval(parpadeo,3600);
     setTimeout(accion,5000); setTimeout(paseoLoop,9000); setInterval(function(){ try{ if(Math.random()<.5) charlar(); else juntos(); }catch(e){} },6500);
     /* saludo cuando aparece */
-    var salud=0; var iv=setInterval(function(){ if(visible()){ clearInterval(iv); setTimeout(function(){ globo('¡Hola, jefe! Soy Viernes 💅',3200); gesto('v-sm',2400); },3800); } else if(++salud>60) clearInterval(iv); },500);
+    var salud=0; var iv=setInterval(function(){ if(visible()){ clearInterval(iv); setTimeout(function(){ if(window._saludoCorriendo||(localStorage.getItem('dia_saludo_v318')!==(window.getFechaActiva?getFechaActiva():''))) return; globo('¡Hola, jefe! Soy Viernes 💅',3200); gesto('v-sm',2400); },3800); } else if(++salud>60) clearInterval(iv); },500);
   }
   window.viernes={abrir:abrir,preguntar:preguntar,responder:responder,descuadre:descuadre,gesto:gesto,charlar:function(){ ultDia=0; ultUser=0; charlar(); },juntos:function(i){ ultUser=0; ultJuntos=0; if(i==null) juntos(); else JUNTOS[i](); },nJuntos:function(){ return JUNTOS.length; },abrirCon:function(t){ if(window.vjBarra){ window.vjBarra(true); try{ document.getElementById('vjv-input').value=t; window.vjEnviar(); }catch(e){} } else { abrir(); preguntar(t); } },textoPlano:function(q){ var r=responder(q); return plano(r.h); },reaccionar:reaccionar};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
@@ -21744,7 +21744,7 @@ body #viernes-fab{
   }
   window._vjBuenosDias=mostrar;
   window._vjSemHoy=semHoy; window._vjFm=fm;
-  var n=0, iv=setInterval(function(){ n++; var ok=mostrar(false); if(ok===true||ok===undefined&&localStorage.getItem('vj_buenosdias')===(window.getFechaActiva&&getFechaActiva())||n>40) clearInterval(iv); },3000);
+  /* saludo automático ahora lo hace el diálogo Jarvis+Viernes (v318) */
 })();
 </script>
 <script id="viernes-reporte-v316">
@@ -21779,6 +21779,218 @@ body #viernes-fab{
     }catch(e){ return false; }
   }
   var n=0, iv=setInterval(function(){ n++; if(enganchar()||n>30) clearInterval(iv); },1000);
+})();
+</script>
+<script id="huella-vibra-v317">
+(function(){
+  /* ── Vibración al registrar un pago ── */
+  try{ var ots=window.showToast; if(typeof ots==='function' && !ots._vb){
+    var nt=function(m){ try{ var t=String(m||''); if(navigator.vibrate){ if(/^✅/.test(t)&&/pago|cuota|cobr|abono/i.test(t)&&!/copia|elimin|borr/i.test(t)) navigator.vibrate(45); else if(/^(⚠️|❌)/.test(t)) navigator.vibrate([30,50,30]); } }catch(e){} return ots.apply(this,arguments); };
+    nt._vb=1; window.showToast=nt; } }catch(e){}
+
+  /* ── Huella digital (desbloqueo con el sensor del celular) ── */
+  var HK='mj_huella_id';
+  function b64(buf){ var s=''; new Uint8Array(buf).forEach(function(x){ s+=String.fromCharCode(x); }); return btoa(s); }
+  function unb64(t){ var s=atob(t), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a.buffer; }
+  function rnd(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function idGet(){ try{ return localStorage.getItem(HK)||''; }catch(e){ return ''; } }
+  function ok(){ return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext); }
+  function toast(m){ try{ showToast(m); }catch(e){ alert(m); } }
+  window.mjHuellaActivar=async function(){
+    try{
+      if(!ok()) return toast('⚠️ Este celular o navegador no permite huella aquí');
+      var cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Alisson & Emily'},user:{id:rnd(16),name:'cobrador',displayName:'Cobrador'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+      if(cred&&cred.rawId){ localStorage.setItem(HK,b64(cred.rawId)); toast('✅ Huella activada'); pintar(); botonLock(); }
+    }catch(e){ toast('⚠️ No se activó la huella ('+((e&&e.name)||'cancelado')+')'); }
+  };
+  window.mjHuellaQuitar=function(){ try{ localStorage.removeItem(HK); }catch(e){} toast('Huella quitada'); pintar(); botonLock(); };
+  window.mjHuellaProbar=async function(){
+    var id=idGet(); if(!id||!ok()) return false;
+    try{
+      var r=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:60000}});
+      if(r){ var l=document.getElementById('mj-lock'); if(l) l.style.display='none'; document.documentElement.classList.remove('pin-lock'); window._mjUlt=Date.now(); return true; }
+    }catch(e){}
+    return false;
+  };
+  /* botón en la pantalla de bloqueo */
+  function botonLock(){
+    try{
+      var l=document.getElementById('mj-lock'); if(!l) return; var b=document.getElementById('mj-huella-btn');
+      if(idGet()&&ok()){ if(!b){ b=document.createElement('button'); b.id='mj-huella-btn'; b.textContent='👆 Usar huella'; b.style.cssText='margin-top:14px;padding:12px 22px;border:none;border-radius:14px;background:linear-gradient(135deg,#00ffc8,#00b4ff);color:#050510;font:900 16px Nunito,sans-serif'; b.onclick=function(){ window.mjHuellaProbar(); }; l.appendChild(b); } }
+      else if(b) b.remove();
+    }catch(e){}
+  }
+  var ult=0;
+  function auto(){ try{ var l=document.getElementById('mj-lock'); if(l&&getComputedStyle(l).display!=='none'&&idGet()&&ok()&&Date.now()-ult>4000){ ult=Date.now(); botonLock(); window.mjHuellaProbar(); } }catch(e){} }
+  /* caja en Ajustes (se vuelve a pintar cada vez que Ajustes se redibuja) */
+  function pintar(){
+    try{
+      var inp=document.getElementById('mj-npin'); if(!inp) return; var old=document.getElementById('mj-huella-box'); if(old) old.remove();
+      var row=inp.parentNode, box=document.createElement('div'); box.id='mj-huella-box'; box.style.cssText='margin:12px 0 0;padding:10px;border:1px solid #00ffc855;border-radius:12px;background:#06182b';
+      var tienePin=!!localStorage.getItem('pin_app_v1'), on=!!idGet();
+      var h='<div style="font:900 13px Nunito,sans-serif;color:#00ffc8;margin-bottom:6px">👆 Huella digital '+(on?'<span style="color:#00ff88">(activada)</span>':'<span style="color:#ff8">(apagada)</span>')+'</div>';
+      if(!ok()) h+='<div style="font:700 11px Nunito,sans-serif;color:#9bd">Este celular o navegador no permite huella aquí.</div>';
+      else if(!tienePin) h+='<div style="font:700 11px Nunito,sans-serif;color:#9bd">Primero guarda un PIN arriba. La huella abre la app en vez de escribir el PIN.</div>';
+      else h+='<div style="font:700 11px Nunito,sans-serif;color:#9bd;margin-bottom:8px">Abre la app con tu huella. Si falla, siempre puedes usar el PIN.</div>'+(on?'<button onclick="mjHuellaQuitar()" style="padding:9px 14px;border:none;border-radius:12px;background:#7f1d1d;color:#fff;font:900 13px Nunito,sans-serif">Quitar huella</button>':'<button onclick="mjHuellaActivar()" style="padding:10px 16px;border:none;border-radius:12px;background:linear-gradient(135deg,#00ffc8,#00b4ff);color:#050510;font:900 14px Nunito,sans-serif">👆 Activar huella</button>');
+      box.innerHTML=h; row.after(box);
+    }catch(e){}
+  }
+  var mo=new MutationObserver(function(){ var i=document.getElementById('mj-npin'); if(i&&!document.getElementById('mj-huella-box')) pintar(); });
+  try{ mo.observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  setInterval(auto,1500); document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(auto,500); }); setTimeout(function(){ botonLock(); auto(); },1500);
+})();
+</script>
+<script id="saludo-voces-v318">
+(function(){
+  function vozOff(){ try{ return localStorage.getItem('jrv_voz_off')==='1'||localStorage.getItem('jrv_silencio')==='1'; }catch(e){ return false; } }
+  function esVoces(){ try{ return (speechSynthesis.getVoices()||[]).filter(function(v){ return v.lang&&/^es/i.test(v.lang); }); }catch(e){ return []; } }
+  var FEM=/female|mujer|paulina|monica|mónica|helena|sabina|laura|luciana|camila|sofia|sofía|elvira|dalia|salome|salomé|isabela|esperanza|lupe|marisol|valentina|catalina|carolina|sfb|eea|eec|ces|sff/i;
+  var MAS=/male\b|hombre|jorge|diego|carlos|juan|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|esteban|miguel|\beed\b|\bsfd\b|\bbaa\b/i;
+  function vozViernes(){
+    var es=esVoces(), g=''; try{ g=localStorage.getItem('vj_voz')||''; }catch(e){}
+    var v=es.filter(function(x){ return x.name===g; })[0]; if(v) return v;
+    return es.filter(function(x){ return FEM.test(x.name)&&!/\bmale\b/i.test(x.name); })[0]||es.filter(function(x){ return /US|MX|419|CO/i.test(x.lang)&&!MAS.test(x.name); })[0]||es.filter(function(x){ return !MAS.test(x.name); })[0]||es[0]||null;
+  }
+  function vozJarvis(){
+    var es=esVoces(), vf=vozViernes();
+    return es.filter(function(x){ return MAS.test(x.name)&&x!==vf; })[0]||es.filter(function(x){ return x!==vf&&!FEM.test(x.name); })[0]||es.filter(function(x){ return x!==vf; })[0]||vf||null;
+  }
+  function limpiar(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\$\s?([\d.,]+)/g,'$1 pesos').replace(/\n+/g,'. ').replace(/\s+/g,' ').trim().slice(0,520); }
+  /* hablar y esperar a que termine */
+  function decir(texto,quien,nota){
+    return new Promise(function(res){
+      var x=limpiar(texto), listo=false, fin=function(){ if(!listo){ listo=true; res(); } };
+      var seg=Math.max(2500,x.length*80+800);
+      if(!x||vozOff()||!window.speechSynthesis||nota.sinVoz){ setTimeout(fin,Math.min(seg,9000)); return; }
+      try{
+        speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance(x), v=quien==='V'?vozViernes():vozJarvis();
+        u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
+        if(quien==='V'){ u.pitch=1.3; u.rate=1.02; } else { u.pitch=.75; u.rate=.98; }
+        u.volume=1; u.onend=fin;
+        u.onerror=function(e){ if(e&&/not-allowed|interrupted|canceled/.test(e.error||'')) nota.sinVoz=true; setTimeout(fin,Math.min(seg,9000)); };
+        var arr=setTimeout(function(){ if(!listo&&!nota.vio){ nota.sinVoz=true; fin(); } },2200); u.onstart=function(){ nota.vio=true; clearTimeout(arr); };
+        setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){ fin(); } },120);
+        setTimeout(fin,seg+12000);
+      }catch(e){ setTimeout(fin,Math.min(seg,9000)); }
+    });
+  }
+  function globo(quien,texto,ms){
+    try{
+      var fab=document.getElementById(quien==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){};
+      var r=fab.getBoundingClientRect(), b=document.createElement('div'); b.className=(quien==='V'?'vf-globo':'jv-globo'); b.setAttribute('data-hablado','1'); b.style.whiteSpace='pre-line'; b.style.textAlign='center'; b.style.maxWidth='80vw'; b.style.animation='none'; b.style.opacity='1'; b.textContent=texto; document.body.appendChild(b);
+      var bw=b.offsetWidth,bh=b.offsetHeight; b.style.left=Math.max(8,Math.min(window.innerWidth-bw-8,r.left+r.width/2-bw/2))+'px'; b.style.top=Math.max(8,r.top-bh-8)+'px';
+      return function(){ try{ b.remove(); }catch(e){} };
+    }catch(e){ return function(){}; }
+  }
+  function datos(){
+    var f=getFechaActiva(), m=null; try{ m=JSON.parse(lsGet('sup_manual_'+f)||'null'); }catch(e){} m=m||{};
+    var base=(m.basec!=null||m.basep!=null||m.dscd!=null)?((m.basec||0)+(m.basep||0)):(m.base||0);
+    return {base:base,dsc:m.dscd||0,neg:m.negativo||0,sem:(window._vjSemHoy?window._vjSemHoy():[])};
+  }
+  function fm(n){ return window._vjFm?window._vjFm(n):'$'+n; }
+  function guion(){
+    var h=new Date().getHours(), sal=h<12?'Buenos días':(h<19?'Buenas tardes':'Buenas noches'), d=datos();
+    var j='💻 '+sal+', jefe. Estamos preparados para trabajar hoy.\nCualquier cosa que necesite, nos dice a alguno de los 2.\nViernes, dale el reporte.';
+    var p=[]; if(d.base>0) p.push('sale con una base de '+fm(d.base)); if(d.neg>0) p.push((p.length?'y ':'sale ')+'con un negativo de '+fm(d.neg)); if(!p.length) p.push('no tiene base registrada');
+    var v='💅 Jefe, el reporte del día es:\n'+p.join(' ')+(d.dsc>0?' y un descuadre de '+fm(d.dsc):'')+'.\n';
+    if(d.sem.length) v+='Hoy hay '+d.sem.length+' semanal'+(d.sem.length>1?'es':'')+':\n'+d.sem.slice(0,10).map(function(x){ return x.n+' de '+fm(x.q); }).join('\n')+'\n'; else v+='Hoy no hay semanales por cobrar.\n';
+    v+='Cualquier cosa, no dudes en avisarnos.';
+    return [{q:'J',t:j.replace(/^💻 /,'')},{q:'V',t:v.replace(/^💅 /,'')}];
+  }
+  var corriendo=false;
+  async function saludo(forzar){
+    if(corriendo) return false;
+    try{
+      var f=getFechaActiva(), k='dia_saludo_v318'; if(!forzar&&localStorage.getItem(k)===f) return false;
+      var a=document.getElementById('viernes-fab'), b=document.getElementById('pleno-fab');
+      if(!a||!b||getComputedStyle(a).display==='none'||getComputedStyle(b).display==='none') return false;
+      var l=document.getElementById('mj-lock'); if(l&&getComputedStyle(l).display!=='none') return false;
+      if(document.hidden) return false;
+      corriendo=true; localStorage.setItem(k,f); window._saludoCorriendo=true; try{ window._jvExtra&&window._jvExtra.setBusy&&window._jvExtra.setBusy(true); }catch(e){}
+      var nota={sinVoz:false,vio:false}, pasos=guion();
+      for(var i=0;i<pasos.length;i++){
+        var q=pasos[i].q, t=pasos[i].t, quita=globo(q,t);
+        try{ if(q==='V'&&window.viernes&&window.viernes.gesto) window.viernes.gesto('v-sm',2500); }catch(e){}
+        window._vjNoVoz=true;
+        await decir(t,q,nota);
+        window._vjNoVoz=false; quita(); await new Promise(function(r){ setTimeout(r,350); });
+      }
+    }catch(e){}
+    window._vjNoVoz=false; corriendo=false; window._saludoCorriendo=false; try{ window._jvExtra&&window._jvExtra.setBusy&&window._jvExtra.setBusy(false); }catch(e){} return true;
+  }
+  window._saludoManana=saludo;
+  window._vozV=vozViernes; window._vozJ=vozJarvis; window._limpiarVoz=limpiar;
+  var n=0, iv=setInterval(function(){ n++; saludo(false).then(function(){ }); try{ if(localStorage.getItem('dia_saludo_v318')===getFechaActiva()||n>60) clearInterval(iv); }catch(e){ clearInterval(iv); } },3000);
+
+  /* ── Elegir la voz de Viernes (Ajustes) ── */
+  function caja(){
+    try{
+      var ref=document.getElementById('mj-huella-box')||document.getElementById('mj-npin'); if(!ref) return;
+      if(document.getElementById('vj-voz-box')) return;
+      var es=esVoces(), sel=''; try{ sel=localStorage.getItem('vj_voz')||''; }catch(e){}
+      var box=document.createElement('div'); box.id='vj-voz-box'; box.style.cssText='margin:12px 0 0;padding:10px;border:1px solid #ff4fd855;border-radius:12px;background:#220a22';
+      var op='<option value="">Automática</option>'+es.map(function(v){ return '<option value="'+v.name.replace(/"/g,'&quot;')+'"'+(v.name===sel?' selected':'')+'>'+v.name+' ('+v.lang+')</option>'; }).join('');
+      box.innerHTML='<div style="font:900 13px Nunito,sans-serif;color:#ff9aea;margin-bottom:6px">💅 Voz de Viernes</div><div style="font:700 11px Nunito,sans-serif;color:#e9b;margin-bottom:8px">Escoge la voz que suene a mujer en tu celular y toca Probar.</div><select id="vj-voz-sel" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ff4fd877;background:#12061a;color:#fff;font:700 13px Nunito,sans-serif">'+op+'</select><div style="display:flex;gap:8px;margin-top:8px"><button id="vj-voz-prob" style="flex:1;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff4fd8,#9d00ff);color:#fff;font:900 13px Nunito,sans-serif">▶ Probar</button><button id="vj-saludo-prob" style="flex:1;padding:10px;border:none;border-radius:12px;background:#0e7490;color:#fff;font:900 13px Nunito,sans-serif">▶ Probar saludo</button></div>';
+      ref.after?ref.after(box):ref.parentNode.appendChild(box);
+      document.getElementById('vj-voz-sel').onchange=function(){ try{ localStorage.setItem('vj_voz',this.value); }catch(e){} };
+      document.getElementById('vj-voz-prob').onclick=function(){ try{ localStorage.setItem('vj_voz',document.getElementById('vj-voz-sel').value); }catch(e){} decir('Hola jefe, soy Viernes. ¿Así te gusta mi voz?','V',{}); };
+      document.getElementById('vj-saludo-prob').onclick=function(){ saludo(true); };
+    }catch(e){}
+  }
+  try{ speechSynthesis.onvoiceschanged=function(){ var o=document.getElementById('vj-voz-box'); if(o) o.remove(); caja(); }; }catch(e){}
+  var mo=new MutationObserver(function(){ if(document.getElementById('mj-npin')&&!document.getElementById('vj-voz-box')) setTimeout(caja,50); });
+  try{ mo.observe(document.body,{childList:true,subtree:true}); }catch(e){}
+
+  /* Viernes siempre con la voz elegida / de mujer */
+  window.vjHablar=function(t){
+    try{ if(vozOff()||!window.speechSynthesis||!t) return;
+      var x=limpiar(t).slice(0,420); if(!x) return;
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(x), v=vozViernes(); u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } u.pitch=1.3; u.rate=1.02; u.volume=1;
+      var bar=document.getElementById('vjv-bar'); u.onstart=function(){ if(bar) bar.classList.add('habla'); try{ window.viernes.gesto('v-sm',1500); }catch(e){} }; u.onend=u.onerror=function(){ if(bar) bar.classList.remove('habla'); };
+      setTimeout(function(){ speechSynthesis.speak(u); },120);
+    }catch(e){}
+  };
+})();
+</script>
+<script id="charlas-con-voz-v319">
+(function(){
+  function off(){ try{ return localStorage.getItem('jrv_voz_off')==='1'||localStorage.getItem('jrv_silencio')==='1'||localStorage.getItem('vj_charla_voz')==='0'; }catch(e){ return false; } }
+  var cola=0;
+  function hablar(quien,texto){
+    try{
+      if(off()||!window.speechSynthesis||!window._limpiarVoz) return;
+      if(window._saludoCorriendo) return;
+      var x=window._limpiarVoz(texto).replace(/j[aeiou]{1}(j[aeiou])+/gi,'jaja').slice(0,200); if(!x||x.length<2) return;
+      if(cola>=3) return; /* no acumular */
+      var u=new SpeechSynthesisUtterance(x), v=quien==='V'?window._vozV():window._vozJ();
+      u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
+      if(quien==='V'){ u.pitch=1.3; u.rate=1.05; } else { u.pitch=.75; u.rate=1.0; }
+      u.volume=1; cola++; var fin=function(){ cola=Math.max(0,cola-1); }; u.onend=fin; u.onerror=fin;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  var mo=new MutationObserver(function(ms){
+    ms.forEach(function(m){ m.addedNodes.forEach(function(n){
+      try{
+        if(n.nodeType!==1||!n.classList||n.getAttribute('data-hablado')) return;
+        if(n.classList.contains('vf-globo')){ n.setAttribute('data-hablado','1'); hablar('V',n.textContent); }
+        else if(n.classList.contains('jv-globo')){ n.setAttribute('data-hablado','1'); hablar('J',n.textContent); }
+      }catch(e){}
+    }); });
+  });
+  try{ mo.observe(document.body,{childList:true}); }catch(e){}
+  /* interruptor en Ajustes (dentro de la caja de voz) */
+  var mo2=new MutationObserver(function(){
+    var box=document.getElementById('vj-voz-box'); if(!box||document.getElementById('vj-charla-sw')) return;
+    var d=document.createElement('label'); d.id='vj-charla-sw'; d.style.cssText='display:flex;align-items:center;gap:8px;margin-top:10px;font:800 12px Nunito,sans-serif;color:#ffd1f6';
+    var on=true; try{ on=localStorage.getItem('vj_charla_voz')!=='0'; }catch(e){}
+    d.innerHTML='<input type="checkbox" '+(on?'checked':'')+' style="width:20px;height:20px"> 🔊 Que se escuchen en sus charlas y bromas';
+    d.querySelector('input').onchange=function(){ try{ localStorage.setItem('vj_charla_voz',this.checked?'1':'0'); }catch(e){} };
+    box.appendChild(d);
+  });
+  try{ mo2.observe(document.body,{childList:true,subtree:true}); }catch(e){}
 })();
 </script>
 </body>
