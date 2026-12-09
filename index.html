@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-09 v328">
+<meta name="app-version" content="2026-12-09 v330">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -497,6 +497,7 @@ body.panel-manual-oculto .nav-tabs{ display:none !important; }
   transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1); max-height:92vh; overflow-y:auto;
 }
 .modal-overlay.visible .modal { transform:translateY(0); }
+.modal-overlay .modal{ padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)) !important; max-height:94vh !important; }
 .modal-titulo { font-size:18px; font-weight:900; color:var(--text); margin-bottom:20px; }
 .modal-campo  { margin-bottom:14px; }
 .modal-label  { font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; display:block; }
@@ -5183,7 +5184,7 @@ function avanzarSiguienteCliente(idActual){
       if(card) setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),100);
       // Enfocar el input de cuota del siguiente
       const inputNext=document.getElementById('cuota-input-'+siguiente.id);
-      if(inputNext) setTimeout(()=>inputNext.focus(),300);
+      /* sin teclado automático: solo si tocas el campo */
     }
   } else {
     showToast('✅ Último cliente de la lista');
@@ -6418,7 +6419,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-09 v328';
+const APP_VERSION = '2026-12-09 v330';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -11127,6 +11128,7 @@ function jarvisModoCompleto(primera){
 function jrvBarCallar(){ try{ _jarvisCallIarStop(); }catch(e){} try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
 function _jrvBarTexto(txt, hint){
   const t=document.getElementById('jrv-bar-txt'), h=document.getElementById('jrv-bar-hint');
+  txt = String(txt==null?'':txt).replace(/^\s*🤖\s*Jarvis:\s*/,'');
   if(t) t.textContent = txt; if(h) h.textContent = hint||'';
 }
 function _jrvBarCorto(txt){
@@ -18026,7 +18028,7 @@ function _sincAbiertas(){
     var abre=!card.classList.contains('det');
     card.classList.toggle('det',abre);
     b.style.display=abre?'block':'none';
-    if(abre){ setTimeout(function(){card.scrollIntoView({behavior:'smooth',block:'nearest'});},100); setTimeout(function(){var i=document.getElementById('cuota-input-'+id); if(i) i.focus();},200); }
+    if(abre){ setTimeout(function(){card.scrollIntoView({behavior:'smooth',block:'nearest'});},100); }
   };
   function _sincDet(){
     if(window._vistaModo!=='delgada') return;
@@ -21608,7 +21610,7 @@ body #viernes-fab{
       if(js.length){if(origen==='V')await entregar('V','J');
         for(var i=0;i<js.length;i++){
           var p=expandir(js[i]), cs=coincidencias(p);
-          if(/^(hola|buenos dias|buenas tardes|buenas noches|gracias|saluda)[.! ]*$/.test(norm(p))){aviso('🤖 ¡Hola, jefe! 💅 Aquí estamos los dos.');try{window.viernes.juntos(0);}catch(e){}out.push('🤖 Jarvis: ¡Aquí estamos! Yo me encargo de las acciones y Viernes de tus cuentas.');continue;}
+          if(/^(hola|buenos dias|buenas tardes|buenas noches|gracias|saluda)[.! ]*$/.test(norm(p))){if(window._vPres&&window._vPres()){aviso('🤖 ¡Hola, jefe! 💅 Aquí estamos los dos.');try{window.viernes.juntos(0);}catch(e){}out.push('🤖 Jarvis: ¡Aquí estamos! Yo me encargo de las acciones y Viernes de tus cuentas.');}else{aviso('🤖 ¡Hola, jefe!');out.push('🤖 Jarvis: ¡Aquí estoy, jefe! Si quiere que venga Viernes, dígame: “dile a Viernes que venga”.');}continue;}
           if(cs.length>1){out.push('🤖 Jarvis: Hay varios clientes: '+cs.map(function(c){return c.nombre;}).join(', ')+'. Dime el nombre completo. No hice cambios.');continue;}
           if(cs.length===1)recordar(cs[0]);
           if(/^(?:cobra|cobrale|busca|buscar|abre|abrir)(?:\s+la ficha)?\s+(?:a\s+|de\s+)?/i.test(norm(p))&&!cs.length&&!/\b(clientes|cuentas|gastos|prestamos|ruta|menu|ajustes|sistema|historial|notas)\b/.test(norm(p))&&!/\b(le|el|ella|ese|esa|su)\b/.test(norm(p))){var verbo=norm(p).split(/\s+/)[0];pendiente={de:'J',texto:p.replace(/\s+(?:a|de)\s+.+$/i,''),ts:Date.now()};out.push('🤖 Jarvis: ¿A qué cliente quieres que '+({cobra:'le cobre',cobrale:'le cobre',busca:'busque',buscar:'busque',abre:'le abra la ficha',abrir:'le abra la ficha'}[verbo]||'se lo haga')+'? Dime su nombre completo o cédula. No hice cambios todavía.');continue;}
@@ -21919,6 +21921,7 @@ body #viernes-fab{
     });
   }
   function decir(texto,quien,nota){
+    if(window._sesionOK&&!window._sesionOK()) return Promise.resolve();
     var x=limpiar(texto);
     if(!x||vozOff()||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota);
     return gemHablar(x,quien).catch(function(){ nota.gemFalla=true; return decirB(texto,quien,nota); });
@@ -21967,6 +21970,7 @@ body #viernes-fab{
     try{
       var f=getFechaActiva(), k=(new Date().getHours()>=12?'dia_tarde_v325':'dia_saludo_v318'); if(!forzar&&localStorage.getItem(k)===f) return false;
       var a=document.getElementById('viernes-fab'), b=document.getElementById('pleno-fab');
+      if(window._sesionOK&&!window._sesionOK()) return false;
       var l=document.getElementById('mj-lock'); if(l&&getComputedStyle(l).display!=='none') return false;
       if(document.documentElement.classList.contains('pin-lock')||document.body.classList.contains('pin-bloq')) return false;
       if(document.hidden) return false;
@@ -22026,6 +22030,7 @@ body #viernes-fab{
   var cola=0;
   function hablar(quien,texto,nodo){
     try{
+      if(window._sesionOK&&!window._sesionOK()) return;
       if(off()||!window.speechSynthesis||!window._limpiarVoz) return;
       if(window._saludoCorriendo) return;
       var x=window._limpiarVoz(texto).replace(/j[aeiou]{1}(j[aeiou])+/gi,'jaja').slice(0,200); if(!x||x.length<2) return;
@@ -22231,9 +22236,10 @@ body #viernes-fab{
     if(a==='cerrar'){ P.classList.remove('open'); sel=null; }
     else if(a==='atras'){ sel=null; msg=''; pintar(); }
     else if(a==='cobrar'){ cobrar((P.querySelector('#jv-lupa-cuota')||{}).value); }
-    else if(a==='cuota'){ var c=(getClientes()||[]).filter(function(y){ return String(y.id)===String(sel); })[0]; if(c) cobrar(c.cuotaSugerida); }
+    else if(a==='cuota'){ var c=(getClientes()||[]).filter(function(y){ return String(y.id)===String(sel); })[0], v=parseFloat((P.querySelector('#jv-lupa-cuota')||{}).value)||0; if(c) cobrar(v>0?v:c.cuotaSugerida); }
     else if(a==='ver'){ try{ lupaResumenCliente(sel); }catch(e){} }
   });
+  P.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target.id==='jv-lupa-cuota'){ ev.preventDefault(); cobrar(ev.target.value); } });
   P.addEventListener('input',function(ev){ if(ev.target.id==='jv-lupa-q'){ var q=ev.target.value, l=lista(q); pintar(); var i=P.querySelector('input'); if(i){ i.focus(); try{ i.setSelectionRange(q.length,q.length); }catch(e){} } } });
   window.jvLupaAbrir=function(q){ sel=null; msg=''; filtro='todos'; P.classList.add('open'); pintar(); var i=P.querySelector('input'); if(i){ if(q){ i.value=q; pintar(); } } };
   /* botón lupa dorada dentro de Jarvis */
@@ -22249,9 +22255,17 @@ body #viernes-fab{
       var n=norm(t).replace(/[¿?¡!.]/g,'');
       if(BYE.test(n)){ tmp=null; clic('V','off'); try{ window.jvVisibles.poner('J','auto'); }catch(e){} return Promise.resolve('Listo jefe, chao Viernes 👋'); }
       if(CALL.test(n)){ tmp=null; try{ window.jvVisibles.poner('J','on'); }catch(e){} clic('V','on'); return Promise.resolve('Enseguida, jefe. Viernes, ven 💅'); }
-      return orig.apply(this,arguments);
+      return Promise.resolve(orig.apply(this,arguments)).then(function(r){ return typeof r==='string'?r.replace(/🤖\s*Jarvis:\s*/g,''):r; });
     };
   }
+  /* ¿está Viernes en pantalla? si no, no hay charlas entre los dos */
+  window._vPres=function(){ try{ var f=document.getElementById('viernes-fab'); return !!(f&&getComputedStyle(f).display!=='none'&&f.getClientRects().length); }catch(e){ return false; } };
+  try{ var V=window.viernes; if(V&&!V._v328){ V._v328=1; ['juntos','charlar'].forEach(function(k){ var o=V[k]; if(typeof o==='function') V[k]=function(){ if(!window._vPres()) return; return o.apply(this,arguments); }; }); } }catch(e){}
+  /* sesión: nada habla ni aparece con la sesión cerrada */
+  window._sesionOK=function(){ try{ var a=document.getElementById('app'), l=document.getElementById('pantalla-login'); return !!(a&&getComputedStyle(a).display!=='none'&&!(l&&getComputedStyle(l).display!=='none')); }catch(e){ return true; } };
+  var sCss=document.createElement('style'); sCss.textContent='body.sin-sesion #pleno-fab,body.sin-sesion #viernes-fab,body.sin-sesion #jrv-bar,body.sin-sesion #vjv-bar,body.sin-sesion .jv-globo,body.sin-sesion .vf-globo{display:none!important}'; document.head.appendChild(sCss);
+  var antes=true; setInterval(function(){ var ok=window._sesionOK(); document.body.classList.toggle('sin-sesion',!ok); if(antes&&!ok){ try{ speechSynthesis.cancel(); }catch(e){} } antes=ok; },400);
+  try{ var sf=window.setFiltroTipo; if(typeof sf==='function'&&!sf._v330){ window.setFiltroTipo=function(f){ try{ var b=document.getElementById('buscar-cliente'); if(b&&b.value&&(f==='hoy'||f==='semanal'||f==='diario'||f==='todos')) b.value=''; }catch(e){} return sf.apply(this,arguments); }; window.setFiltroTipo._v330=1; } }catch(e){}
   /* al abrir la app solo Jarvis; Viernes únicamente cuando la llamen */
   var tmp=null;
   window._jvTmp=function(on){ try{ var v=window.jvVisibles; if(on){ if(!tmp){ tmp=v.leer(); v.poner('JV','on'); } } else if(tmp){ v.poner('J',tmp.J==='on'?'auto':tmp.J); v.poner('V',tmp.V); tmp=null; } }catch(e){} };
