@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v348">
+<meta name="app-version" content="2026-12-10 v351">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6309,7 +6309,7 @@ function verAbonosCliente(id){
       if(footer) footer.insertAdjacentHTML('beforebegin', html);
       else card.insertAdjacentHTML('beforeend', html);
     }
-    setTimeout(()=>document.getElementById(boxId).scrollIntoView({behavior:'smooth',block:'nearest'}),150);
+    setTimeout(()=>{ const _bx=document.getElementById(boxId); if(_bx) _bx.scrollIntoView({behavior:'smooth',block:'nearest'}); },150);
   }
 }
 
@@ -6347,14 +6347,14 @@ function borrarPagoCliente(id, fecha, monto){
   // Actualizar pleno y cuentas del día
   if(typeof recalcularCuentas === 'function') recalcularCuentas();
 
+  // Refrescar la lista de clientes si es visible (primero, para que no borre el panel que abrimos después)
+  if(typeof renderClientes === 'function') renderClientes();
+
   // Refrescar el panel de abonos
   const boxId = 'abonos-inline-'+id;
   const existing = document.getElementById(boxId);
   if(existing) existing.remove();
   verAbonosCliente(id);
-
-  // Refrescar la lista de clientes si es visible
-  if(typeof renderClientes === 'function') renderClientes();
 }
 
 let _detalleDesde = null;
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v348';
+const APP_VERSION = '2026-12-10 v351';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -16146,6 +16146,7 @@ function _jFechaHablada(d,m,y){
   return r;
 }
 function _jDineroHablado(txt){
+  try{ txt=String(txt||'').replace(/\b[A-ZÁÉÍÓÚÑ]{2,}\b/g,function(w){ return w.charAt(0)+w.slice(1).toLowerCase(); }); }catch(e){}
   return String(txt)
   .replace(/[A-ZÁÉÍÓÚÑÜ]{2,}/g,w=>w.charAt(0)+w.slice(1).toLowerCase()) // MAYÚSCULAS se deletrean: pasarlas a minúscula
   .replace(/\b(20\d\d)-(\d{1,2})-(\d{1,2})\b/g,(x,y,m,d)=>_jFechaHablada(d,m,y)||x)
@@ -20148,7 +20149,7 @@ body:not(.nv-on) #cu-add-btn{border-color:#25d366;color:#bbf7d0}
   if(hayEdicion()){ aviso('✅ Volvió el internet. Toca para subir tus cambios.',true); return; }
   try{ sessionStorage.setItem('ae_rel','1'); }catch(e){}
   aviso('✅ Volvió el internet — conectando…',false);
-  setTimeout(function(){ if(!hayEdicion()) location.reload(); else aviso('✅ Volvió el internet. Toca para subir tus cambios.',true); },1500);
+  aviso('✅ Volvió el internet. Toca "Conectar" para subir tus cambios (no recargo solo para no sacarte).',true);
  }
  window.addEventListener('online',function(){ setTimeout(conectar,1500); });
  window.addEventListener('load',function(){ setTimeout(function(){ try{ sessionStorage.removeItem('ae_rel'); }catch(e){} if(navigator.onLine && typeof window.syncFirebase==='function'){ var b=document.getElementById('ae-reconecta'); if(b) b.style.display='none'; } },6000); });
@@ -20937,17 +20938,23 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     return '🧾 Gastos '+nomPeriodo(p)+': <b>'+F(tot+tadm)+'</b>'+(tadm?'<div class="g">Gastos: '+F(tot)+' · Administrativos: '+F(tadm)+'</div>':'')+h;
   }
   function sg(n){ return (n<0?'−':'')+F(Math.abs(n)); }
-  function textoDesc(d){ return d.desc===0?'✅ Cuadra perfecto':(d.desc>0?'⚖️ Falta entregar: <b>'+F(d.desc)+'</b>':'➖ Negativo: <b>−'+F(Math.abs(d.desc))+'</b> (no es descuadre)'); }
+  function textoDesc(d){ return d.desc===0?'⚖️ Descuadre: <b>$0</b> ✅ cuadra perfecto':(d.desc>0?'⚖️ Descuadre (lo que falta por entregar): <b>'+F(d.desc)+'</b>':'⚖️ Descuadre: <b>$0</b> ✅ no te falta entregar nada<br>➖ Quedó en negativo: <b>−'+F(Math.abs(d.desc))+'</b> (el negativo no es descuadre)'); }
   function rDescuadre(p,t){
     if(p&&p.tipo==='dia'){
       var d=descuadre(p.f); if(!d.tiene) return '📭 No tengo cuentas de '+nombreDia(p.f)+'.';
       return '⚖️ '+nombreDia(p.f)+':<br>'+textoDesc(d)+'<div class="g" style="margin-top:4px">Resultado '+F(d.res)+(d.ent?' · Entregado '+F(d.ent):'')+(d.D?' · Debiendo '+F(d.D):'')+'</div>';
     }
+    if(!p||(t&&/\b(los|todos|cada)\b.*descuadres?|descuadres?\b.*\b(dia por dia|cada dia|todos|historial)|dia por dia/.test(t))){
+      var DS=['dom','lun','mar','mié','jue','vie','sáb'], ds=[], tt=0;
+      fechasConCuentas().sort().reverse().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ ds.push({f:f,v:d.desc}); tt+=d.desc; } });
+      if(!ds.length) return '✅ No tengo ningún día con descuadre. Todo lo entregado cuadra.';
+      return '⚖️ Descuadre día por día (lo que faltó por entregar), del más reciente al más viejo:'+ds.slice(0,40).map(function(x){ var q=x.f.split('-'), dt=new Date(+q[0],+q[1]-1,+q[2]); return fila('📅 '+nombreDia(x.f),F(x.v)); }).join('')+'<div class="g" style="margin-top:6px">Total que falta: <b>'+F(tt)+'</b> en '+ds.length+' días'+(ds.length>40?' (muestro los 40 más recientes)':'')+'</div>';
+    }
     var sem=p&&p.tipo==='semana'?p:leerPeriodo('semana'), rows='', tot=0, n=0;
     fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; if(d.desc>0) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc===0?'✅ cuadra':(d.desc>0?F(d.desc):'➖ −'+F(Math.abs(d.desc))))); });
     var all=0, na=0; fechasConCuentas().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ all+=d.desc; na++; } });
     if(!n&&!na) return '📭 No tengo cuentas con descuadre.';
-    return '⚖️ Falta por entregar '+nomPeriodo(sem)+': <b>'+F(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">En todos los días con cuentas falta: <b>'+F(all)+'</b> ('+na+' días con faltante)</div>';
+    return '⚖️ Descuadre '+nomPeriodo(sem)+' (lo que falta por entregar): <b>'+F(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">Descuadre en todos los días con cuentas: <b>'+F(all)+'</b> ('+na+' días con faltante)</div>';
   }
   var AYUDA='Puedo decirte:<br>💸 cuánto llevas prestado y a quién<br>🎯 cuánto falta para la meta<br>🆕 clientes nuevos de la semana<br>📈 a quién se le subió el préstamo<br>🧾 gastos de la semana o de un día, y el total<br>⚖️ descuadre de un día (dime cuál) o el total';
   var PIDE_CLI=/(cedula|direccion|telefono|celular|numero de|ficha|datos de|informacion de|info de|cuanto debe|cuanto le preste|de cuanto es|prestamo de|prestamo tiene|saldo de|quien es)/;
@@ -21925,7 +21932,7 @@ body #viernes-fab{
     var elegida=es.filter(function(x){ return x.name===g; })[0]; if(elegida) return elegida;
     return es.filter(function(x){ return MAS.test(x.name)&&x!==vf; })[0]||es.filter(function(x){ return x!==vf&&!FEM.test(x.name); })[0]||es.filter(function(x){ return x!==vf; })[0]||vf||null;
   }
-  function limpiar(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\$\s?([\d.,]+)/g,function(m,n){ return (window._pesosPal?window._pesosPal(n):n+' pesos'); }).replace(/\n+/g,'. ').replace(/\s+/g,' ').trim().slice(0,520); }
+  function limpiar(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/\b[A-ZÁÉÍÓÚÑ]{2,}\b/g,function(w){ return w.charAt(0)+w.slice(1).toLowerCase(); }).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\$\s?([\d.,]+)/g,function(m,n){ return (window._pesosPal?window._pesosPal(n):n+' pesos'); }).replace(/\n+/g,'. ').replace(/\s+/g,' ').trim().slice(0,520); }
   function numeroVoz(k,def,min,max){ try{ var x=parseFloat(localStorage.getItem(k)); return isFinite(x)?Math.max(min,Math.min(max,x)):def; }catch(e){ return def; } }
   function cfgVoz(q){ return q==='V'?{vel:numeroVoz('vj_voz_vel',.95,.6,1.6),tono:numeroVoz('vj_voz_tono',1.12,.4,1.8),vol:numeroVoz('vj_voz_vol',1,0,1)}:{vel:numeroVoz('jrv_voz_vel',.98,.6,1.6),tono:numeroVoz('jrv_voz_tono',.8,.4,1.8),vol:numeroVoz('jrv_voz_vol',1,0,1)}; }
   function aplicarVoz(u,q){ var c=cfgVoz(q); u.rate=c.vel; u.pitch=c.tono; u.volume=c.vol; return u; }
@@ -21967,6 +21974,13 @@ body #viernes-fab{
   function decir(texto,quien,nota){
     if(window._sesionOK&&!window._sesionOK()) return Promise.resolve();
     var x=limpiar(texto);
+    /* v349: una sola voz a la vez; la misma frase no se repite en 6 s y las charlas se callan mientras esta habla */
+    try{ var _k=quien+'|'+x.toLowerCase(), _w=window._decirUlt; if(x&&_w&&_w.k===_k&&Date.now()-_w.t<6000) return Promise.resolve(); window._decirUlt={k:_k,t:Date.now()}; }catch(e){}
+    window._decirOcupado=(window._decirOcupado||0)+1;
+    var _fin=function(){ window._decirOcupado=Math.max(0,(window._decirOcupado||1)-1); window._decirFin=Date.now(); };
+    return decir0(texto,quien,nota,x).then(function(r){ _fin(); return r; },function(e){ _fin(); throw e; });
+  }
+  function decir0(texto,quien,nota,x){
     if(!x||vozOff()||vozPersonalizada(quien)||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota).then(function(){
       /* v345: si la voz del celular no funciona, se habla con la voz en línea (como antes) */
       if(!nota.sinVoz||!x||vozOff()||nota.enLinea) return;
@@ -22100,6 +22114,7 @@ body #viernes-fab{
       if(window._sesionOK&&!window._sesionOK()) return;
       if(off()||!window.speechSynthesis||!window._limpiarVoz) return;
       if(window._saludoCorriendo) return;
+      if((window._decirOcupado||0)>0||Date.now()-(window._decirFin||0)<2500) return;
       var x=window._limpiarVoz(texto).replace(/j[aeiou]{1}(j[aeiou])+/gi,'jaja').slice(0,200); if(!x||x.length<2) return;
       if(cola>=3) return; /* no acumular */
       var u=new SpeechSynthesisUtterance(x), v=quien==='V'?window._vozV():window._vozJ();
@@ -22494,6 +22509,30 @@ body #viernes-fab{
     }catch(e){}
   }
   setTimeout(sync,2500); setInterval(sync,20000);
+})();
+</script>
+<script id="atras-seguro-v349">
+(function(){
+  try{
+    var base=history.state&&history.state.ae; var ult=0;
+    function poner(){ try{ history.pushState({ae:1},'',location.href); }catch(e){} }
+    function cerrarAbierto(){
+      try{
+        var lupa=document.getElementById('jv-lupa'); if(lupa&&lupa.classList.contains('open')){ lupa.classList.remove('open'); return true; }
+        var ov=[].slice.call(document.querySelectorAll('.modal-overlay.visible')); if(ov.length){ var o=ov[ov.length-1]; o.classList.remove('visible'); return true; }
+        var vb=document.querySelector('#vjv-bar.open,#vjv-bar.visible'); if(vb){ vb.classList.remove('open','visible'); return true; }
+      }catch(e){}
+      return false;
+    }
+    function aviso(t){ try{ var d=document.getElementById('atras-aviso'); if(!d){ d=document.createElement('div'); d.id='atras-aviso'; d.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:2147483600;background:#000c;color:#fff;padding:10px 16px;border-radius:20px;font:800 14px Nunito,sans-serif'; document.body.appendChild(d); } d.textContent=t; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){ d.style.display='none'; },2000); }catch(e){} }
+    if(!base) poner();
+    window.addEventListener('popstate',function(){
+      if(cerrarAbierto()){ poner(); return; }
+      var ya=Date.now();
+      if(ya-ult<2000){ ult=0; try{ history.back(); }catch(e){} return; }   /* segundo "atrás" seguido: ahora sí sale */
+      ult=ya; poner(); aviso('Toca atrás otra vez para salir');
+    });
+  }catch(e){}
 })();
 </script>
 </body>
