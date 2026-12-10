@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v344">
+<meta name="app-version" content="2026-12-10 v345">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v344';
+const APP_VERSION = '2026-12-10 v345';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -22387,30 +22387,56 @@ body #viernes-fab{
 </script>
 <script id="probar-voz-v343">
 (function(){
-  function aviso(t,ok){ try{ var d=document.getElementById('vj-aviso-prob'); if(!d){ d=document.createElement('div'); d.id='vj-aviso-prob'; d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:2147483600;padding:12px 14px;border-radius:14px;font:800 14px Nunito,sans-serif;text-align:center;box-shadow:0 4px 18px #0008'; document.body.appendChild(d); } d.textContent=t; d.style.background=ok?'#0f5132':'#7f1d1d'; d.style.color='#fff'; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){ d.style.display='none'; },ok?2500:7000); }catch(e){} }
+  var S=window.speechSynthesis; if(!S||!window.SpeechSynthesisUtterance) return;
   function ls(k,def){ try{ var v=localStorage.getItem(k); return v==null||v===''?def:v; }catch(e){ return def; } }
+  function aviso(t,ok){ try{ var d=document.getElementById('vj-aviso-prob'); if(!d){ d=document.createElement('div'); d.id='vj-aviso-prob'; d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:2147483600;padding:12px 14px;border-radius:14px;font:800 14px Nunito,sans-serif;text-align:center;box-shadow:0 4px 18px #0008'; document.body.appendChild(d); } d.textContent=t; d.style.background=ok?'#0f5132':'#7f1d1d'; d.style.color='#fff'; d.style.display='block'; clearTimeout(d._t); d._t=setTimeout(function(){ d.style.display='none'; },ok?2500:7000); }catch(e){} }
+  function esVoces(){ try{ return (S.getVoices()||[]).filter(function(v){ return /^es/i.test((v.lang||'').replace('_','-')); }); }catch(e){ return []; } }
+  // Plan B si la voz elegida falla: otra voz en español, luego solo el idioma, luego lo automático
+  function plan(u,k){
+    var o=new SpeechSynthesisUtterance(u.text); o.rate=Math.min(u.rate||1,1.5); o.pitch=Math.min(u.pitch||1,1.3); o.volume=Math.max(u.volume==null?1:u.volume,.5);
+    var vs=esVoces().filter(function(v){ return !u.voice||v.name!==u.voice.name; });
+    if(k===0){ o.lang='es-US'; }
+    else if(k===1 && vs.length){ var v=vs.filter(function(x){return x.localService;})[0]||vs[0]; try{ o.voice=v; o.lang=v.lang; }catch(e){} }
+    else if(k===2){ o.lang='es-ES'; }
+    else if(k===3){ o.lang='es'; }
+    else if(k===4){ /* totalmente automático */ }
+    else return null;
+    return o;
+  }
+  var _speak=S.speak.bind(S);
+  S.speak=function(u){
+    try{
+      if(u && !u._v344){
+        u._v344=1; var k0=u._k||0;
+        u.addEventListener('error',function(e){
+          var er=(e&&e.error)||''; if(/interrupted|canceled|not-allowed/.test(er)) return;
+          var k=(u._k||0), o=null;
+          while(k<5 && !(o=plan(u,k))) k++;
+          if(!o) return; o._k=k+1; o._v344=0;
+          o.onstart=u.onstart; o.onend=u.onend; o.onerror=u.onerror; o.onboundary=u.onboundary;
+          setTimeout(function(){ try{ S.speak(o); }catch(x){} },120);
+        });
+      }
+    }catch(e){}
+    return _speak(u);
+  };
   function probar(q){
-    var S=window.speechSynthesis; if(!S){ aviso('⚠️ Este celular no tiene voz instalada'); return; }
     try{ localStorage.removeItem('jrv_voz_off'); localStorage.removeItem('jrv_silencio'); }catch(e){}
     var J=(q==='jrv'), pre=J?'jrv':'vj', nombre=ls(J?'jrv_voz_nombre':'vj_voz',''),
         rate=parseFloat(ls(pre+'_voz_vel',J?.98:.95)), pitch=parseFloat(ls(pre+'_voz_tono',J?.9:1.12)), vol=parseFloat(ls(pre+'_voz_vol',1)),
         texto=J?'Hola jefe, soy Jarvis. Así suena mi voz ahora.':'Hola jefe, soy Viernes. Así suena mi voz ahora.';
-    function intento(conVoz){
-      try{ S.cancel(); }catch(e){}
-      setTimeout(function(){
-        var u=new SpeechSynthesisUtterance(texto), ok=false; u.lang='es-CO';
-        if(conVoz&&nombre){ var v=(S.getVoices()||[]).filter(function(x){ return x.name===nombre; })[0]; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } }
-        u.rate=isFinite(rate)?rate:1; u.pitch=isFinite(pitch)?pitch:1; u.volume=isFinite(vol)?Math.max(.2,vol):1;
-        u.onstart=function(){ ok=true; aviso('🔊 Hablando…',true); try{ window._habla&&window._habla(J?'J':'V',true); }catch(e){} };
-        u.onend=function(){ try{ window._habla&&window._habla(J?'J':'V',false); }catch(e){} };
-        u.onerror=function(e){ try{ window._habla&&window._habla(J?'J':'V',false); }catch(x){} if(!ok&&!/interrupted|canceled/.test((e&&e.error)||'')) aviso('⚠️ El celular no pudo hablar ('+((e&&e.error)||'error')+')'); };
-        try{ S.speak(u); }catch(e){ aviso('⚠️ No pude hablar: '+e); return; }
-        setTimeout(function(){ if(ok) return; if(conVoz&&nombre){ aviso('Esa voz no suena en tu celular, probando la automática…',true); intento(false); } else aviso('⚠️ No salió sonido. Sube el volumen multimedia o cambia la voz del celular.'); },2200);
-      },180);
-    }
-    intento(true);
+    try{ S.cancel(); }catch(e){}
+    setTimeout(function(){
+      var u=new SpeechSynthesisUtterance(texto), ok=false; u.lang='es-CO';
+      if(nombre){ try{ var v=(S.getVoices()||[]).filter(function(x){ return x.name===nombre; })[0]; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } }catch(e){} }
+      u.rate=isFinite(rate)?rate:1; u.pitch=isFinite(pitch)?pitch:1; u.volume=isFinite(vol)?Math.max(.3,vol):1;
+      u.onstart=function(){ ok=true; aviso('🔊 Hablando…',true); try{ window._habla&&window._habla(J?'J':'V',true); }catch(e){} };
+      u.onend=function(){ try{ window._habla&&window._habla(J?'J':'V',false); }catch(e){} };
+      try{ S.speak(u); }catch(e){ aviso('⚠️ No pude hablar: '+e); return; }
+      setTimeout(function(){ if(!ok) aviso('⚠️ No salió sonido. Sube el volumen multimedia o descarga una voz en español en Ajustes del celular → Texto a voz.'); },6000);
+    },180);
   }
-  function enganchar(){ ['jrv','vj'].forEach(function(q){ var b=document.getElementById(q+'-voz-prob'); if(b&&!b._v343){ b._v343=1; b.onclick=function(ev){ try{ ev.stopImmediatePropagation(); }catch(e){} var sel=document.getElementById(q+'-voz-sel'); if(sel) sel.dispatchEvent(new Event('change')); probar(q); }; } }); }
+  function enganchar(){ ['jrv','vj'].forEach(function(q){ var b=document.getElementById(q+'-voz-prob'); if(b&&!b._v343){ b._v343=1; b.onclick=function(ev){ try{ ev.stopImmediatePropagation(); }catch(e){} probar(q); }; } }); }
   setInterval(enganchar,1000);
 })();
 </script>
