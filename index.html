@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v340">
+<meta name="app-version" content="2026-12-09 v342">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -4718,17 +4718,22 @@ function verCancelados(id){
     const _hc=c.cedula&&getHistorialCedulas().find(h=>h.cedula===c.cedula);
     if(_hc){
       const _iniAct=(c.fechaRenovacion||c.fechaCreado||'').substring(0,10);
-      (_hc.ciclos||[]).forEach(cy=>{
+      const _cic=(_hc.ciclos||[]);
+      const _dentro=(a,b)=>a.fechaInicio>=b.fechaInicio&&a.fechaFin<=b.fechaFin&&(a.fechaInicio!==b.fechaInicio||a.fechaFin!==b.fechaFin);
+      _cic.forEach(cy=>{
+        const _in=_cic.filter(o=>o!==cy&&_dentro(o,cy));
+        if(_in.some(a=>a.fechaInicio===cy.fechaInicio&&_in.some(b=>b!==a&&b.fechaInicio===a.fechaFin&&b.fechaFin===cy.fechaFin))) return; /* es la suma de dos préstamos seguidos: repetido */
         const np=(cy.pagos||[]).length, pg=cy.pagado||0;
         if((cy.fechaInicio||'').substring(0,10)===_iniAct) return; /* es el préstamo actual */
         if(hist.some(r=>(r.pagos||[]).length===np&&(r.totalCancelado||0)===pg)) return; /* ya está en la lista */
-        hist.push({fecha:cy.fechaFin||cy.fechaInicio,fechaIni:cy.fechaInicio,totalCancelado:pg,pagos:cy.pagos||[],capitalCiclo:cy.capital,prestamoCiclo:cy.prestamo,cuotaSugerida:cy.cuota,_hc:1});
+        hist.push({fecha:cy.fechaFin||cy.fechaInicio,fechaIni:cy.fechaInicio,totalCancelado:pg,pagos:cy.pagos||[],capitalCiclo:cy.capital,prestamoCiclo:cy.prestamo,cuotaSugerida:cy.cuota,_hc:1,_ref:cy});
       });
     }
   }catch(e){}
   hist.sort((a,b)=>String(a.fecha||'')<String(b.fecha||'')?-1:1);
   hist.forEach((r,i)=>{ r.numRenovacion=i+1; });
   hist=hist.reverse(); /* el más reciente primero */
+  window._histCanc={cid:c.id,lista:hist};
 
   let html='';
 
@@ -4775,6 +4780,7 @@ function verCancelados(id){
           </div>`).join('')
           :'<div style="text-align:center;padding:10px;color:#bbb;font-size:12px;font-weight:700">Sin cuotas registradas</div>'}
           <!-- Total del ciclo -->
+          <button onclick="quitarPrestamoHist(${ri})" style="width:100%;margin:6px 0 2px;padding:9px;border-radius:12px;border:1.5px solid #fca5a5;background:#fff5f5;color:#dc2626;font-family:inherit;font-weight:800;font-size:12px">🗑️ Quitar este préstamo del historial (está mal)</button>
           ${cuotas.length?`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;margin-top:2px;border-top:2px solid #e8ccf5;">
             <div style="font-size:12px;font-weight:900;color:#555">💰 Total pagado</div>
             <div style="font-size:16px;font-weight:900;color:#00cc55">${fmt(totalPagadoCiclo)}</div>
@@ -4785,15 +4791,27 @@ function verCancelados(id){
   });
 
   if(!hist.length){html+='<div style="text-align:center;padding:20px;color:#bbb;font-size:14px;font-weight:700">Sin cancelaciones registradas</div>';}
-  try{
-    const _hc=c.cedula&&getHistorialCedulas().find(h=>h.cedula===c.cedula);
-    if(_hc&&(_hc.ciclos||[]).length) html+='<button onclick="cerrarModal(\'modal-cancelados-overlay\');verHistorialCompleto(\''+String(c.cedula).replace(/[^\w-]/g,'')+'\')" style="width:100%;margin-top:8px;padding:14px;border-radius:16px;border:2px solid #93c5fd;background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;font-family:inherit;font-weight:900;font-size:14px">📚 Ver préstamos anteriores ('+_hc.ciclos.length+')</button>';
-  }catch(e){}
   document.getElementById('cancelados-body').innerHTML=html;
   cerrarModal('modal-cliente-overlay');
   document.getElementById('modal-cancelados-overlay').classList.add('visible');
 }
 
+function quitarPrestamoHist(ri){
+  const H=window._histCanc; if(!H||!H.lista[ri]) return;
+  const r=H.lista[ri];
+  if(!confirm('¿Quitar el Préstamo #'+(r.numRenovacion||'')+' del historial de este cliente?\nEsto no se puede deshacer.')) return;
+  try{
+    if(r._hc&&r._ref){
+      const hs=getHistorialCedulas(); const c0=getClientes().find(x=>String(x.id)===String(H.cid));
+      const h=hs.find(x=>c0&&x.cedula===c0.cedula);
+      if(h){ const k=JSON.stringify(r._ref); const ix=h.ciclos.findIndex(y=>JSON.stringify(y)===k); if(ix>=0) h.ciclos.splice(ix,1); saveHistorialCedulas(hs); }
+    } else {
+      const cs=getClientes(); const c=cs.find(x=>String(x.id)===String(H.cid));
+      if(c&&c.historialRenovaciones){ const ix=c.historialRenovaciones.findIndex(y=>y.fecha===r.fecha&&(y.totalCancelado||0)===(r.totalCancelado||0)&&(y.pagos||[]).length===(r.pagos||[]).length); if(ix>=0){ c.historialRenovaciones.splice(ix,1); saveClientes(cs); } }
+    }
+  }catch(e){ alert('No pude quitarlo'); return; }
+  verCancelados(H.cid);
+}
 function editarMontoRenovacion(clienteId, ri, valorActual){
   const nuevoVal = prompt('Ingresa el monto correcto que canceló:', valorActual);
   if(!nuevoVal) return;
@@ -6441,7 +6459,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v340';
+const APP_VERSION = '2026-12-09 v342';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -22327,6 +22345,41 @@ body #viernes-fab{
   var tmp=null;
   window._jvTmp=function(on){ try{ var v=window.jvVisibles; if(on){ if(!tmp){ tmp=v.leer(); v.poner('JV','on'); } } else if(tmp){ v.poner('J',tmp.J); v.poner('V',tmp.V); tmp=null; } }catch(e){} };
   try{ window.jvVisibles.poner('V','off'); window.jvVisibles.poner('J','auto'); }catch(e){}
+})();
+</script>
+<script id="voces-plegable-v341">
+(function(){
+  function plegarVoz(){ try{
+    var b=document.getElementById('vj-voz-box'); if(!b||b._pl) return; b._pl=1;
+    var t=b.firstElementChild; if(!t) return;
+    t.style.display='flex'; t.style.justifyContent='space-between'; t.style.alignItems='center'; t.style.cursor='pointer';
+    var fl=document.createElement('span'); fl.style.cssText='font-size:15px;opacity:.85;margin-left:8px'; t.appendChild(fl);
+    var K='vj-voz', st={}; try{ st=JSON.parse(localStorage.getItem('aj_plegado')||'{}'); }catch(e){}
+    var cerrado=(st[K]!==0);
+    function ap(){ Array.prototype.forEach.call(b.children,function(el,i){ if(i>0) el.style.display=cerrado?'none':''; }); fl.textContent=cerrado?'▶':'▼'; }
+    ap();
+    t.addEventListener('click',function(ev){ if(ev.target.closest('select,input,button,a')) return; cerrado=!cerrado; ap(); var o={}; try{ o=JSON.parse(localStorage.getItem('aj_plegado')||'{}'); }catch(e){} o[K]=cerrado?1:0; try{ localStorage.setItem('aj_plegado',JSON.stringify(o)); }catch(e){} });
+  }catch(e){} }
+  plegarVoz(); setTimeout(plegarVoz,1500); setInterval(plegarVoz,3000);
+})();
+</script>
+<script id="limpia-brayan-v342">
+/* Una sola vez: del historial de BRAYAN LENGUA quita los préstamos que no son de $500 */
+(function(){
+  var n=0, iv=setInterval(function(){ n++;
+    try{
+      if(localStorage.getItem('limp_brayan_v342')==='1'){ clearInterval(iv); return; }
+      if(n>60){ clearInterval(iv); return; }
+      if(typeof getHistorialCedulas!=='function'||typeof saveHistorialCedulas!=='function') return;
+      var hs=getHistorialCedulas(); if(!hs||!hs.length) return;
+      var h=hs.filter(function(x){ return x.cedula==='1065653773'&&/brayan lengua/i.test(x.nombre||''); })[0];
+      if(!h){ return; }
+      var antes=(h.ciclos||[]).length;
+      h.ciclos=(h.ciclos||[]).filter(function(c){ return Number(c.capital)===500; });
+      if(h.ciclos.length!==antes) saveHistorialCedulas(hs);
+      localStorage.setItem('limp_brayan_v342','1'); clearInterval(iv);
+    }catch(e){}
+  },2000);
 })();
 </script>
 </body>
