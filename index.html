@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-09 v330">
+<meta name="app-version" content="2026-12-09 v339">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -4657,7 +4657,7 @@ function pagarCuotaYAvanzar(id){
       const card=document.getElementById('card-'+siguiente.id);
       if(card) card.scrollIntoView({behavior:'auto',block:'center'});
       const inputNext=document.getElementById(window._vistaModo==='compacta'?'cc-inp-'+siguiente.id:'cuota-input-'+siguiente.id);
-      if(inputNext){ inputNext.focus(); inputNext.select(); }
+      try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }catch(e){}
     },30);
   } else {
     setTimeout(()=>showToast('🎉 Último cliente de la lista'),200);
@@ -4706,12 +4706,27 @@ function verCancelados(id){
   const c=getClientes().find(x=>x.id===id);
   if(!c)return;
   document.getElementById('cancelados-cliente-nombre').textContent='👤 '+c.nombre;
-  const hist=c.historialRenovaciones||[];
+  let hist=(c.historialRenovaciones||[]).map(r=>Object.assign({},r));
+  try{
+    const _hc=c.cedula&&getHistorialCedulas().find(h=>h.cedula===c.cedula);
+    if(_hc){
+      const _iniAct=(c.fechaRenovacion||c.fechaCreado||'').substring(0,10);
+      (_hc.ciclos||[]).forEach(cy=>{
+        const np=(cy.pagos||[]).length, pg=cy.pagado||0;
+        if((cy.fechaInicio||'').substring(0,10)===_iniAct) return; /* es el préstamo actual */
+        if(hist.some(r=>(r.pagos||[]).length===np&&(r.totalCancelado||0)===pg)) return; /* ya está en la lista */
+        hist.push({fecha:cy.fechaFin||cy.fechaInicio,fechaIni:cy.fechaInicio,totalCancelado:pg,pagos:cy.pagos||[],capitalCiclo:cy.capital,prestamoCiclo:cy.prestamo,cuotaSugerida:cy.cuota,_hc:1});
+      });
+    }
+  }catch(e){}
+  hist.sort((a,b)=>String(a.fecha||'')<String(b.fecha||'')?-1:1);
+  hist.forEach((r,i)=>{ r.numRenovacion=i+1; });
+  hist=hist.reverse(); /* el más reciente primero */
 
   let html='';
 
   hist.forEach((r,ri)=>{
-    const cuotas=r.pagos||[];
+    const cuotas=(r.pagos||[]).slice().sort((a,b)=>String(a.fecha||'')<String(b.fecha||'')?-1:(String(a.fecha||'')>String(b.fecha||'')?1:0)); /* la cuota 1 es la primera que pagó */
     const totalPagadoCiclo=cuotas.reduce((s,p)=>s+p.monto,0);
     const capital=r.capitalCiclo||r.capital||0;
     const interes=r.interesCiclo||r.interes||0;
@@ -4721,15 +4736,15 @@ function verCancelados(id){
     html+=`
     <div style="background:white;border-radius:16px;margin-bottom:10px;border:1.5px solid #e8ccf5;overflow:hidden;">
       <!-- Cabecera tocable -->
-      <div onclick="(function(){const p=document.getElementById('${idPanel}');if(p){const v=p.style.display==='none'||!p.style.display;p.style.display=v?'block':'none';}})()"
+      <div onclick="(function(h){const p=document.getElementById('${idPanel}');if(p){const v=p.style.display==='none'||!p.style.display;p.style.display=v?'block':'none';const t=h.querySelector('.tg-ver');if(t)t.textContent=v?'toca para ocultar ▲':'toca para ver ▼';}})(this)"
         style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:linear-gradient(135deg,#fdf4ff,#fce7ff);">
         <div>
-          <div style="font-size:13px;font-weight:900;color:#cc00aa">📋 Cancelación #${r.numRenovacion||ri+1}</div>
-          <div style="font-size:11px;color:#888;font-weight:700;margin-top:2px">${fechaBonita(r.fecha)} · ${cuotas.length} cuota${cuotas.length!==1?'s':''}</div>
+          <div style="font-size:13px;font-weight:900;color:#cc00aa">📋 Préstamo #${r.numRenovacion||ri+1}</div>
+          <div style="font-size:11px;color:#888;font-weight:700;margin-top:2px">${(r.fechaIni||r.fechaRenovacion||r.fechaCreado)?'Del '+fechaBonita(String(r.fechaIni||r.fechaRenovacion||r.fechaCreado).substring(0,10))+' al ':'Cerrado '}${fechaBonita(r.fecha)} · ${cuotas.length} cuota${cuotas.length!==1?'s':''}</div>
         </div>
         <div style="text-align:right">
           <div style="font-size:20px;font-weight:900;color:#00cc55">${fmt(r.totalCancelado||totalPagadoCiclo)}</div>
-          <div style="font-size:10px;color:#aaa;font-weight:700">toca para ver ▼</div>
+          <div class="tg-ver" style="font-size:10px;color:#aaa;font-weight:700">toca para ver ▼</div>
         </div>
       </div>
       <!-- Panel expandible con cuotas -->
@@ -4763,6 +4778,10 @@ function verCancelados(id){
   });
 
   if(!hist.length){html+='<div style="text-align:center;padding:20px;color:#bbb;font-size:14px;font-weight:700">Sin cancelaciones registradas</div>';}
+  try{
+    const _hc=c.cedula&&getHistorialCedulas().find(h=>h.cedula===c.cedula);
+    if(_hc&&(_hc.ciclos||[]).length) html+='<button onclick="cerrarModal(\'modal-cancelados-overlay\');verHistorialCompleto(\''+String(c.cedula).replace(/[^\w-]/g,'')+'\')" style="width:100%;margin-top:8px;padding:14px;border-radius:16px;border:2px solid #93c5fd;background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;font-family:inherit;font-weight:900;font-size:14px">📚 Ver préstamos anteriores ('+_hc.ciclos.length+')</button>';
+  }catch(e){}
   document.getElementById('cancelados-body').innerHTML=html;
   cerrarModal('modal-cliente-overlay');
   document.getElementById('modal-cancelados-overlay').classList.add('visible');
@@ -6419,7 +6438,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-09 v330';
+const APP_VERSION = '2026-12-09 v339';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -8352,7 +8371,7 @@ function verHistorialCompleto(cedula){
           </div>
           <div style="background:white;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.06)">
             <div style="font-size:10px;color:#666;font-weight:700;text-transform:uppercase">Ganancia</div>
-            <div style="font-size:16px;font-weight:900;color:#7c3aed">${fmt(totalPagado - registro.ciclos.reduce((s,c)=>s+c.capital,0))}</div>
+            <div style="font-size:16px;font-weight:900;color:#7c3aed">${(function(g){return (g<0?'−':'')+fmt(g);})(totalPagado - registro.ciclos.reduce((s,c)=>s+c.capital,0))}</div>
           </div>
         </div>
 
@@ -18874,7 +18893,7 @@ html.pin-lock #app,html.pin-lock #pantalla-login{visibility:hidden!important}
  window.mjTecla=tecla;
  document.addEventListener('visibilitychange',function(){
   if(document.hidden){window._mjOculto=Date.now()}
-  else if(pinApp()&&logueado()&&window._mjOculto&&Date.now()-window._mjOculto>60000) lockMostrar();
+  else if(pinApp()&&logueado()&&window._mjOculto&&Date.now()-window._mjOculto>300000) lockMostrar();
  });
  if(pinApp()&&logueado()) lockMostrar(); else document.documentElement.classList.remove('pin-lock');
 
@@ -19819,7 +19838,7 @@ body.rd-pos #arr-prev{display:none!important}
    iniAcc();
    var d=window._datosHoy; if(!d) return;
    var ne=d.neki||0, en=d.entregado||0, res=d.resultado||0;
-   var T=res+ne; $('rd-t').textContent=f(T);
+   var T=res+ne; var _rt=$('rd-t'); _rt.textContent=(T<0?'−':'')+f(T); _rt.style.color=T<0?'#ff5c5c':'#fff';
    $('rd-sub').textContent='entradas '+f(d.totalEntradas||0)+' − salidas '+f((d.totalSalidas||0)-ne);
    var r=$('rd-neki'); if(r&&document.activeElement!==r){ var iv=($('input-neki')||{}).value||''; if(r.value!==iv) r.value=iv; }
    var A=pintarAdm();
@@ -21574,7 +21593,7 @@ body #viernes-fab{
   function numeros(t){
     var n=norm(t), list=coincidencias(t), c=list.length===1?list[0]:null;
     var individual=/\b(saldo|debe|le queda|le resta|cuanto queda|cuanto le falta)\b/.test(n)||list.length>0&&/prestamo|cuota|pago|abono/.test(n);
-    if(list.length>1)return 'Hay varios clientes con ese nombre: '+list.map(function(c){return c.nombre;}).join(', ')+'. Dime el nombre completo; no voy a escoger por ti.';
+    if(list.length>1){window._jElegir={lista:list.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+list.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número; no voy a escoger por ti.';}
     if(individual){
       var referencia=/\b(le|el|ella|ese|esa|su)\b/.test(n), nombre=n.match(/\b(?:de|a)\s+(.+)$/);
       if(!c&&nombre&&!/^(?:hoy|ayer|la semana|esta semana|un dia|todos)\b/.test(nombre[1]))return 'No encuentro ese cliente con seguridad. Dime su nombre completo o cédula.';
@@ -21597,11 +21616,19 @@ body #viernes-fab{
       var m=estado();m.ts=Date.now();m.preguntas.push({de:origen,texto:String(pregunta),fecha:m.ts});m.preguntas=m.preguntas.slice(-5);
       if(!m.fecha){try{m.fecha=getFechaActiva();}catch(e){}}
       var t=expandir(String(pregunta).replace(/^(?:oye\s+|hola\s+)?(?:jarvis|viernes)[,:\s]+/i,'')), f=fecha(t);if(f)m.fecha=f;
+      if(window._jElegir&&Date.now()-window._jElegir.ts<300000){
+        var nn=norm(t).match(/^(?:el |la |numero |opcion |#)?(\d{1,2})$/);
+        if(nn){ var el=window._jElegir, cE=el.lista[+nn[1]-1];
+          if(!cE) return 'Ese número no está en la lista, jefe. Dime uno de 1 a '+el.lista.length+'.';
+          window._jElegir=null; pendiente=null; recordar(cE);
+          var mm=el.texto.match(/^(.*\b(?:de|a|al|para)\s+)(.+)$/i); t=mm?mm[1]+cE.nombre:el.texto+' '+cE.nombre; f=fecha(t); if(f)m.fecha=f;
+        }
+      }
       // Seguimiento: si antes faltaba el cliente, esta respuesta lo completa.
       if(pendiente&&Date.now()-pendiente.ts<TTL&&!/^(?:cobra|cobrale|busca|buscar|abre|abrir|metele|mete|ingresa|registra|anota|renueva|elimina|borra)\b/.test(norm(t))){
         var pc=coincidencias(t);
         if(/^(no|cancela|cancelar|olvidalo|dejalo)\b/.test(norm(t))){pendiente=null;return (origen==='V'?'💅 Viernes':'🤖 Jarvis')+': Listo, lo dejo así. No hice cambios.';}
-        if(pc.length>1)return (pendiente.de==='V'?'💅 Viernes':'🤖 Jarvis')+': Hay varios clientes: '+pc.map(function(c){return c.nombre;}).join(', ')+'. ¿Cuál de ellos? Dime el nombre completo.';
+        if(pc.length>1){window._jElegir={lista:pc.slice(0,8),texto:pendiente.texto,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+pc.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número.';}
         if(pc.length===1){var pv=pendiente;pendiente=null;recordar(pc[0]);t=pv.texto.replace(/\s+(?:a|de)\s*$/i,'')+(pv.de==='V'?' de ':' a ')+pc[0].nombre;}
       }
       var ps=partes(t), js=ps.filter(function(p){return dueno(p)==='J';}), vs=ps.filter(function(p){return dueno(p)==='V';}), out=[];
@@ -21611,7 +21638,7 @@ body #viernes-fab{
         for(var i=0;i<js.length;i++){
           var p=expandir(js[i]), cs=coincidencias(p);
           if(/^(hola|buenos dias|buenas tardes|buenas noches|gracias|saluda)[.! ]*$/.test(norm(p))){if(window._vPres&&window._vPres()){aviso('🤖 ¡Hola, jefe! 💅 Aquí estamos los dos.');try{window.viernes.juntos(0);}catch(e){}out.push('🤖 Jarvis: ¡Aquí estamos! Yo me encargo de las acciones y Viernes de tus cuentas.');}else{aviso('🤖 ¡Hola, jefe!');out.push('🤖 Jarvis: ¡Aquí estoy, jefe! Si quiere que venga Viernes, dígame: “dile a Viernes que venga”.');}continue;}
-          if(cs.length>1){out.push('🤖 Jarvis: Hay varios clientes: '+cs.map(function(c){return c.nombre;}).join(', ')+'. Dime el nombre completo. No hice cambios.');continue;}
+          if(cs.length>1){window._jElegir={lista:cs.slice(0,8),texto:p,ts:Date.now()};out.push('Hay varios clientes, jefe:\n'+cs.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número. No hice cambios.');continue;}
           if(cs.length===1)recordar(cs[0]);
           if(/^(?:cobra|cobrale|busca|buscar|abre|abrir)(?:\s+la ficha)?\s+(?:a\s+|de\s+)?/i.test(norm(p))&&!cs.length&&!/\b(clientes|cuentas|gastos|prestamos|ruta|menu|ajustes|sistema|historial|notas)\b/.test(norm(p))&&!/\b(le|el|ella|ese|esa|su)\b/.test(norm(p))){var verbo=norm(p).split(/\s+/)[0];pendiente={de:'J',texto:p.replace(/\s+(?:a|de)\s+.+$/i,''),ts:Date.now()};out.push('🤖 Jarvis: ¿A qué cliente quieres que '+({cobra:'le cobre',cobrale:'le cobre',busca:'busque',buscar:'busque',abre:'le abra la ficha',abrir:'le abra la ficha'}[verbo]||'se lo haga')+'? Dime su nombre completo o cédula. No hice cambios todavía.');continue;}
           if(!cs.length&&/^(?:metele|mete|ingresa|registra|anota|abona|renueva|elimina|borra)\b/.test(norm(p))&&!/\b(le|el|ella|ese|esa|su|gasto|gastos|nota|apodo)\b/.test(norm(p))&&!actual()){pendiente={de:'J',texto:p,ts:Date.now()};out.push('🤖 Jarvis: ¿A qué cliente se lo hago? Dime su nombre completo o cédula. No hice cambios todavía.');continue;}
@@ -21941,7 +21968,8 @@ body #viernes-fab{
     return {base:base,dsc:m.dscd||0,neg:m.negativo||0,sem:(window._vjSemHoy?window._vjSemHoy():[])};
   }
   function fm(n){ return window._vjFm?window._vjFm(n):'$'+n; }
-  function guion(){
+  function guion(){ return guion0().filter(function(x){ return x.q==='V'; }); }
+  function guion0(){
     var h=new Date().getHours(), sal=h<12?'Buenos días':(h<19?'Buenas tardes':'Buenas noches'), d=datos();
     if(h>=12){
       var L=d.sem, tot=0, pag=0, hoy=getFechaActiva(), dow=new Date(hoy+'T00:00:00').getDay();
@@ -21991,7 +22019,8 @@ body #viernes-fab{
   }
   window._saludoManana=saludo;
   window._vozV=vozViernes; window._vozJ=vozJarvis; window._limpiarVoz=limpiar;
-  var n=0, iv=setInterval(function(){ n++; saludo(false).then(function(){ }); try{ if(localStorage.getItem(new Date().getHours()>=12?'dia_tarde_v325':'dia_saludo_v318')===getFechaActiva()||n>60) clearInterval(iv); }catch(e){ clearInterval(iv); } },3000);
+  /* el reporte ya no sale solo al entrar: lo da Viernes cuando la llaman */
+  var n=0, iv=null; if(false) iv=setInterval(function(){ n++; saludo(false).then(function(){ }); try{ if(localStorage.getItem(new Date().getHours()>=12?'dia_tarde_v325':'dia_saludo_v318')===getFechaActiva()||n>60) clearInterval(iv); }catch(e){ clearInterval(iv); } },3000);
 
   /* ── Elegir la voz de Viernes (Ajustes) ── */
   function caja(){
@@ -22254,7 +22283,7 @@ body #viernes-fab{
     J.resolver=function(o,t){
       var n=norm(t).replace(/[¿?¡!.]/g,'');
       if(BYE.test(n)){ tmp=null; clic('V','off'); try{ window.jvVisibles.poner('J','auto'); }catch(e){} return Promise.resolve('Listo jefe, chao Viernes 👋'); }
-      if(CALL.test(n)){ tmp=null; try{ window.jvVisibles.poner('J','on'); }catch(e){} clic('V','on'); return Promise.resolve('Enseguida, jefe. Viernes, ven 💅'); }
+      if(CALL.test(n)){ tmp=null; try{ window.jvVisibles.poner('J','on'); }catch(e){} clic('V','on'); var tr=0, iv2=setInterval(function(){ tr++; if(!window._saludoCorriendo||tr>40){ clearInterval(iv2); try{ window._saludoManana&&window._saludoManana(true); }catch(e){} } },500); return Promise.resolve('Enseguida, jefe. Viernes, ven 💅'); }
       return Promise.resolve(orig.apply(this,arguments)).then(function(r){ return typeof r==='string'?r.replace(/🤖\s*Jarvis:\s*/g,''):r; });
     };
   }
@@ -22266,9 +22295,37 @@ body #viernes-fab{
   var sCss=document.createElement('style'); sCss.textContent='body.sin-sesion #pleno-fab,body.sin-sesion #viernes-fab,body.sin-sesion #jrv-bar,body.sin-sesion #vjv-bar,body.sin-sesion .jv-globo,body.sin-sesion .vf-globo{display:none!important}'; document.head.appendChild(sCss);
   var antes=true; setInterval(function(){ var ok=window._sesionOK(); document.body.classList.toggle('sin-sesion',!ok); if(antes&&!ok){ try{ speechSynthesis.cancel(); }catch(e){} } antes=ok; },400);
   try{ var sf=window.setFiltroTipo; if(typeof sf==='function'&&!sf._v330){ window.setFiltroTipo=function(f){ try{ var b=document.getElementById('buscar-cliente'); if(b&&b.value&&(f==='hoy'||f==='semanal'||f==='diario'||f==='todos')) b.value=''; }catch(e){} return sf.apply(this,arguments); }; window.setFiltroTipo._v330=1; } }catch(e){}
+  /* Jarvis no debe mandarte para arriba al corregir una cuota */
+  (function(){
+    var lastY=0, tJ=0, SEL='#orb-ia-overlay,#jrv-bar,#jv-lupa,#vjv-bar';
+    function marca(e){ try{ if(e.target&&e.target.closest&&e.target.closest(SEL)){ tJ=Date.now(); lastY=Math.max(lastY,window.scrollY||0); } }catch(x){} }
+    ['click','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,marca,true); });
+    var hist=[], busy=0;
+    window.addEventListener('scroll',function(){ var now=Date.now(), y=window.scrollY||0;
+      hist.push([now,y]); while(hist.length&&now-hist[0][0]>1800) hist.shift();
+      if(busy) return;
+      var mx=0; hist.forEach(function(h){ if(h[1]>mx) mx=h[1]; });
+      if(now-tJ<9000 && mx>400 && y<60){ busy=1; var back=mx; setTimeout(function(){ try{ window.scrollTo({top:back,behavior:'instant'}); }catch(e){ window.scrollTo(0,back); } hist=[[Date.now(),back]]; busy=0; },40); }
+    },{passive:true});
+  })();
+  /* El teclado solo sale cuando TÚ tocas el campo de la cuota (nunca solo) */
+  (function(){
+    var T=0, TG=null, F=HTMLElement.prototype.focus, CON='#pantalla-detalle-cliente,[id^="card-"],.cliente-card,.cc-card';
+    ['touchstart','mousedown','pointerdown','click'].forEach(function(ev){ document.addEventListener(ev,function(e){ T=Date.now(); TG=e.target; },true); });
+    HTMLElement.prototype.focus=function(){
+      try{
+        if(this.tagName==='INPUT'&&(/^(cuota-input|cc-inp)/.test(this.id||'')||(this.closest&&this.closest(CON)))){
+          var ok=false;
+          if(Date.now()-T<700&&TG&&TG.closest){ var a=this.closest(CON), b=TG.closest(CON); ok=!!(a&&b&&a===b)||this===TG||(this.parentNode&&this.parentNode.contains(TG)); }
+          if(!ok) return;
+        }
+      }catch(e){}
+      return F.apply(this,arguments);
+    };
+  })();
   /* al abrir la app solo Jarvis; Viernes únicamente cuando la llamen */
   var tmp=null;
-  window._jvTmp=function(on){ try{ var v=window.jvVisibles; if(on){ if(!tmp){ tmp=v.leer(); v.poner('JV','on'); } } else if(tmp){ v.poner('J',tmp.J==='on'?'auto':tmp.J); v.poner('V',tmp.V); tmp=null; } }catch(e){} };
+  window._jvTmp=function(on){ try{ var v=window.jvVisibles; if(on){ if(!tmp){ tmp=v.leer(); v.poner('JV','on'); } } else if(tmp){ v.poner('J',tmp.J); v.poner('V',tmp.V); tmp=null; } }catch(e){} };
   try{ window.jvVisibles.poner('V','off'); window.jvVisibles.poner('J','auto'); }catch(e){}
 })();
 </script>
