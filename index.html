@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-09 v339">
+<meta name="app-version" content="2026-12-10 v340">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -3002,8 +3002,7 @@ function lupaIrACliente(id){
     el.style.scrollMarginTop='90px'; const ir=()=>{ try{ el.scrollIntoView({behavior:'auto',block:(el.offsetHeight>innerHeight*0.7?'start':'center')}); }catch(e){} };
     ir();
     el.style.outline='3px solid #a855f7'; setTimeout(()=>el.style.outline='',1800);
-    const inp=document.getElementById(c.volado?('vcuota-'+id):('cuota-input-'+id));
-    setTimeout(()=>{ ir(); if(inp){ try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); } } },180);
+    setTimeout(ir,180);
     setTimeout(ir,600);
   },60);
 }
@@ -3112,6 +3111,17 @@ function cargarDesdeSupervisor(desdeHistorial){
   document.getElementById('input-entregado').value = manual.entregado || '';
   recalcularCuentas();
 }
+
+/* Reglas compartidas de entrega y descuadre v340. */
+(function(root){
+  'use strict';
+  function n(v){ var x=Number(v); return Number.isFinite(x)?x:0; }
+  /* Neki ya está descontado en resultado; Efectivo/oficina se descuenta aquí. */
+  function diferencia(resultado,entregado,debiendo){ return n(resultado)-n(entregado)+n(debiendo); }
+  /* El descuadre cobra sólo faltantes; un negativo sigue siendo negativo, no descuadre. */
+  function faltante(valor){ return Math.max(0,n(valor)); }
+  root._jvCuentas={diferencia:diferencia,faltante:faltante};
+})(window);
 
 function recalcularCuentas(){
   const hoy = getFechaActiva();
@@ -3258,7 +3268,7 @@ function recalcularCuentas(){
   // Descuadre
   const cd=document.getElementById('caja-descuadre'),ld=document.getElementById('descuadre-label'),nd=document.getElementById('descuadre-num');
   if(!entregado){cd.className='descuadre-caja neutro';ld.className='descuadre-label neutro';ld.textContent='DESCUADRE';nd.className='descuadre-num neutro';nd.textContent='—';}
-  else{const desc=res-entregado;if(desc===0){cd.className='descuadre-caja ok';ld.className='descuadre-label ok';ld.textContent='✅ CUADRA PERFECTO';nd.className='descuadre-num ok';nd.textContent='$0';}else if(desc>0){cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='FALTA ENTREGAR';nd.className='descuadre-num mal';nd.textContent=fmt(desc);}else{cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='DESCUADRE';nd.className='descuadre-num mal';nd.textContent='-'+fmt(desc);}}
+  else{const desc=window._jvCuentas.diferencia(res,entregado,0);if(desc===0){cd.className='descuadre-caja ok';ld.className='descuadre-label ok';ld.textContent='✅ CUADRA PERFECTO';nd.className='descuadre-num ok';nd.textContent='$0';}else if(desc>0){cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='FALTA ENTREGAR';nd.className='descuadre-num mal';nd.textContent=fmt(desc);}else{cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='➖ NEGATIVO';nd.className='descuadre-num mal';nd.textContent='−'+fmt(Math.abs(desc));}}
 
   renderNuevosRenovacionesHoy();
 
@@ -3925,7 +3935,7 @@ function getDatos(){
 function generarTexto(h){
   const rs=h.resultado>=0?fmt(h.resultado):'-'+fmt(h.resultado);
   let dt='';
-  if(h.entregado>0){const d=h.resultado-h.entregado;if(d===0)dt='\n   ✅ Cuadra perfecto';else if(d>0)dt=`\n   ⚠️ Falta entregar: ${fmt(d)}`;else dt=`\n   ⚠️ Descuadre: -${fmt(d)}`;}
+  if(h.entregado>0){const d=h.resultado-h.entregado;if(d===0)dt='\n   ✅ Cuadra perfecto';else if(d>0)dt=`\n   ⚠️ Falta entregar: ${fmt(d)}`;else dt=`\n   ➖ Negativo (no es descuadre): −${fmt(Math.abs(d))}`;}
   return `📒 *MIS CUENTAS DEL DÍA*\n📅 *${fechaBonita(h.fecha)}*\n━━━━━━━━━━━━━━━━━━━━\n💰 *ENTRADAS*\n${h.basec!=null&&(h.basep||h.dscd)?'   💵 Base.c:        '+fmt(h.basec)+'\n'+(h.basep?'   🤝 Base.p:        '+fmt(h.basep)+'\n':'')+(h.dscd?'   ⚖️ Descuadre:     '+fmt(h.dscd)+'\n':''):'   💵 Base:          '+fmt(h.base)+'\n'}   📦 General:       ${fmt(h.general)}\n   📋 Papelería:     ${fmt(h.papeleria)}\n   ➕ *TOTAL:        ${fmt(h.totalEntradas)}*\n━━━━━━━━━━━━━━━━━━━━\n📤 *SALIDAS*\n   📤 Préstamos:     ${fmt(h.prestamos)}\n${(h.negativo>0?'   ➖ Negativo:      '+fmt(h.negativo)+'\n':'')}   💳 Neki:          ${fmt(h.neki)}\n   💸 Gasto:         ${fmt(h.gasto)}\n   ➖ *TOTAL:        ${fmt(h.totalSalidas)}*\n━━━━━━━━━━━━━━━━━━━━\n📊 *RESULTADO: ${rs}*${h.cancelados>0?`\n❌ *Cancelados: ${fmt(h.cancelados)}*\n🎯 *Pleno: ${h.general-h.cancelados>=0?fmt(h.general-h.cancelados):'-'+fmt(h.general-h.cancelados)}*`:''}${h.entregado>0?`\n🏦 *Entregado: ${fmt(h.entregado)}*${dt}`:''}`;
 }
 
@@ -4689,10 +4699,7 @@ function navegarCliente(idActual, direccion){
   if(bodyNext) bodyNext.style.display='block';
   const card=document.getElementById('card-'+destino.id);
   if(card) setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'center'}),100);
-  setTimeout(()=>{
-    const inp=document.getElementById('cuota-input-'+destino.id);
-    if(inp){ inp.focus(); inp.select(); }
-  },300);
+  // Cambiar de ficha tampoco debe abrir el teclado.
 }
 
 function scrollToCliente(id){
@@ -5083,11 +5090,7 @@ function toggleBody(id){
   if(b.style.display==='none'||!b.style.display){
     b.style.display='block';
     if(card) setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
-    // Auto-focus cuota input
-    setTimeout(()=>{
-      const inp=document.getElementById('cuota-input-'+id);
-      if(inp) inp.focus();
-    },200);
+    // No enfocar la cuota: el teclado abre sólo si el usuario toca la casilla.
   } else {
     b.style.display='none';
   }
@@ -6438,7 +6441,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-09 v339';
+const APP_VERSION = '2026-12-10 v340';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -8266,61 +8269,35 @@ function verHistorialCompleto(cedula){
       </div>`;
     }).join('');
 
+    const idPanel='hist-ciclo-'+String(registro.cedula).replace(/[^\w-]/g,'')+'-'+ciclo.num;
+    const pagadoCiclo=ciclo.pagado!=null?ciclo.pagado:pagosOrd.reduce((s,p)=>s+(p.monto||0),0);
     return `
-    <div style="border:2px solid ${colorBorde}30;border-left:4px solid ${colorBorde};border-radius:14px;overflow:hidden;margin-bottom:12px">
-      <!-- Encabezado del ciclo -->
-      <div style="background:${colorBorde}10;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <span style="font-weight:900;color:#111;font-size:15px">Préstamo #${ciclo.num}</span>
-          ${diasTotal ? `<span style="font-size:11px;color:#666;margin-left:8px">${diasTotal} días</span>` : ''}
+    <div style="background:white;border-radius:16px;margin-bottom:10px;border:1.5px solid #e8ccf5;overflow:hidden;box-shadow:0 2px 8px rgba(80,20,100,.06)">
+      <div onclick="(function(h){const p=document.getElementById('${idPanel}');if(p){const v=p.style.display==='none'||!p.style.display;p.style.display=v?'block':'none';const t=h.querySelector('.tg-ver');if(t)t.textContent=v?'toca para ocultar ▲':'toca para ver ▼';}})(this)"
+        style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;background:linear-gradient(135deg,#fdf4ff,#fce7ff);">
+        <div style="min-width:0">
+          <div style="font-size:16px;font-weight:900;color:#cc00aa">📋 Préstamo #${ciclo.num}</div>
+          <div style="font-size:12px;color:#777;font-weight:700;margin-top:4px;line-height:1.35">${ciclo.fechaInicio?'Del '+fechaBonita(ciclo.fechaInicio)+' al ':''}${ciclo.fechaFin?fechaBonita(ciclo.fechaFin):'—'} · ${pagosOrd.length} cuota${pagosOrd.length!==1?'s':''}</div>
         </div>
-        ${estadoLabel}
+        <div style="text-align:right;flex:none">
+          <div style="font-size:24px;font-weight:900;color:#00cc55">${fmt(pagadoCiclo)}</div>
+          <div class="tg-ver" style="font-size:10px;color:#999;font-weight:700">toca para ver ▼</div>
+        </div>
       </div>
-      <!-- Datos principales -->
-      <div style="padding:10px 14px">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-          <div style="font-size:12px;color:#555">
-            📅 <b>Entregado:</b> ${ciclo.fechaInicio ? fechaBonita(ciclo.fechaInicio) : '—'}
+      <div id="${idPanel}" style="display:none">
+        <div style="padding:10px 14px;border-top:1px solid #f0e8ff">
+          <div style="margin-bottom:8px">${estadoLabel}${diasTotal?`<span style="font-size:11px;color:#666;margin-left:8px">${diasTotal} días</span>`:''}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+            <div style="text-align:center"><div style="font-size:9px;color:#888;font-weight:700">CAPITAL</div><div style="font-size:13px;font-weight:900;color:#1a1a2e">${fmt(ciclo.capital||0)}</div></div>
+            <div style="text-align:center"><div style="font-size:9px;color:#888;font-weight:700">TOTAL</div><div style="font-size:13px;font-weight:900;color:#cc00aa">${fmt(ciclo.prestamo||0)}</div></div>
+            <div style="text-align:center"><div style="font-size:9px;color:#888;font-weight:700">CUOTA</div><div style="font-size:13px;font-weight:900;color:#7c3aed">${fmt(ciclo.cuota||0)}</div></div>
+            <div style="text-align:center"><div style="font-size:9px;color:#888;font-weight:700">SALDO</div><div style="font-size:13px;font-weight:900;color:${ciclo.saldoFinal>0?'#dc2626':'#059669'}">${fmt(ciclo.saldoFinal||0)}</div></div>
           </div>
-          <div style="font-size:12px;color:#555">
-            🏁 <b>Cerrado:</b> ${ciclo.fechaFin ? fechaBonita(ciclo.fechaFin) : '—'}
+          <div style="background:${constancia.color}15;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span style="font-size:20px">${constancia.emoji}</span><div><div style="font-size:13px;font-weight:900;color:${constancia.color}">${constancia.texto}</div><div style="font-size:11px;color:#666">${constancia.detalle}</div></div>
           </div>
-          <div style="font-size:12px;color:#555">
-            💰 <b>Capital:</b> ${fmt(ciclo.capital)} → ${fmt(ciclo.prestamo)}
-          </div>
-          <div style="font-size:12px;color:#555">
-            📆 <b>Cuota:</b> ${fmt(ciclo.cuota)} × ${cuotasEsperadas}
-          </div>
-          <div style="font-size:12px;color:#059669">
-            ✅ <b>Pagó:</b> ${fmt(ciclo.pagado)} (${pagosOrd.length} pagos)
-          </div>
-          <div style="font-size:12px;color:${ciclo.saldoFinal>0?'#dc2626':'#059669'}">
-            ${ciclo.saldoFinal>0?'🔴':'✅'} <b>Saldo:</b> ${fmt(ciclo.saldoFinal)}
-          </div>
+          ${pagosOrd.length?`<div style="border-top:2px solid #e8ccf5;padding-top:4px">${pagosHTML}</div><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px"><span style="font-size:12px;font-weight:900;color:#555">💰 Total pagado</span><span style="font-size:18px;font-weight:900;color:#00cc55">${fmt(pagadoCiclo)}</span></div>`:'<div style="text-align:center;padding:10px;color:#999;font-size:12px;font-weight:700">Sin cuotas registradas</div>'}
         </div>
-        <!-- Constancia -->
-        <div style="background:${constancia.color}15;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <span style="font-size:20px">${constancia.emoji}</span>
-          <div>
-            <div style="font-size:13px;font-weight:900;color:${constancia.color}">${constancia.texto}</div>
-            <div style="font-size:11px;color:#666">${constancia.detalle}</div>
-          </div>
-          ${constancia.pct !== undefined ? `<div style="margin-left:auto;font-size:18px;font-weight:900;color:${constancia.color}">${constancia.pct}%</div>` : ''}
-        </div>
-        <!-- Detalle pagos -->
-        ${pagosOrd.length > 0 ? `
-        <div style="margin:8px 0 4px;background:#f5eeff;border-radius:14px;overflow:hidden;border:1px solid #e8ccf5">
-          <div style="background:linear-gradient(135deg,#ff00cc,#00ccff);padding:10px 14px">
-            <div style="font-size:11px;font-weight:900;color:white;letter-spacing:1.5px;text-transform:uppercase">📋 Historial de abonos</div>
-          </div>
-          <div style="padding:0 14px">
-            ${pagosHTML}
-          </div>
-          <div style="background:#e8fff2;padding:10px 14px;display:flex;justify-content:space-between;border-top:2px solid #66ffaa">
-            <span style="font-size:12px;font-weight:900;color:#00cc55;text-transform:uppercase">✅ Total abonado</span>
-            <span style="font-size:18px;font-weight:900;color:#00cc55">${fmt(ciclo.pagado)}</span>
-          </div>
-        </div>` : '<div style="font-size:12px;color:#888;text-align:center;padding:6px">Sin pagos registrados</div>'}
       </div>
     </div>`;
   }
@@ -14556,7 +14533,7 @@ function _jPaso(texto){
       try{ recalcularCuentas(); }catch(e){}
       const d = getDatos(); window._jAcc = {tipo:'guardarDia',paso:'si',ts:Date.now()};
       const res = d.resultado||0, dif = res - n;
-      const estado = dif===0 ? '✅ Cuadra perfecto.' : (dif>0 ? '⚠️ Descuadre: faltan '+_jFm(dif)+' por entregar.' : '⚠️ Descuadre: entregas '+_jFm(-dif)+' de más.');
+      const estado = dif===0 ? '✅ Cuadra perfecto.' : (dif>0 ? '⚠️ Falta entregar: '+_jFm(dif)+'.' : '➖ Negativo: −'+_jFm(Math.abs(dif))+' (no es descuadre).');
       return '✅ Listo jefe, liquidación lista:\n\n'
         +'🎯 Pleno: '+_jFm((d.general||0)-(d.cancelados||0))+'\n'+(d.negativo?'➖ Negativo: '+_jFm(d.negativo)+'\n':'')+'💳 Neki: '+_jFm(d.neki||0)+'\n🏦 Entregado en efectivo: '+_jFm(n)+'\n💰 Lo que queda: '+_jFm(res)+'\n'+estado
         +'\n\nYa está en Cuentas. Dime "guarda" y yo guardo el día y limpio los campos (o dale tú al botón "Guardar y limpiar").';
@@ -16220,8 +16197,11 @@ function _jarvisHablar(texto,_ya){
         if(idx2 >= fragmentos.length) return;
         const utt = new SpeechSynthesisUtterance(fragmentos[idx2]);
         utt.lang = 'es-CO'; utt.volume = 1.0;
-        if(voz && /natural|online/i.test(voz.name)){ utt.rate = 1.0; utt.pitch = 1.0; } else { utt.rate = 0.97; utt.pitch = 0.7; }
-        try{ const tn=parseFloat(localStorage.getItem('jrv_voz_tono')), vl=parseFloat(localStorage.getItem('jrv_voz_vel')); if(tn>0) utt.pitch=tn; if(vl>0) utt.rate=vl; }catch(e){}
+        if(window._jvVozAplicar){ window._jvVozAplicar(utt,'J'); }
+        else {
+          if(voz && /natural|online/i.test(voz.name)){ utt.rate = 1.0; utt.pitch = 1.0; } else { utt.rate = 0.97; utt.pitch = 0.7; }
+          try{ const tn=parseFloat(localStorage.getItem('jrv_voz_tono')), vl=parseFloat(localStorage.getItem('jrv_voz_vel')); if(tn>0) utt.pitch=tn; if(vl>0) utt.rate=vl; }catch(e){}
+        }
         if(voz) utt.voice = voz;
         utt.onstart = ()=>{
           _jrvHablando = true; window._jrvEmpezo = true;
@@ -19609,7 +19589,8 @@ window.plenoNotifProbar=function(){
    if(!(D>0)||!(d.resultado<0)) return;
    var desc=D-Math.abs(d.resultado), cd=$('caja-descuadre'), ld=$('descuadre-label'), nd=$('descuadre-num');
    if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
-   else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent=desc>0?'DESCUADRE':'SOBRA'; nd.className='descuadre-num mal'; nd.textContent=f(Math.abs(desc)); }
+   else if(desc>0){ cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='FALTA ENTREGAR'; nd.className='descuadre-num mal'; nd.textContent=f(desc); }
+   else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='➖ NEGATIVO'; nd.className='descuadre-num mal'; nd.textContent='−'+f(Math.abs(desc)); }
   }catch(e){}
  }
  function todo(){ try{ pintarDeuda(); pintarDescuadre(); }catch(e){} }
@@ -19665,13 +19646,14 @@ window.plenoNotifProbar=function(){
    box.innerHTML=''; try{ document.querySelectorAll('#cu-grid > div').forEach(function(c){ c.scrollLeft=0; }); }catch(e){}
    /* descuadre = lo que queda − lo entregado (si hay deuda con resultado negativo lo maneja la caja de deuda) */
    var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+d.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(e){}
-   var res=d.resultado||0, base0=res-(d.entregado||0), desc=base0+D;
+   var res=d.resultado||0, base0=res-(d.entregado||0), desc=window._jvCuentas.diferencia(res,d.entregado,D);
    var nt=$('desc-nota'); if(!nt){ nt=document.createElement('div'); nt.id='desc-nota'; nt.style.cssText='margin:4px 4px 0;font:800 12px Nunito,sans-serif;color:#fca5a5;text-align:right'; cd.parentNode.insertBefore(nt,cd.nextSibling); }
    nt.textContent=(D>0)?(f(Math.abs(base0))+(base0<0?' en contra':'')+' + '+f(D)+' que quedaste debiendo'):''; nt.style.display=D>0?'block':'none';
    var ld=$('descuadre-label'), nd=$('descuadre-num');
    if(!res&&!d.entregado&&!D){ cd.className='descuadre-caja neutro'; ld.className='descuadre-label neutro'; ld.textContent='DESCUADRE'; nd.className='descuadre-num neutro'; nd.textContent='—'; return; }
    if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
-   else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='⚖️ DESCUADRE'; nd.className='descuadre-num mal'; nd.textContent=(desc<0?'−':'')+f(Math.abs(desc)); }
+   else if(desc>0){ cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='⚖️ FALTA ENTREGAR'; nd.className='descuadre-num mal'; nd.textContent=f(desc); }
+   else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='➖ NEGATIVO'; nd.className='descuadre-num mal'; nd.textContent='−'+f(Math.abs(desc)); }
   }catch(e){}
  }
  var o=window.recalcularCuentas;
@@ -19731,8 +19713,8 @@ window.plenoNotifProbar=function(){
   h.forEach(function(e){
    var D=deuda(e.fecha), en=e.entregado||0; if(!en&&!D) return;
    var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
-   var desc=res-en+D, inc=desc-(e.dscd||0);
-   total+=inc; if(inc) out.push({f:e.fecha,v:inc});
+   var desc=window._jvCuentas.diferencia(res,en,D), inc=desc-(e.dscd||0);
+   if(inc>0){ total+=inc; out.push({f:e.fecha,v:inc}); }
   });
   return {out:out,total:total};
  }
@@ -20878,7 +20860,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var D=lst('sup_deuda_'+f).reduce(function(a,x){return a+(x.v||0);},0);
     var res=base+general-(prest+neki+neg+gasto);
     var tiene=!!m||general>0||tg>0||D>0;
-    return {f:f,tiene:tiene&&(res||ent||D),res:res,ent:ent,D:D,desc:(res-ent)+D};
+    return {f:f,tiene:tiene&&(res||ent||D),res:res,ent:ent,D:D,desc:window._jvCuentas.diferencia(res,ent,D)};
   }
   function fechasConCuentas(){ var o=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('sup_manual_')===0) o.push(k.substring(11)); } }catch(e){} return o.sort(); }
 
@@ -20935,14 +20917,14 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     return '🧾 Gastos '+nomPeriodo(p)+': <b>'+F(tot+tadm)+'</b>'+(tadm?'<div class="g">Gastos: '+F(tot)+' · Administrativos: '+F(tadm)+'</div>':'')+h;
   }
   function sg(n){ return (n<0?'−':'')+F(Math.abs(n)); }
-  function textoDesc(d){ return d.desc<=0?'✅ Cuadra perfecto':'⚖️ Descuadre: <b>'+sg(d.desc)+'</b> '+(d.desc<0?'(en contra)':'(falta entregar)'); }
+  function textoDesc(d){ return d.desc===0?'✅ Cuadra perfecto':(d.desc>0?'⚖️ Falta entregar: <b>'+F(d.desc)+'</b>':'➖ Negativo: <b>−'+F(Math.abs(d.desc))+'</b> (no es descuadre)'); }
   function rDescuadre(p,t){
     if(p&&p.tipo==='dia'){
       var d=descuadre(p.f); if(!d.tiene) return '📭 No tengo cuentas de '+nombreDia(p.f)+'.';
       return '⚖️ '+nombreDia(p.f)+':<br>'+textoDesc(d)+'<div class="g" style="margin-top:4px">Resultado '+F(d.res)+(d.ent?' · Entregado '+F(d.ent):'')+(d.D?' · Debiendo '+F(d.D):'')+'</div>';
     }
     var sem=p&&p.tipo==='semana'?p:leerPeriodo('semana'), rows='', tot=0, n=0;
-    fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; if(d.desc>0) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc<=0?'✅ cuadra':F(d.desc))); });
+    fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; if(d.desc>0) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc===0?'✅ cuadra':(d.desc>0?F(d.desc):'➖ −'+F(Math.abs(d.desc))))); });
     var all=0, na=0; fechasConCuentas().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ all+=d.desc; na++; } });
     if(!n&&!na) return '📭 No tengo cuentas con descuadre.';
     return '⚖️ Falta por entregar '+nomPeriodo(sem)+': <b>'+F(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">En todos los días con cuentas falta: <b>'+F(all)+'</b> ('+na+' días con faltante)</div>';
@@ -21909,10 +21891,15 @@ body #viernes-fab{
     return es.filter(function(x){ return FEM.test(x.name)&&!/\bmale\b/i.test(x.name); })[0]||es.filter(function(x){ return /US|MX|419|CO/i.test(x.lang)&&!MAS.test(x.name); })[0]||es.filter(function(x){ return !MAS.test(x.name); })[0]||es[0]||null;
   }
   function vozJarvis(){
-    var es=esVoces(), vf=vozViernes();
+    var es=esVoces(), vf=vozViernes(), g=''; try{ g=localStorage.getItem('jrv_voz_nombre')||''; }catch(e){}
+    var elegida=es.filter(function(x){ return x.name===g; })[0]; if(elegida) return elegida;
     return es.filter(function(x){ return MAS.test(x.name)&&x!==vf; })[0]||es.filter(function(x){ return x!==vf&&!FEM.test(x.name); })[0]||es.filter(function(x){ return x!==vf; })[0]||vf||null;
   }
   function limpiar(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\$\s?([\d.,]+)/g,function(m,n){ return (window._pesosPal?window._pesosPal(n):n+' pesos'); }).replace(/\n+/g,'. ').replace(/\s+/g,' ').trim().slice(0,520); }
+  function numeroVoz(k,def,min,max){ try{ var x=parseFloat(localStorage.getItem(k)); return isFinite(x)?Math.max(min,Math.min(max,x)):def; }catch(e){ return def; } }
+  function cfgVoz(q){ return q==='V'?{vel:numeroVoz('vj_voz_vel',.95,.6,1.6),tono:numeroVoz('vj_voz_tono',1.12,.4,1.8),vol:numeroVoz('vj_voz_vol',1,0,1)}:{vel:numeroVoz('jrv_voz_vel',.98,.6,1.6),tono:numeroVoz('jrv_voz_tono',.8,.4,1.8),vol:numeroVoz('jrv_voz_vol',1,0,1)}; }
+  function aplicarVoz(u,q){ var c=cfgVoz(q); u.rate=c.vel; u.pitch=c.tono; u.volume=c.vol; return u; }
+  window._jvVozAplicar=aplicarVoz;
   /* hablar y esperar a que termine */
   function decirB(texto,quien,nota){
     return new Promise(function(res){
@@ -21923,8 +21910,7 @@ body #viernes-fab{
         speechSynthesis.cancel();
         var u=new SpeechSynthesisUtterance(x), v=quien==='V'?vozViernes():vozJarvis();
         u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
-        if(quien==='V'){ u.pitch=1.12; u.rate=.95; } else { u.pitch=.8; u.rate=.98; }
-        u.volume=1; u.onend=fin;
+        aplicarVoz(u,quien); u.onend=fin;
         u.onerror=function(e){ if(e&&/not-allowed|interrupted|canceled/.test(e.error||'')) nota.sinVoz=true; setTimeout(fin,Math.min(seg,9000)); };
         var arr=setTimeout(function(){ if(!listo&&!nota.vio){ nota.sinVoz=true; fin(); } },2200); u.onstart=function(){ nota.vio=true; clearTimeout(arr); };
         setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){ fin(); } },40);
@@ -21947,10 +21933,11 @@ body #viernes-fab{
       }catch(e){ rej(e); }
     });
   }
+  function vozPersonalizada(q){ var ks=q==='V'?['vj_voz','vj_voz_vel','vj_voz_tono','vj_voz_vol']:['jrv_voz_nombre','jrv_voz_vel','jrv_voz_tono','jrv_voz_vol']; try{ return ks.some(function(k){ return localStorage.getItem(k)!==null; }); }catch(e){ return false; } }
   function decir(texto,quien,nota){
     if(window._sesionOK&&!window._sesionOK()) return Promise.resolve();
     var x=limpiar(texto);
-    if(!x||vozOff()||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota);
+    if(!x||vozOff()||vozPersonalizada(quien)||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota);
     return gemHablar(x,quien).catch(function(){ nota.gemFalla=true; return decirB(texto,quien,nota); });
   }
   window._decir=decir;
@@ -22022,18 +22009,32 @@ body #viernes-fab{
   /* el reporte ya no sale solo al entrar: lo da Viernes cuando la llaman */
   var n=0, iv=null; if(false) iv=setInterval(function(){ n++; saludo(false).then(function(){ }); try{ if(localStorage.getItem(new Date().getHours()>=12?'dia_tarde_v325':'dia_saludo_v318')===getFechaActiva()||n>60) clearInterval(iv); }catch(e){ clearInterval(iv); } },3000);
 
-  /* ── Elegir la voz de Viernes (Ajustes) ── */
+  /* ── Voces, velocidad, tono y volumen de Jarvis y Viernes (Ajustes) ── */
   function caja(){
     try{
       var ref=document.getElementById('mj-huella-box')||document.getElementById('mj-npin'); if(!ref) return;
       if(document.getElementById('vj-voz-box')) return;
-      var es=esVoces(), sel=''; try{ sel=localStorage.getItem('vj_voz')||''; }catch(e){}
-      var box=document.createElement('div'); box.id='vj-voz-box'; box.style.cssText='margin:12px 0 0;padding:10px;border:1px solid #ff4fd855;border-radius:12px;background:#220a22';
-      var op='<option value="">Automática</option>'+es.map(function(v){ return '<option value="'+v.name.replace(/"/g,'&quot;')+'"'+(v.name===sel?' selected':'')+'>'+v.name+' ('+v.lang+')</option>'; }).join('');
-      box.innerHTML='<div style="font:900 13px Nunito,sans-serif;color:#ff9aea;margin-bottom:6px">💅 Voz de Viernes</div><div style="font:700 11px Nunito,sans-serif;color:#e9b;margin-bottom:8px">Escoge la voz que suene a mujer en tu celular y toca Probar.</div><select id="vj-voz-sel" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ff4fd877;background:#12061a;color:#fff;font:700 13px Nunito,sans-serif">'+op+'</select><div style="display:flex;gap:8px;margin-top:8px"><button id="vj-voz-prob" style="flex:1;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff4fd8,#9d00ff);color:#fff;font:900 13px Nunito,sans-serif">▶ Probar</button><button id="vj-saludo-prob" style="flex:1;padding:10px;border:none;border-radius:12px;background:#0e7490;color:#fff;font:900 13px Nunito,sans-serif">▶ Probar saludo</button></div>';
-      ref.after?ref.after(box):ref.parentNode.appendChild(box);
-      document.getElementById('vj-voz-sel').onchange=function(){ try{ localStorage.setItem('vj_voz',this.value); }catch(e){} };
-      document.getElementById('vj-voz-prob').onclick=function(){ try{ localStorage.setItem('vj_voz',document.getElementById('vj-voz-sel').value); }catch(e){} decir('Hola jefe, soy Viernes. ¿Así te gusta mi voz?','V',{}); };
+      var es=esVoces(), box=document.createElement('div'); box.id='vj-voz-box'; box.style.cssText='margin:12px 0 0;padding:12px;border:1px solid #ff4fd877;border-radius:14px;background:#160b24;color:#fff';
+      function guardada(q,k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+      function opciones(sel){ return '<option value="">Automática</option>'+es.map(function(v){ return '<option value="'+v.name.replace(/"/g,'&quot;')+'"'+(v.name===sel?' selected':'')+'>'+v.name+' ('+v.lang+')</option>'; }).join(''); }
+      function slider(q,nombre,etiqueta,min,max,step,val){ var id=q+'-voz-'+nombre; return '<label for="'+id+'" style="display:block;margin-top:9px;font:800 12px Nunito,sans-serif;color:#ddd">'+etiqueta+' <output id="'+id+'-val" style="float:right;color:#fff">'+val+'</output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" style="width:100%;accent-color:'+(q==='jrv'?'#22d3ee':'#ff4fd8')+';min-height:28px">'; }
+      function seccion(q,nombre,color){
+        var c=cfgVoz(q==='jrv'?'J':'V'), sel=guardada(q,q==='jrv'?'jrv_voz_nombre':'vj_voz');
+        return '<section style="margin-top:10px;padding:10px;border:1px solid '+color+'66;border-radius:12px;background:#090f20"><div style="font:900 14px Nunito,sans-serif;color:'+color+';margin-bottom:6px">'+nombre+'</div><label for="'+q+'-voz-sel" style="font:800 11px Nunito,sans-serif;color:#bbb">Voz instalada en tu celular</label><select id="'+q+'-voz-sel" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid '+color+'77;background:#080b16;color:#fff;font:700 13px Nunito,sans-serif">'+opciones(sel)+'</select>'+slider(q,'vel','Velocidad',.6,1.6,.05,c.vel)+slider(q,'tono','Tono: grave ↔ agudo',.4,1.8,.05,c.tono)+slider(q,'vol','Volumen: suave ↔ fuerte',0,1,.05,c.vol)+'<div style="display:flex;gap:8px;margin-top:9px"><button type="button" id="'+q+'-voz-prob" style="flex:1;min-height:42px;padding:9px;border:none;border-radius:12px;background:'+color+';color:#08101d;font:900 13px Nunito,sans-serif">▶ Probar '+nombre.replace(/^[^ ]+ /,'')+'</button><button type="button" id="'+q+'-voz-reset" style="min-height:42px;padding:9px 12px;border:1px solid #ffffff44;border-radius:12px;background:#ffffff12;color:#fff;font:800 12px Nunito,sans-serif">Restablecer</button></div></section>';
+      }
+      box.innerHTML='<div style="font:900 15px Nunito,sans-serif;color:#fff">🎙️ Voces de Jarvis y Viernes</div><div style="font:700 11px Nunito,sans-serif;color:#c9c5d4;margin-top:4px">Cambia cada uno por separado. Todo se guarda en este dispositivo; las voces disponibles dependen del celular.</div>'+seccion('jrv','🤖 Jarvis','#22d3ee')+seccion('vj','💅 Viernes','#ff4fd8')+'<button type="button" id="vj-saludo-prob" style="width:100%;margin-top:10px;min-height:42px;padding:10px;border:none;border-radius:12px;background:#0e7490;color:#fff;font:900 13px Nunito,sans-serif">▶ Probar saludo de los dos</button>';
+      var destino=document.getElementById('mj-aj')||ref;
+      destino.after?destino.after(box):destino.parentNode.appendChild(box);
+      function guardar(q){
+        var pre=q==='jrv'?'jrv':'vj', voz=q==='jrv'?'jrv_voz_nombre':'vj_voz';
+        try{ localStorage.setItem(voz,document.getElementById(q+'-voz-sel').value); ['vel','tono','vol'].forEach(function(n){ var el=document.getElementById(q+'-voz-'+n); localStorage.setItem(pre+'_voz_'+n,el.value); var out=document.getElementById(q+'-voz-'+n+'-val'); if(out) out.textContent=el.value; }); }catch(e){}
+      }
+      ['jrv','vj'].forEach(function(q){
+        document.getElementById(q+'-voz-sel').onchange=function(){ guardar(q); };
+        ['vel','tono','vol'].forEach(function(n){ document.getElementById(q+'-voz-'+n).oninput=function(){ guardar(q); }; });
+        document.getElementById(q+'-voz-prob').onclick=function(){ guardar(q); try{ localStorage.removeItem('jrv_voz_off'); localStorage.removeItem('jrv_silencio'); }catch(e){} try{ _jrvPintarBoton(); }catch(e){} if(q==='jrv') _jarvisHablar('Hola jefe, soy Jarvis. Así suena mi voz ahora.'); else decir('Hola jefe, soy Viernes. Así suena mi voz ahora.','V',{}); };
+        document.getElementById(q+'-voz-reset').onclick=function(){ try{ var pre=q==='jrv'?'jrv':'vj'; localStorage.removeItem(q==='jrv'?'jrv_voz_nombre':'vj_voz'); ['vel','tono','vol'].forEach(function(n){ localStorage.removeItem(pre+'_voz_'+n); }); }catch(e){} box.remove(); caja(); };
+      });
       document.getElementById('vj-saludo-prob').onclick=function(){ saludo(true); };
     }catch(e){}
   }
@@ -22046,7 +22047,7 @@ body #viernes-fab{
     try{ if(vozOff()||!window.speechSynthesis||!t) return;
       var x=limpiar(t).slice(0,420); if(!x) return;
       speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(x), v=vozViernes(); u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } u.pitch=1.12; u.rate=.95; u.volume=1;
+      var u=new SpeechSynthesisUtterance(x), v=vozViernes(); u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; } aplicarVoz(u,'V');
       var bar=document.getElementById('vjv-bar'); u.onstart=function(){ if(bar) bar.classList.add('habla'); try{ window.viernes.gesto('v-sm',1500); }catch(e){} }; u.onend=u.onerror=function(){ if(bar) bar.classList.remove('habla'); };
       setTimeout(function(){ speechSynthesis.speak(u); },120);
     }catch(e){}
@@ -22066,8 +22067,8 @@ body #viernes-fab{
       if(cola>=3) return; /* no acumular */
       var u=new SpeechSynthesisUtterance(x), v=quien==='V'?window._vozV():window._vozJ();
       u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
-      if(quien==='V'){ u.pitch=1.12; u.rate=.97; } else { u.pitch=.8; u.rate=1.0; }
-      u.volume=1; cola++; var fin=function(){ cola=Math.max(0,cola-1); }; u.onend=fin; u.onerror=fin;
+      if(window._jvVozAplicar) window._jvVozAplicar(u,quien); else { if(quien==='V'){ u.pitch=1.12; u.rate=.97; } else { u.pitch=.8; u.rate=1.0; } u.volume=1; }
+      cola++; var fin=function(){ cola=Math.max(0,cola-1); }; u.onend=fin; u.onerror=fin;
       u._q=quien; speechSynthesis.speak(u); try{ if(nodo&&window._ocultarGlobo) window._ocultarGlobo(nodo,quien); }catch(e){}
     }catch(e){}
   }
@@ -22315,8 +22316,7 @@ body #viernes-fab{
     HTMLElement.prototype.focus=function(){
       try{
         if(this.tagName==='INPUT'&&(/^(cuota-input|cc-inp)/.test(this.id||'')||(this.closest&&this.closest(CON)))){
-          var ok=false;
-          if(Date.now()-T<700&&TG&&TG.closest){ var a=this.closest(CON), b=TG.closest(CON); ok=!!(a&&b&&a===b)||this===TG||(this.parentNode&&this.parentNode.contains(TG)); }
+          var ok=Date.now()-T<700&&TG===this;
           if(!ok) return;
         }
       }catch(e){}
