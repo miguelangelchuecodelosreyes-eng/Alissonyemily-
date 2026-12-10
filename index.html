@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v346">
+<meta name="app-version" content="2026-12-10 v348">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v346';
+const APP_VERSION = '2026-12-10 v348';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21603,6 +21603,15 @@ body #viernes-fab{
       if(!c)return '¿De qué cliente? Dime el nombre completo o cédula.';
       recordar(c);
       if(/saldo|debe|queda|resta|falta/.test(n)){var saldo=c.volado?c.saldoPerdido:c.saldo;return Number.isFinite(Number(saldo))&&saldo!=null?'👤 '+c.nombre+'\n💰 Saldo registrado ahora: '+_jFm(Number(saldo))+'.':'No tengo un saldo válido registrado para '+c.nombre+'. Revisa su ficha.';}
+      if(/\bultim[oa]s?\s+(cuota|pago|abono)|\bcuando\s+(fue|pago|dio|abono|cancelo)\b.*\b(cuota|pago|abono)|\bultima vez\b.*\b(pago|dio|abono)|\b(pago|dio|abono)\b.*\bultima vez\b/.test(n)){
+        try{
+          var pgs=(c.pagos||[]).filter(function(p){return p&&p.fecha;}).slice().sort(function(a,b){return String(b.fecha).localeCompare(String(a.fecha));}), up=pgs[0];
+          if(!up) return '👤 '+c.nombre+'\n📭 Todavía no tiene cuotas registradas en este préstamo.';
+          var DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'], pf=String(up.fecha).substring(0,10).split('-'), dt=new Date(+pf[0],+pf[1]-1,+pf[2]), hoyD=new Date(); hoyD.setHours(0,0,0,0);
+          var hace=Math.round((hoyD-dt)/86400000), cuando=hace===0?'hoy':(hace===1?'ayer':'hace '+hace+' días');
+          return '👤 '+c.nombre+'\n📅 Última cuota: '+_jFm(up.monto)+' el '+DS[dt.getDay()]+' '+_jFechaBonita(up.fecha)+' ('+cuando+').\n💰 Saldo ahora: '+_jFm(Number(c.saldo)||0)+'.';
+        }catch(e){ return 'No pude verificar la última cuota de '+c.nombre+'; no voy a inventarla.'; }
+      }
       if(/historial|cuotas|pagos|abonos|renovaciones|cuantos prestamos/.test(n)){try{return /prestamos|renovaciones/.test(n)?_jRespuestaPrestamos(c,_jFm):_jRespuestaCuotas(c,_jFm);}catch(e){return 'No pude verificar esos datos; no voy a inventarlos.';}}
       if(/prestamo/.test(n)){var v=c.prestamo;return v!=null&&Number.isFinite(Number(v))?'👤 '+c.nombre+'\n💸 Préstamo registrado: '+_jFm(Number(v))+'.':'No tengo el importe del préstamo registrado para '+c.nombre+'.';}
     }
@@ -21968,7 +21977,7 @@ body #viernes-fab{
     });
     return gemHablar(x,quien).catch(function(){ nota.gemFalla=true; return decirB(texto,quien,nota); });
   }
-  window._decir=decir;
+  window._decir=decir; window._gemHablar=gemHablar; window._gemKeyOK=gemKey;
   function globo(quien,texto,ms){
     try{
       var fab=document.getElementById(quien==='V'?'viernes-fab':'pleno-fab'); if(!fab) return function(){};
@@ -22274,7 +22283,17 @@ body #viernes-fab{
     P.innerHTML='<div class="lt"><span>📂 '+esc(c.nombre)+'</span><button class="b" data-x="atras">⬅</button></div>'+
       '<div class="fi">'+((c.tipo||'')==='semanal'?'Semanal '+esc(c.diaSemana||''):'Diario')+(c.capital||c.prestamo?' · '+F(c.capital||0)+' → '+F(c.prestamo||0):'')+'<br>Saldo <b style="color:#e53935">'+F(c.saldo||0)+'</b> · Cuota '+F(c.cuotaSugerida||0)+'<br>'+esc(pg)+'</div>'+
       '<div style="display:flex;gap:8px;margin-top:8px"><input id="jv-lupa-cuota" type="number" inputmode="decimal" placeholder="Cuota (en miles)" style="margin-top:0;border-color:#00e676"><button class="b" data-x="cobrar" style="width:52px;background:#00e676;color:#003;border-color:#00e676">💵</button></div>'+
-      '<div class="ac"><button data-x="cuota">Cobrar la cuota ('+F(c.cuotaSugerida||0)+')</button><button data-x="ver" style="background:#8be9ff">Ficha completa</button></div><div class="ok">'+esc(msg)+'</div>';
+      '<div class="ac"><button data-x="cuota">Cobrar la cuota ('+F(c.cuotaSugerida||0)+')</button><button data-x="ver" style="background:#8be9ff">Ficha completa</button></div><div class="ok">'+esc(msg)+'</div>'+cuotasHTML(c);
+  }
+  function cuotasHTML(c){
+    try{
+      var pg=(c.pagos||[]).filter(function(p){ return p&&p.fecha; }).slice().sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); });
+      var DS=['dom','lun','mar','mié','jue','vie','sáb'], MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], tot=0;
+      var filas=pg.map(function(p,i){ var f=String(p.fecha).substring(0,10).split('-'), d=new Date(+f[0],+f[1]-1,+f[2]); tot+=Number(p.monto)||0;
+        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid #ffffff22"><span style="opacity:.85">'+(i+1)+' · '+DS[d.getDay()]+' '+(+f[2])+' '+MS[+f[1]-1]+(+f[0]!==new Date().getFullYear()?' '+f[0]:'')+'</span><b style="color:#00e676">'+F(p.monto)+'</b></div>'; }).join('');
+      return '<div style="margin-top:10px;color:#fff"><div style="font-weight:900;margin-bottom:4px">📋 Cuotas de este préstamo ('+pg.length+')'+(pg.length?' · Pagado '+F(tot):'')+'</div>'+
+        (pg.length?'<div style="max-height:34vh;overflow:auto;-webkit-overflow-scrolling:touch;font-size:14px">'+filas+'</div>':'<div style="opacity:.7;font-size:13px">Todavía no tiene cuotas en este préstamo.</div>')+'</div>';
+    }catch(e){ return ''; }
   }
   function cobrar(monto){
     var c=(getClientes()||[]).filter(function(x){ return String(x.id)===String(sel); })[0]; if(!c) return;
@@ -22440,7 +22459,18 @@ body #viernes-fab{
       u.onstart=function(){ ok=true; aviso('🔊 Hablando…',true); try{ window._habla&&window._habla(J?'J':'V',true); }catch(e){} };
       u.onend=function(){ try{ window._habla&&window._habla(J?'J':'V',false); }catch(e){} };
       try{ S.speak(u); }catch(e){ aviso('⚠️ No pude hablar: '+e); return; }
-      setTimeout(function(){ if(ok) return; try{ _jarvisHablarOnline(texto); aviso('🔊 La voz del celular no funciona; probando la voz en línea…',true); }catch(e){ aviso('⚠️ No salió sonido. Sube el volumen multimedia o descarga una voz en español en Ajustes del celular → Texto a voz.'); } },4500);
+      setTimeout(function(){
+        if(ok) return;
+        function enLinea(){
+          try{ window._jrvErrorOnline=false; window._jrvDiag=''; _jarvisHablarOnline(texto); aviso('🔊 Probando la voz en línea…',true);
+            setTimeout(function(){ if(window._jrvErrorOnline) aviso('⚠️ La voz en línea falló: '+(window._jrvDiag||'sin detalle')); },7000);
+          }catch(e){ aviso('⚠️ No salió sonido ('+e+'). Sube el volumen multimedia.'); }
+        }
+        var gk=''; try{ gk=window._gemKeyOK?window._gemKeyOK():''; }catch(e){}
+        if(gk&&window._gemHablar){ aviso('🔊 La voz del celular no funciona; probando Gemini…',true);
+          window._gemHablar(texto,J?'J':'V').then(function(){ aviso('🔊 Voz Gemini lista',true); }).catch(function(e){ aviso('⚠️ Gemini falló: '+((e&&e.message)||e)+'. Pruebo la otra voz en línea…'); setTimeout(enLinea,1500); });
+        } else enLinea();
+      },4500);
     },180);
   }
   function enganchar(){ ['jrv','vj'].forEach(function(q){ var b=document.getElementById(q+'-voz-prob'); if(b&&!b._v343){ b._v343=1; b.onclick=function(ev){ try{ ev.stopImmediatePropagation(); }catch(e){} probar(q); }; } }); }
