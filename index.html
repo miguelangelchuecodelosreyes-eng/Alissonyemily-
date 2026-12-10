@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v345">
+<meta name="app-version" content="2026-12-10 v346">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v345';
+const APP_VERSION = '2026-12-10 v346';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21932,7 +21932,7 @@ body #viernes-fab{
         var u=new SpeechSynthesisUtterance(x), v=quien==='V'?vozViernes():vozJarvis();
         u.lang='es-CO'; if(v){ u.voice=v; u.lang=v.lang||'es-CO'; }
         aplicarVoz(u,quien); u.onend=fin;
-        u.onerror=function(e){ if(e&&/not-allowed|interrupted|canceled/.test(e.error||'')) nota.sinVoz=true; setTimeout(fin,Math.min(seg,9000)); };
+        u._v344=1; u.onerror=function(e){ if(e&&!/interrupted|canceled/.test(e.error||'')) nota.sinVoz=true; setTimeout(fin,nota.sinVoz?50:Math.min(seg,9000)); };
         var arr=setTimeout(function(){ if(!listo&&!nota.vio){ nota.sinVoz=true; fin(); } },2200); u.onstart=function(){ nota.vio=true; clearTimeout(arr); };
         setTimeout(function(){ try{ speechSynthesis.speak(u); }catch(e){ fin(); } },40);
         setTimeout(fin,seg+12000);
@@ -21958,7 +21958,14 @@ body #viernes-fab{
   function decir(texto,quien,nota){
     if(window._sesionOK&&!window._sesionOK()) return Promise.resolve();
     var x=limpiar(texto);
-    if(!x||vozOff()||vozPersonalizada(quien)||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota);
+    if(!x||vozOff()||vozPersonalizada(quien)||!gemKey()||nota.gemFalla) return decirB(texto,quien,nota).then(function(){
+      /* v345: si la voz del celular no funciona, se habla con la voz en línea (como antes) */
+      if(!nota.sinVoz||!x||vozOff()||nota.enLinea) return;
+      nota.enLinea=1;
+      if(gemKey()&&!nota.gemFalla) return gemHablar(x,quien).catch(function(){ nota.gemFalla=true; try{ _jarvisHablarOnline(x); }catch(e){} });
+      try{ _jarvisHablarOnline(x); }catch(e){}
+      return new Promise(function(r){ setTimeout(r,Math.min(9000,x.length*80+800)); });
+    });
     return gemHablar(x,quien).catch(function(){ nota.gemFalla=true; return decirB(texto,quien,nota); });
   }
   window._decir=decir;
@@ -22433,7 +22440,7 @@ body #viernes-fab{
       u.onstart=function(){ ok=true; aviso('🔊 Hablando…',true); try{ window._habla&&window._habla(J?'J':'V',true); }catch(e){} };
       u.onend=function(){ try{ window._habla&&window._habla(J?'J':'V',false); }catch(e){} };
       try{ S.speak(u); }catch(e){ aviso('⚠️ No pude hablar: '+e); return; }
-      setTimeout(function(){ if(!ok) aviso('⚠️ No salió sonido. Sube el volumen multimedia o descarga una voz en español en Ajustes del celular → Texto a voz.'); },6000);
+      setTimeout(function(){ if(ok) return; try{ _jarvisHablarOnline(texto); aviso('🔊 La voz del celular no funciona; probando la voz en línea…',true); }catch(e){ aviso('⚠️ No salió sonido. Sube el volumen multimedia o descarga una voz en español en Ajustes del celular → Texto a voz.'); } },4500);
     },180);
   }
   function enganchar(){ ['jrv','vj'].forEach(function(q){ var b=document.getElementById(q+'-voz-prob'); if(b&&!b._v343){ b._v343=1; b.onclick=function(ev){ try{ ev.stopImmediatePropagation(); }catch(e){} probar(q); }; } }); }
