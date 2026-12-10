@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v351">
+<meta name="app-version" content="2026-12-10 v352">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v351';
+const APP_VERSION = '2026-12-10 v352';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21577,7 +21577,8 @@ body #viernes-fab{
     return String(t).split(/\s+(?:y|e|también|tambien|además|ademas|luego|después|despues)\s+(?=(?:¿?\s*(?:cu[aá]nt[oa]|qu[eé]|cobra|c[oó]brale|busca|abre|ruta|dame|dime|ingresa|anota|registra|m[eé]tele|pon|elimina|borra|renueva|gastos|saldo|descuadre))\b)|;\s*/i).map(function(x){return x.trim();}).filter(Boolean);
   }
   function dueno(t){var n=norm(t).replace(/^(?:oye |hola )?(?:jarvis|viernes)[,: ]+/, '').replace(/^y\s+/,'');
-    if(/^(?:cobra|cobrale|busca|buscar|abre|abrir|ruta|llevame|mete|metele|ingresa|registra|anota|pon|borra|elimina|quita|renueva|cambia|corrige|marca|paga|agrega|deshaz|devuelve|guarda|imprime|aprende|recuerda|olvida)\b|\bapodo\b/.test(n))return 'J';
+    if(/^(?:cobra|cobrale|busca|buscar|abre|abrir|ruta|llevame|mete|metele|ingresa|registra|anota|pon|ponle|ponla|ponlo|pone|borra|borrale|elimina|quita|quitale|renueva|renovale|cambia|cambiale|corrige|corrigele|modifica|modificale|actualiza|actualizale|arregla|arreglale|edita|editale|ajusta|ajustale|reemplaza|marca|marcale|paga|agrega|agregale|deshaz|devuelve|guarda|imprime|aprende|recuerda|olvida|dale|sube|subele|baja|bajale|muevelo|mueve|crea|crealo|liquida|liquidale|para|parale|vuelve|activa|desactiva)\b|\bapodo\b/.test(n))return 'J';
+    if(/\b(modific|cambi|corrig|actualiz|arregl|edit|ajust|reemplaz)\w*\b.*\b(cuota|saldo|telefono|direccion|nombre|cedula|dia)\b|\b(ponl[aeo]|pon)\b.*\b(cuota|en \d)/.test(n))return 'J';
     if(/\b(saldo|debe|queda|resta|prestado|preste|prestamos?|gastos?|descuadre|cuadramos|cuadra|meta|cuotas?|pagos?|abonos?|pleno|cobrado)\b|cuanto (?:llevo|llevamos|falta)|como (?:voy|vamos)/.test(n))return 'V';
     return 'J';
   }
@@ -21633,7 +21634,7 @@ body #viernes-fab{
     try{
       var m=estado();m.ts=Date.now();m.preguntas.push({de:origen,texto:String(pregunta),fecha:m.ts});m.preguntas=m.preguntas.slice(-5);
       if(!m.fecha){try{m.fecha=getFechaActiva();}catch(e){}}
-      var t=expandir(String(pregunta).replace(/^(?:oye\s+|hola\s+)?(?:jarvis|viernes)[,:\s]+/i,'')), f=fecha(t);if(f)m.fecha=f;
+      var t=expandir(String(pregunta).replace(/^(?:oye\s+|hola\s+)?(?:jarvis|viernes)[,:\s]+/i,'').replace(/^\s*la\s+cuota(?:\s+sugerida)?\s+de\s+(.+?)\s+(?:es|son|sea|seria|queda en|quedo en|debe ser|deberia ser)\s+(?:de\s+)?(\$?\d[\d.,]*)\s*(?:mil)?\s*$/i,'cambia la cuota de $1 a $2')), f=fecha(t);if(f)m.fecha=f;
       if(window._jElegir&&Date.now()-window._jElegir.ts<300000){
         var nn=norm(t).match(/^(?:el |la |numero |opcion |#)?(\d{1,2})$/);
         if(nn){ var el=window._jElegir, cE=el.lista[+nn[1]-1];
