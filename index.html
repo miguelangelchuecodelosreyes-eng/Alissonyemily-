@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v343">
+<meta name="app-version" content="2026-12-10 v344">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -5548,6 +5548,7 @@ function exportarDatos(){
     historial: JSON.parse(lsGet('hist_v3')||'[]'),
     credenciales: creds || {},
     historial_cedulas: JSON.parse(lsGet('historial_cedulas_v1')||'[]'),
+    apodos: (function(){ try{ return JSON.parse(localStorage.getItem('jrv_alias')||'{}'); }catch(e){ return {}; } })(),
     papelerias,
     gastos
   };
@@ -5705,6 +5706,7 @@ function importarDatos(event){
       if(datos.credenciales && datos.credenciales.usuario){
         lsSet('cobrador_credenciales', JSON.stringify(datos.credenciales));
       }
+      if(datos.apodos && typeof datos.apodos==='object'){ try{ var _ap=JSON.parse(localStorage.getItem('jrv_alias')||'{}'); localStorage.setItem('jrv_alias',JSON.stringify(Object.assign({},datos.apodos,_ap))); }catch(e){} }
       if(datos.historial_cedulas){
         lsSet('historial_cedulas_v1', JSON.stringify(datos.historial_cedulas));
       }
@@ -6458,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v343';
+const APP_VERSION = '2026-12-10 v344';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -10334,7 +10336,7 @@ function abrirPanelDiagnostico() {
       salidas: { prestamos: prestamosHoy, neki: manualHoy.neki || 0, negativo: manualHoy.negativo || 0, gasto: manualHoy.gasto || 0 },
       entregado_oficina: manualHoy.entregado || 0
     };
-    return { version: 3, fecha_backup: new Date().toISOString(), clientes, historial, credenciales, porcentaje_interes: porcentaje, manuales, papelerias, gastos, cuentas_dia, historial_cedulas: historialCedulas };
+    return { version: 3, fecha_backup: new Date().toISOString(), clientes, historial, credenciales, porcentaje_interes: porcentaje, manuales, papelerias, gastos, cuentas_dia, historial_cedulas: historialCedulas, apodos: (function(){ try{ return JSON.parse(localStorage.getItem('jrv_alias')||'{}'); }catch(e){ return {}; } })() };
   }
 
   function actualizarIndicadorSync(estado) {
@@ -10534,6 +10536,7 @@ function abrirPanelDiagnostico() {
               localStorage.setItem('clientes_v1', JSON.stringify(data.clientes));
               if (data.historial) localStorage.setItem('hist_v3', JSON.stringify(data.historial));
               if (data.porcentaje_interes) localStorage.setItem('porcentaje_interes', data.porcentaje_interes);
+              if (data.apodos && typeof data.apodos==='object'){ try{ var _ap=JSON.parse(localStorage.getItem('jrv_alias')||'{}'); localStorage.setItem('jrv_alias',JSON.stringify(Object.assign({},data.apodos,_ap))); }catch(e){} }
               if (data.manuales) {
                 Object.keys(data.manuales).forEach(k => {
                   localStorage.setItem(k, JSON.stringify(data.manuales[k]));
@@ -21554,7 +21557,7 @@ body #viernes-fab{
   function todos(){try{return getClientes()||[];}catch(e){return [];}}
   function actual(){var m=estado();return todos().find(function(c){return String(c.id)===String(m.cliente);})||null;}
   function recordar(c){var m=estado();m.cliente=c.id;m.ts=Date.now();window._jUltCli={id:c.id,ts:m.ts};window._jUltimoCliente=c.id;}
-  function expandir(t){var m=estado();Object.keys(m.apodos).sort(function(a,b){return b.length-a.length;}).forEach(function(k){var c=todos().find(function(c){return String(c.id)===String(m.apodos[k]);});if(c) t=t.replace(_jAliasRegex(k),c.nombre);});return t;}
+  function expandir(t){var m=estado(),AP=_jAliasGet();Object.keys(AP).sort(function(a,b){return b.length-a.length;}).forEach(function(k){var c=todos().find(function(c){return String(c.id)===String(AP[k]);});if(c) t=t.replace(_jAliasRegex(k),c.nombre);});return t;}
   function coincidencias(t){
     var q=norm(t).replace(/[,.:;]/g,' '), list=todos(), completos=list.filter(function(c){return c.nombre&&(' '+q+' ').includes(' '+norm(c.nombre)+' ') || c.cedula&&String(c.cedula).length>=5&&q.split(/\W+/).includes(String(c.cedula));});
     if(completos.length) return completos;
@@ -21665,8 +21668,9 @@ body #viernes-fab{
   }
   window.jvEquipo={pendiente:function(){return pendiente;},resolver:resolver,numeros:numeros,dueno:dueno,partes:partes,memoria:function(){return JSON.parse(JSON.stringify(estado()));},limpiar:limpiar,entregar:entregar};
   // Ambos usan exactamente el mismo almacén temporal, nunca una respuesta aprendida como dato.
-  _jAliasGet=function(){return Object.assign({},estado().apodos);};
-  _jAliasSet=function(o){var m=estado();m.apodos=Object.assign(Object.create(null),o);m.ts=Date.now();};
+  /* v344: los apodos se guardan de verdad en el celular (antes se borraban a los 5 minutos) */
+  _jAliasGet=function(){try{return JSON.parse(localStorage.getItem('jrv_alias')||'{}')||{};}catch(e){return {};}};
+  _jAliasSet=function(o){try{localStorage.setItem('jrv_alias',JSON.stringify(o));localStorage.setItem('jrv_alias_copia',JSON.stringify(o));}catch(e){} var m=estado();m.ts=Date.now();};
   window.viernes.responder=function(t){return {h:(function(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/\n/g,'<br>');})(numeros(expandir(t))),e:'v-sm'};};
   window.viernes.textoPlano=function(t){return numeros(expandir(t));};
   setInterval(function(){estado();},10000);
@@ -22408,6 +22412,25 @@ body #viernes-fab{
   }
   function enganchar(){ ['jrv','vj'].forEach(function(q){ var b=document.getElementById(q+'-voz-prob'); if(b&&!b._v343){ b._v343=1; b.onclick=function(ev){ try{ ev.stopImmediatePropagation(); }catch(e){} var sel=document.getElementById(q+'-voz-sel'); if(sel) sel.dispatchEvent(new Event('change')); probar(q); }; } }); }
   setInterval(enganchar,1000);
+})();
+</script>
+<script id="apodos-seguros-v344">
+(function(){
+  function g(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){ return {}; } }
+  function sync(){
+    try{
+      var a=g('jrv_alias'), c=g('jrv_alias_copia');
+      // si el principal perdió apodos que la copia sí tiene, se recuperan
+      var m=Object.assign({},c,a);
+      // apodo que el jefe enseñó: pagodiario = Miguel Ballestero (se pone solo si no existe)
+      if(!m['pagodiario']){ var cl=[]; try{ cl=JSON.parse(localStorage.getItem('clientes_v1')||'[]'); }catch(e){}
+        var x=cl.filter(function(q){ return /ballestero/i.test(q.nombre||''); })[0]; if(x) m['pagodiario']=x.id; }
+      var js=JSON.stringify(m);
+      if(js!==JSON.stringify(a)) localStorage.setItem('jrv_alias',js);
+      if(js!==JSON.stringify(c)) localStorage.setItem('jrv_alias_copia',js);
+    }catch(e){}
+  }
+  setTimeout(sync,2500); setInterval(sync,20000);
 })();
 </script>
 </body>
