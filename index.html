@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v352">
+<meta name="app-version" content="2026-12-10 v356">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v352';
+const APP_VERSION = '2026-12-10 v356';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -7760,6 +7760,7 @@ function archivarClienteEnHistorial(c){
     tel: c.tel||'',
     dir: c.dir||'',
     fechaArchivado: fechaHoy(),
+    fotoId: (c.tieneFotoCliente||c.tieneFotoCasa||c.tieneFotoOtra)?c.id:undefined,
     // Ciclos: historial de renovaciones + ciclo actual
     ciclos: [
       // Ciclo actual
@@ -7812,6 +7813,7 @@ function archivarClienteEnHistorial(c){
       }
     });
     hist[idx].nombre = c.nombre;
+    if(entrada.fotoId) hist[idx].fotoId = entrada.fotoId;
     hist[idx].tel = c.tel||hist[idx].tel;
     hist[idx].dir = c.dir||hist[idx].dir;
     hist[idx].fechaArchivado = fechaHoy();
@@ -8057,6 +8059,7 @@ function reactivarClienteHistorial(cedula){
       };
       clientes.push(clienteReactivado);
       saveClientes(clientes);
+      heredarFotosPrevias(clienteReactivado);
       window._datosHoy = null;
       recalcularCuentas();
       renderClientes();
@@ -12057,11 +12060,12 @@ function _jRevisarSemanales(t){
       const dado=pg.filter(x=>x.fecha===F).reduce((a,x)=>a+(x.monto||0),0);
       const total=pg.reduce((a,x)=>a+(x.monto||0),0);
       const otro=(total>dado)?' (pagó '+_jFm(total-dado)+' otro día)':'';
-      if(dado>0 && dado>=cuota){ lin.push('✅ '+c.nombre+' dio '+_jFm(dado)+' (la cuota era de '+_jFm(cuota)+').'); return; }
+      const _fd=_J_DIAS_L[i].toLowerCase()+' '+(+F.slice(8))+'/'+(+F.slice(5,7));
+      if(dado>0 && dado>=cuota){ lin.push('✅ '+c.nombre+' tenía que dar '+_jFm(cuota)+' y dio '+_jFm(dado)+' el '+_fd+'.'+otro); return; }
       if(dado>0){
-        lin.push('⚠️ '+c.nombre+' dio '+_jFm(dado)+' y la cuota era de '+_jFm(cuota)+', quedó debiendo '+_jFm(cuota-dado)+'.'+otro);
+        lin.push('⚠️ '+c.nombre+' dio '+_jFm(dado)+' de '+_jFm(cuota)+' que tenía que dar el '+_fd+', quedó debiendo '+_jFm(cuota-dado)+'.'+otro);
       } else {
-        lin.push((esHoy?'⏳ ':'❌ ')+c.nombre+(esHoy?' todavía no ha dado, la cuota es de ':' no dio, tenía que dar ')+_jFm(cuota)+'.'+otro);
+        lin.push((esHoy?'⏳ ':'❌ ')+c.nombre+(esHoy?' todavía no ha dado, tiene que dar ':' no dio nada, tenía que dar ')+_jFm(cuota)+' el '+_fd+'.'+otro);
       }
       if(!esHoy && total<cuota) nuevos.push({cid:c.id,nombre:c.nombre,fecha:F,dia:dia,cuota:cuota});
     });
@@ -12900,16 +12904,32 @@ function _jNotaLibreIntent(texto,t){
   if(/\b(muestr\w*|mostr\w*|ver|veo|dame|dime|lee\w*|cuales|que dice|que tengo|mis|revisa\w*|abre)\b/.test(t) || /^\s*(las |mis )?notas?\s*$/.test(t)) return _jNotasLibresListar(/\bmis notas?\b|\bnotas? (mias|que (yo )?anote|que escribi)\b/.test(t)?'mias':'pend');
   return null;
 }
+function _jListarSemanales(dm){
+  const diasN=['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
+  const hoy=new Date(), hoyI=(hoy.getDay()+6)%7, lun=new Date(hoy); lun.setDate(hoy.getDate()-hoyI);
+  const sem=getClientes().filter(c=>c && c.diaSemana && !c.volado && !c.cancelado);
+  let r='📋 Semanales:\n', hay=false, preguntar=false;
+  dm.forEach(k=>{
+    const i=diasN.indexOf(k), d=new Date(lun); d.setDate(lun.getDate()+i); const F=_jIso(d);
+    const del=sem.filter(c=>_jNorm(c.diaSemana)===k && (c.fechaCreado||'0000').substring(0,10)<=F && ((c.saldo||0)>0 || (c.pagos||[]).some(x=>String(x.fecha||'').substring(0,10)===F)));
+    if(!del.length) return; hay=true; if(F<=_jIso(hoy)) preguntar=true;
+    r+='\n📅 '+k.charAt(0).toUpperCase()+k.slice(1)+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+del.length+' semanal'+(del.length>1?'es':'')+':\n'+del.map(c=>'• '+c.nombre+' tiene que dar '+_jFm(c.cuotaSugerida||0)).join('\n')+'\n';
+  });
+  if(!hay) return '📋 No encontré clientes semanales para ese día.';
+  if(preguntar){ window._jSemPend={dias:dm,ts:Date.now()}; r+='\n👉 ¿Quieres saber quién dio ese día? Dime "sí".'; }
+  return r;
+}
 function _jQuienPagoIntent(texto,t){
   if(/\b(cartones? parad[oa]s?|carton parad[oa]s?)\b/.test(t)) return null;
   const diasN=['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
   const dm=diasN.filter(k=>new RegExp('\\b'+k+'s?\\b').test(t));
   if(/\bsemanal/.test(t) && dm.length) window._jSemCtx={dias:dm,ts:Date.now()};
+  if(/\bsemanal/.test(t) && dm.length && /\b(cuales|que|lista\w*|dime|muestr\w*|mostr\w*|dame|cuantas|cuantos)\b/.test(t) && !/\b(pago|pagaron|dio|dieron|metio|plata|revisa\w*|no|ya)\b/.test(t)) return _jListarSemanales(dm);
   if(/\bsemanal/.test(t) && dm.length && !/\b(proxim\w*|siguiente|que viene|manana|toca|tocan|le toca)\b/.test(t)){
     const hoyI=(new Date().getDay()+6)%7;
     if(dm.every(k=>diasN.indexOf(k)<=hoyI)) return _jRevisarSemanales(t);
   }
-  const pregunta=/\b(quien|quienes|cuales|que clientes|cuantos|que semanales)\b/.test(t);
+  const pregunta=/\b(quien|quienes|cuales|cueles|cuel\w*|que clientes|cuantos|que semanales)\b/.test(t);
   const verbo=/\b(pago|pagaron|dio|dieron|metio|metieron|plata|cuota|cuotas|ingreso|ingresaron|cobr\w*)\b/.test(t);
   if(!pregunta || !verbo) return null;
   if(/\b(renov|gasto|pendient|nota|volad|cancel\w*|debe|deben|atrasad\w*|mora)\b/.test(t)) return null;
@@ -17287,8 +17307,24 @@ async function prepararFotosModal(id){
   if(b && window._fotosTemp.casa===undefined) _fotoBoxActualizar('casa',b);
   if(o && window._fotosTemp.otra===undefined) _fotoBoxActualizar('otra',o);
 }
+async function heredarFotosPrevias(cli){
+  /* Si el cliente ya tuvo fotos en un préstamo anterior (misma cédula), se las devuelve */
+  try{
+    if(!cli||!cli.cedula||cli.cedula==='0000'||cli.tieneFotoCliente||cli.tieneFotoCasa||cli.tieneFotoOtra) return;
+    const reg=getHistorialCedulas().find(h=>h.cedula===cli.cedula&&h.fotoId&&h.fotoId!==cli.id);
+    if(!reg) return;
+    let hubo=false;
+    for(const [tipo,flag] of [['cliente','tieneFotoCliente'],['casa','tieneFotoCasa'],['otra','tieneFotoOtra']]){
+      const v=await FotosDB.get(reg.fotoId+'_'+tipo);
+      if(v){ await FotosDB.set(cli.id+'_'+tipo,v); cli[flag]=true; hubo=true; }
+    }
+    if(hubo){ const cl=getClientes(), i=cl.findIndex(x=>x.id===cli.id); if(i>=0){ ['tieneFotoCliente','tieneFotoCasa','tieneFotoOtra'].forEach(f=>{ if(cli[f]) cl[i][f]=true; }); saveClientes(cl); renderClientes(); } }
+  }catch(e){}
+}
+window.heredarFotosPrevias=heredarFotosPrevias;
 function aplicarFotosA(cli){
   const t = window._fotosTemp || {};
+  if(!Object.keys(t).length) setTimeout(()=>heredarFotosPrevias(cli),600);
   [['cliente','tieneFotoCliente'],['casa','tieneFotoCasa'],['otra','tieneFotoOtra']].forEach(([tipo,flag])=>{
     if(t[tipo]===undefined) return;
     if(t[tipo]===null){ FotosDB.del(cli.id+'_'+tipo); cli[flag]=false; }
@@ -20922,6 +20958,17 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     if(!l.length) return '📭 A ningún cliente se le subió el préstamo '+nomPeriodo(p)+'.';
     return '📈 Préstamos que subieron '+nomPeriodo(p)+': <b>'+l.length+'</b>'+l.map(function(e){return fila('👤 '+esc(e.n)+'<br><span class="g">de '+F(e.prev)+' a '+F(e.cap)+' · '+nombreDia(e.f)+'</span>','+'+F(e.cap-e.prev));}).join('');
   }
+  function rAdmin(p){
+    var fs=[];
+    if(p) fs=fechasRango(p);
+    else { try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('sup_admin_')===0) fs.push(k.slice(10)); } }catch(e){} }
+    fs=fs.filter(function(f,i,a){ return a.indexOf(f)===i; }).sort().reverse();
+    var tot=0, h='', n=0;
+    fs.forEach(function(f){ var a=lst('sup_admin_'+f); if(!a.length) return; var s=a.reduce(function(q,x){return q+(+x.v||0);},0); if(!s) return; tot+=s; n++;
+      h+='<div style="margin-top:6px"><b>📅 '+nombreDia(f)+'</b> — '+F(s)+'</div>'+a.map(function(x){ return fila('🏢 '+esc(x.n||'Administrativo'),F(+x.v||0)); }).join(''); });
+    if(!tot) return '📭 No hay gastos administrativos'+(p?' '+nomPeriodo(p):' registrados')+'.';
+    return '🏢 Gastos administrativos (devolución de base)'+(p?' '+nomPeriodo(p):' acumulados')+': <b>'+F(tot)+'</b><div class="g">'+n+' día'+(n===1?'':'s')+' con gasto administrativo</div>'+h;
+  }
   function rGastos(p,soloTotal){
     p=p||leerPeriodo('semana');
     var fs=fechasRango(p), tot=0, tadm=0, h='';
@@ -20944,11 +20991,12 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
       var d=descuadre(p.f); if(!d.tiene) return '📭 No tengo cuentas de '+nombreDia(p.f)+'.';
       return '⚖️ '+nombreDia(p.f)+':<br>'+textoDesc(d)+'<div class="g" style="margin-top:4px">Resultado '+F(d.res)+(d.ent?' · Entregado '+F(d.ent):'')+(d.D?' · Debiendo '+F(d.D):'')+'</div>';
     }
-    if(!p||(t&&/\b(los|todos|cada)\b.*descuadres?|descuadres?\b.*\b(dia por dia|cada dia|todos|historial)|dia por dia/.test(t))){
-      var DS=['dom','lun','mar','mié','jue','vie','sáb'], ds=[], tt=0;
-      fechasConCuentas().sort().reverse().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ ds.push({f:f,v:d.desc}); tt+=d.desc; } });
-      if(!ds.length) return '✅ No tengo ningún día con descuadre. Todo lo entregado cuadra.';
-      return '⚖️ Descuadre día por día (lo que faltó por entregar), del más reciente al más viejo:'+ds.slice(0,40).map(function(x){ var q=x.f.split('-'), dt=new Date(+q[0],+q[1]-1,+q[2]); return fila('📅 '+nombreDia(x.f),F(x.v)); }).join('')+'<div class="g" style="margin-top:6px">Total que falta: <b>'+F(tt)+'</b> en '+ds.length+' días'+(ds.length>40?' (muestro los 40 más recientes)':'')+'</div>';
+    if(!p||(t&&/\b(los|todos|cada|mis)\b.*descuadres?|descuadres?\b.*\b(dia por dia|cada dia|todos|historial)|dia por dia/.test(t))){
+      var ds=[], tt=0;
+      fechasConCuentas().sort().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ ds.push({f:f,v:d.desc}); tt+=d.desc; } });
+      if(!ds.length) return '✅ No tienes ningún día con descuadre. Todo lo que había que entregar está entregado.';
+      var antes=0, vis=ds; if(ds.length>40){ vis=ds.slice(-40); antes=ds.slice(0,-40).reduce(function(a,x){return a+x.v;},0); }
+      return '⚖️ Descuadre día por día (lo que te faltó por entregar):'+(antes?'<div class="g">Antes de estos días: '+F(antes)+'</div>':'')+vis.map(function(x){ return '<div style="margin-top:3px">📅 <b>'+nombreDia(x.f)+'</b>: te faltó por entregar <b>'+F(x.v)+'</b></div>'; }).join('')+'<div style="margin-top:8px"><b>📊 En total llevas '+F(tt)+' hasta hoy</b> ('+ds.length+' día'+(ds.length===1?'':'s')+' con faltante)</div>';
     }
     var sem=p&&p.tipo==='semana'?p:leerPeriodo('semana'), rows='', tot=0, n=0;
     fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; if(d.desc>0) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc===0?'✅ cuadra':(d.desc>0?F(d.desc):'➖ −'+F(Math.abs(d.desc))))); });
@@ -20981,6 +21029,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var _fc=fichaCli(txt,t); if(_fc) return {h:_fc,e:'v-co'};
     if(ES_PLENO(t)) return {h:rPleno(),e:'v-money'};
     if(/descuadre|cuadr|sobra/.test(t)){ return {h:rDescuadre(p,t),e:'v-sm'}; }
+    if(/administrativ|\badmin\b|devolucion (?:de |de la )?base|devolver (?:la )?base/.test(t)){ return {h:rAdmin(p),e:'v-su'}; }
     if(/gasto/.test(t)){ return {h:rGastos(p,/total/.test(t)),e:'v-su'}; }
     if(/meta|falta/.test(t)) return {h:rMeta(t),e:'v-star'};
     if(/nuevo|nueva|meti|registr/.test(t)&&/client/.test(t)) return {h:rNuevos(p),e:'v-co'};
@@ -21570,7 +21619,9 @@ body #viernes-fab{
     if(completos.length) return completos;
     var stop=new Set(['de','del','la','el','los','las','cliente','saldo','cuota','pago','hoy','ayer','viernes','jarvis','cobra','buscar','gastos','prestamo','ruta']);
     var tok=q.split(/[^a-z0-9ñ]+/).filter(function(w){return w.length>=3&&!stop.has(w);});
-    return list.filter(function(c){return norm(c.nombre).split(/\s+/).some(function(w){return w.length>=3&&!stop.has(w)&&tok.includes(w);});});
+    var pts=list.map(function(c){return [c,norm(c.nombre).split(/\s+/).filter(function(w){return w.length>=3&&!stop.has(w)&&tok.includes(w);}).length];}).filter(function(x){return x[1]>0;});
+    var mx=pts.reduce(function(m,x){return Math.max(m,x[1]);},0);
+    return pts.filter(function(x){return x[1]===mx;}).map(function(x){return x[0];});
   }
   function partes(t){
     // No cortar nombres (p. ej. Luz y María), importes ni apodos.
@@ -21579,7 +21630,9 @@ body #viernes-fab{
   function dueno(t){var n=norm(t).replace(/^(?:oye |hola )?(?:jarvis|viernes)[,: ]+/, '').replace(/^y\s+/,'');
     if(/^(?:cobra|cobrale|busca|buscar|abre|abrir|ruta|llevame|mete|metele|ingresa|registra|anota|pon|ponle|ponla|ponlo|pone|borra|borrale|elimina|quita|quitale|renueva|renovale|cambia|cambiale|corrige|corrigele|modifica|modificale|actualiza|actualizale|arregla|arreglale|edita|editale|ajusta|ajustale|reemplaza|marca|marcale|paga|agrega|agregale|deshaz|devuelve|guarda|imprime|aprende|recuerda|olvida|dale|sube|subele|baja|bajale|muevelo|mueve|crea|crealo|liquida|liquidale|para|parale|vuelve|activa|desactiva)\b|\bapodo\b/.test(n))return 'J';
     if(/\b(modific|cambi|corrig|actualiz|arregl|edit|ajust|reemplaz)\w*\b.*\b(cuota|saldo|telefono|direccion|nombre|cedula|dia)\b|\b(ponl[aeo]|pon)\b.*\b(cuota|en \d)/.test(n))return 'J';
-    if(/\b(saldo|debe|queda|resta|prestado|preste|prestamos?|gastos?|descuadre|cuadramos|cuadra|meta|cuotas?|pagos?|abonos?|pleno|cobrado)\b|cuanto (?:llevo|llevamos|falta)|como (?:voy|vamos)/.test(n))return 'V';
+    if(/\b(direccion|vive)\b|dia (?:paga|cobra|le toca)|cuando (?:paga|cobra)|\bsemanal|\bmensual|\bdiari/.test(n)&&!/\b(quien|quienes|que clientes|cuales|cueles|cuantos|cuantas|dame las|las)\b/.test(n)&&coincidencias(t).length>0)return 'V';
+    if(/\bsemanales?\b|\b(quien|quienes|que clientes|cuales|cueles)\b.*\b(pago|pagaron|dio|dieron|metio|metieron)\b/.test(n))return 'J';
+    if(/\b(administrativ\w*|devolucion (?:de )?base|saldo|debe|queda|resta|prestado|preste|prestamos?|gastos?|descuadres?|cuadramos|cuadra|meta|cuotas?|pagos?|abonos?|pleno|cobrado)\b|cuanto (?:llevo|llevamos|falta)|como (?:voy|vamos)/.test(n))return 'V';
     return 'J';
   }
   function fecha(t){var n=norm(t), iso=n.match(/\b\d{4}-\d{2}-\d{2}\b/);if(iso){var d=new Date(iso[0]+'T12:00:00');return !isNaN(d)&&d.toISOString().slice(0,10)===iso[0]?iso[0]:null;}
@@ -21602,7 +21655,7 @@ body #viernes-fab{
   var originalViernes=window.viernes.responder;
   function numeros(t){
     var n=norm(t), list=coincidencias(t), c=list.length===1?list[0]:null;
-    var individual=/\b(saldo|debe|le queda|le resta|cuanto queda|cuanto le falta)\b/.test(n)||list.length>0&&/prestamo|cuota|pago|abono/.test(n);
+    var individual=/\b(saldo|debe|le queda|le resta|cuanto queda|cuanto le falta)\b/.test(n)||list.length>0&&/prestamo|cuota|pago|abono|direccion|vive|semanal|mensual|diari|dia (?:paga|cobra|le toca)|cuando (?:paga|cobra)/.test(n);
     if(list.length>1){window._jElegir={lista:list.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+list.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número; no voy a escoger por ti.';}
     if(individual){
       var referencia=/\b(le|el|ella|ese|esa|su)\b/.test(n), nombre=n.match(/\b(?:de|a)\s+(.+)$/);
@@ -21610,7 +21663,10 @@ body #viernes-fab{
       if(!c&&(referencia||!nombre))c=actual();
       if(!c)return '¿De qué cliente? Dime el nombre completo o cédula.';
       recordar(c);
-      if(/saldo|debe|queda|resta|falta/.test(n)){var saldo=c.volado?c.saldoPerdido:c.saldo;return Number.isFinite(Number(saldo))&&saldo!=null?'👤 '+c.nombre+'\n💰 Saldo registrado ahora: '+_jFm(Number(saldo))+'.':'No tengo un saldo válido registrado para '+c.nombre+'. Revisa su ficha.';}
+      if(/\bdireccion\b|\bdonde vive\b|\bvive\b/.test(n)){var dd=String(c.dir||c.direccion||'').trim();return dd?'👤 '+c.nombre+'\n🏠 Dirección: '+dd+'.':'👤 '+c.nombre+' no tiene dirección registrada, jefe.';}
+      if(/\bsemanal|\bmensual|\bdiari|dia (?:paga|cobra|le toca)|cuando (?:paga|cobra)/.test(n)){var tp=String(c.tipo||'').toLowerCase(), dsm=c.diaSemana?(' los '+c.diaSemana):'';return '👤 '+c.nombre+'\n📅 Es '+(tp||'cliente')+(tp==='semanal'?', paga'+dsm:'')+(c.cuotaSugerida?'. Cuota: '+_jFm(Number(c.cuotaSugerida))+'.':'.')+'\n💰 Saldo ahora: '+_jFm(Number(c.saldo)||0)+'.';}
+      if(/\bprestamo\b/.test(n)&&!/historial|cuantos|renovacion|\bsaldo\b/.test(n)){var pv=c.prestamo;return pv!=null&&Number.isFinite(Number(pv))?'👤 '+c.nombre+'\n💸 Préstamo: '+_jFm(Number(pv))+(c.capital?' (capital '+_jFm(Number(c.capital))+')':'')+'.\n💰 Saldo ahora: '+_jFm(Number(c.saldo)||0)+'.'+(c.cuotaSugerida?'\n📅 Cuota: '+_jFm(Number(c.cuotaSugerida))+(c.tipo?' '+c.tipo:'')+'.':''):'No tengo el importe del préstamo registrado para '+c.nombre+'.';}
+      if(/\b(saldo|debe|queda|resta|falta)\b/.test(n)){var saldo=c.volado?c.saldoPerdido:c.saldo;return Number.isFinite(Number(saldo))&&saldo!=null?'👤 '+c.nombre+'\n💰 Saldo registrado ahora: '+_jFm(Number(saldo))+'.':'No tengo un saldo válido registrado para '+c.nombre+'. Revisa su ficha.';}
       if(/\bultim[oa]s?\s+(cuota|pago|abono)|\bcuando\s+(fue|pago|dio|abono|cancelo)\b.*\b(cuota|pago|abono)|\bultima vez\b.*\b(pago|dio|abono)|\b(pago|dio|abono)\b.*\bultima vez\b/.test(n)){
         try{
           var pgs=(c.pagos||[]).filter(function(p){return p&&p.fecha;}).slice().sort(function(a,b){return String(b.fecha).localeCompare(String(a.fecha));}), up=pgs[0];
@@ -21625,7 +21681,7 @@ body #viernes-fab{
     }
     if(/\bsaldos?\b/.test(n))return 'Dime de qué cliente necesitas el saldo.';
     var m=estado(), consulta=t;
-    if(!fecha(t)&&m.fecha&&!/semana|total|todos|cartera|calle|meta/.test(n)&&/gasto|descuadre|cobrado/.test(n))consulta+=' del '+m.fecha;
+    if(!fecha(t)&&m.fecha&&!/semana|total|todos|cartera|calle|meta|\bllevo\b|\bllevamos\b|\btengo\b|\bvan\b|\bhe\b|acumulad|los descuadres|mis descuadres|dia por dia|cada dia|administrativ|devolucion (?:de )?base/.test(n)&&/gasto|descuadre|cobrado/.test(n))consulta+=' del '+m.fecha;
     var r=originalViernes(consulta);return r&&!r.fb?textoPlano(r.h):'No pude verificar esa cuenta. Dime si necesitas préstamos, saldo, gastos o descuadre y de qué fecha o cliente.';
   }
   async function resolver(origen, pregunta){
@@ -21635,6 +21691,11 @@ body #viernes-fab{
       var m=estado();m.ts=Date.now();m.preguntas.push({de:origen,texto:String(pregunta),fecha:m.ts});m.preguntas=m.preguntas.slice(-5);
       if(!m.fecha){try{m.fecha=getFechaActiva();}catch(e){}}
       var t=expandir(String(pregunta).replace(/^(?:oye\s+|hola\s+)?(?:jarvis|viernes)[,:\s]+/i,'').replace(/^\s*la\s+cuota(?:\s+sugerida)?\s+de\s+(.+?)\s+(?:es|son|sea|seria|queda en|quedo en|debe ser|deberia ser)\s+(?:de\s+)?(\$?\d[\d.,]*)\s*(?:mil)?\s*$/i,'cambia la cuota de $1 a $2')), f=fecha(t);if(f)m.fecha=f;
+      if(window._jSemPend&&Date.now()-window._jSemPend.ts<600000){
+        var sp=window._jSemPend, nsp=norm(t).replace(/[¿?¡!.,]/g,'').trim();
+        if(/^(si|sii+|claro|dale|ok|okay|listo|por favor|quiero|si quiero|si jefe|si senor|si dime|dime|de una)$/.test(nsp)){ window._jSemPend=null; try{ var rr=_jRevisarSemanales('semanales '+sp.dias.join(' ')); return '🤖 Jarvis: '+String(rr).replace(/^🔎 Ya reviso, jefe…\s*/,''); }catch(e){ return 'No pude revisar esos semanales, jefe.'; } }
+        if(/^(no|nel|no gracias|asi esta bien|despues)$/.test(nsp)){ window._jSemPend=null; return '🤖 Jarvis: Listo jefe, ahí lo dejamos.'; }
+      }
       if(window._jElegir&&Date.now()-window._jElegir.ts<300000){
         var nn=norm(t).match(/^(?:el |la |numero |opcion |#)?(\d{1,2})$/);
         if(nn){ var el=window._jElegir, cE=el.lista[+nn[1]-1];
@@ -22389,7 +22450,7 @@ body #viernes-fab{
   /* al abrir la app solo Jarvis; Viernes únicamente cuando la llamen */
   var tmp=null;
   window._jvTmp=function(on){ try{ var v=window.jvVisibles; if(on){ if(!tmp){ tmp=v.leer(); v.poner('JV','on'); } } else if(tmp){ v.poner('J',tmp.J); v.poner('V',tmp.V); tmp=null; } }catch(e){} };
-  try{ window.jvVisibles.poner('V','off'); window.jvVisibles.poner('J','auto'); }catch(e){}
+  try{ if(!localStorage.getItem('jv_visibles')){ window.jvVisibles.poner('V','off'); window.jvVisibles.poner('J','auto'); } }catch(e){}  /* v354: Viernes se queda donde la dejaste hasta que le digas chao viernes */
 })();
 </script>
 <script id="voces-plegable-v341">
@@ -22533,6 +22594,24 @@ body #viernes-fab{
       if(ya-ult<2000){ ult=0; try{ history.back(); }catch(e){} return; }   /* segundo "atrás" seguido: ahora sí sale */
       ult=ya; poner(); aviso('Toca atrás otra vez para salir');
     });
+  }catch(e){}
+})();
+</script>
+<script id="diag-recarga-v354">
+(function(){
+  try{
+    var ahora=Date.now(), vivo=+localStorage.getItem('ae_vivo')||0, limpio=localStorage.getItem('ae_limpio')==='1', visibleAntes=localStorage.getItem('ae_vis')==='1';
+    if(vivo && !limpio && visibleAntes && ahora-vivo<25000){
+      var log=[]; try{ log=JSON.parse(localStorage.getItem('ae_recargas')||'[]'); }catch(e){}
+      log.push({t:new Date().toISOString(),err:localStorage.getItem('ae_ult_err')||''}); localStorage.setItem('ae_recargas',JSON.stringify(log.slice(-10)));
+      setTimeout(function(){ try{ var d=document.createElement('div'); d.style.cssText='position:fixed;left:12px;right:12px;top:14px;z-index:2147483600;background:#7c2d12;color:#fff;border-radius:14px;padding:10px 14px;font:800 13px Nunito,sans-serif;text-align:center'; d.textContent='ℹ️ La app se recargó sola hace un momento'+(localStorage.getItem('ae_ult_err')?' (error: '+localStorage.getItem('ae_ult_err').slice(0,80)+')':' (probablemente el celular la cerró por memoria)'); document.body.appendChild(d); setTimeout(function(){ d.remove(); },6000); }catch(e){} },1500);
+    }
+    localStorage.setItem('ae_limpio','0');
+    function latido(){ try{ localStorage.setItem('ae_vivo',String(Date.now())); localStorage.setItem('ae_vis',document.visibilityState==='visible'?'1':'0'); }catch(e){} }
+    setInterval(latido,4000); latido();
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ try{ localStorage.setItem('ae_limpio','1'); }catch(e){} } else { try{ localStorage.setItem('ae_limpio','0'); }catch(e){} latido(); } });
+    window.addEventListener('pagehide',function(){ try{ localStorage.setItem('ae_limpio','1'); }catch(e){} });
+    window.addEventListener('error',function(e){ try{ localStorage.setItem('ae_ult_err',String(e.message||'').slice(0,120)); }catch(x){} });
   }catch(e){}
 })();
 </script>
