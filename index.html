@@ -36,7 +36,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v356">
+<meta name="app-version" content="2026-12-10 v358">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6460,7 +6460,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v356';
+const APP_VERSION = '2026-12-10 v358';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -21630,6 +21630,9 @@ body #viernes-fab{
   function dueno(t){var n=norm(t).replace(/^(?:oye |hola )?(?:jarvis|viernes)[,: ]+/, '').replace(/^y\s+/,'');
     if(/^(?:cobra|cobrale|busca|buscar|abre|abrir|ruta|llevame|mete|metele|ingresa|registra|anota|pon|ponle|ponla|ponlo|pone|borra|borrale|elimina|quita|quitale|renueva|renovale|cambia|cambiale|corrige|corrigele|modifica|modificale|actualiza|actualizale|arregla|arreglale|edita|editale|ajusta|ajustale|reemplaza|marca|marcale|paga|agrega|agregale|deshaz|devuelve|guarda|imprime|aprende|recuerda|olvida|dale|sube|subele|baja|bajale|muevelo|mueve|crea|crealo|liquida|liquidale|para|parale|vuelve|activa|desactiva)\b|\bapodo\b/.test(n))return 'J';
     if(/\b(modific|cambi|corrig|actualiz|arregl|edit|ajust|reemplaz)\w*\b.*\b(cuota|saldo|telefono|direccion|nombre|cedula|dia)\b|\b(ponl[aeo]|pon)\b.*\b(cuota|en \d)/.test(n))return 'J';
+    if(/\bque (cambie|modifique|borre|elimine|hice|movi|toque)\b|\b(bitacora|auditoria)\b|cambios (de )?(hoy|ayer)|que (se )?(cambio|modifico)\b|\b(cuando|hace cuanto|ultimo|ultima)\b.*\bbackup\b|\bbackup\b.*\b(cuando|ultimo|ultima|hice|hecho)\b|ya hice (el )?backup|duplicad|repetid|revisa el sistema|revisar el sistema|datos raros|datos malos|errores en (los )?datos|cuida el sistema|chequeo|salud del sistema|todo bien en el sistema|hay (algo )?(raro|mal)/.test(n))return 'V';
+    if(/(debe|deben) mas|que mas (debe|deben)|saldo (menor|menos)|(debe|deben) menos de|por renovar|para renovar|sin (telefono|celular|direccion|foto)|no tiene(n)? (telefono|direccion|foto)|(terminan|acaban|cancelan) (de pagar )?(esta semana|pronto|hoy)|(no (han|ha) (pagado|dado)|sin pagar|no pagan).*\d+\s*dias?|clientes (atrasados|con atraso)|\batrasados\b/.test(n))return 'V';
+    if(/\bcedula\b|\b(dame|dime|muestra|muestrame)\s+(todo|los datos|la ficha|el resumen)|\bresumen\b|\bficha\b|que sabes de|desde cuando|cuando (empezo|comenzo|inicio)|cuantos dias lleva|\brenov|cuantas veces|cuanto (ha |lleva |ya )?(pagado|pago|abonado)|total (pagado|abonado)|cuantas cuotas|cuotas (lleva|faltan|le faltan)|\binteres\b|\bpapeleria\b|\bfotos?\b|al dia|atraso|atrasad|pagador|cumplid/.test(n)&&coincidencias(t).length>0&&!/\b(cambi|corrig|ponle|modific|actualiz|borra|elimina|quita|abre|renueva)\w*/.test(n))return 'V';
     if(/\b(direccion|vive)\b|dia (?:paga|cobra|le toca)|cuando (?:paga|cobra)|\bsemanal|\bmensual|\bdiari/.test(n)&&!/\b(quien|quienes|que clientes|cuales|cueles|cuantos|cuantas|dame las|las)\b/.test(n)&&coincidencias(t).length>0)return 'V';
     if(/\bsemanales?\b|\b(quien|quienes|que clientes|cuales|cueles)\b.*\b(pago|pagaron|dio|dieron|metio|metieron)\b/.test(n))return 'J';
     if(/\b(administrativ\w*|devolucion (?:de )?base|saldo|debe|queda|resta|prestado|preste|prestamos?|gastos?|descuadres?|cuadramos|cuadra|meta|cuotas?|pagos?|abonos?|pleno|cobrado)\b|cuanto (?:llevo|llevamos|falta)|como (?:voy|vamos)/.test(n))return 'V';
@@ -21652,9 +21655,99 @@ body #viernes-fab{
       await a1.finished.catch(function(){});packet.remove();
     }
   }
+  /* ===== v357: datos de cualquier cliente + listas (Viernes) ===== */
+  function _dn(c){return '👤 '+c.nombre;}
+  function _fd(f){try{var p=String(f).substring(0,10).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];return DS[d.getDay()]+' '+(+p[2])+'/'+(+p[1]);}catch(e){return String(f||'');}}
+  function _hoyD(){var d=new Date();d.setHours(0,0,0,0);return d;}
+  function _dias(f){try{var p=String(f).substring(0,10).split('-');return Math.round((_hoyD()-new Date(+p[0],+p[1]-1,+p[2]))/86400000);}catch(e){return null;}}
+  function _sum(a){return (a||[]).reduce(function(s,p){return s+(Number(p&&p.monto)||0);},0);}
+  function _ult(c){var p=(c.pagos||[]).filter(function(x){return x&&x.fecha;}).map(function(x){return String(x.fecha).substring(0,10);}).sort();return p.length?p[p.length-1]:null;}
+  function _atraso(c){try{return calcularAtraso(c);}catch(e){return 0;}}
+  function _cuotasTot(c){var q=Number(c.cuotaSugerida)||0;return q>0&&c.prestamo?Math.ceil(Number(c.prestamo)/q):0;}
+  function _faltan(c){var q=Number(c.cuotaSugerida)||0;return q>0?Math.ceil((Number(c.saldo)||0)/q):0;}
+  function _tipoTxt(c){var tp=String(c.tipo||'diario').toLowerCase();return tp+(tp==='semanal'&&c.diaSemana?' (los '+c.diaSemana+')':'');}
+  function _fotosTxt(c){var a=[];if(c.tieneFotoCliente)a.push('cliente');if(c.tieneFotoCasa)a.push('casa');if(c.tieneFotoOtra)a.push('otra');return a.length?a.join(', '):'';}
+  function _estado(c){var a=_atraso(c);if((Number(c.saldo)||0)<=0)return '✅ Está cancelado, no debe nada.';if(a<=0)return '✅ Está al día.';var q=Number(c.cuotaSugerida)||0;return '⚠️ Tiene '+a+' cuota'+(a>1?'s':'')+' de atraso'+(q?' (aprox. '+_jFm(a*q)+')':'')+'.';}
+  function _num(n){var m=String(n).match(/(\d[\d.,]*)\s*(mil|k|millon(?:es)?)?/);if(!m)return null;var v=parseFloat(m[1].replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'));if(!isFinite(v))return null;if(m[2]&&/millon/.test(m[2]))v*=1000;return v;}
+  function resumen(c){
+    var l=[_dn(c),'🪪 Cédula: '+(c.cedula||'no tiene'),'📞 Teléfono: '+(c.tel||'no tiene'),'🏠 Dirección: '+(c.dir||c.direccion||'no tiene'),
+      '💸 Préstamo: '+_jFm(Number(c.prestamo)||0)+' · Saldo: '+_jFm(Number(c.saldo)||0),'📅 '+_tipoTxt(c)+(c.cuotaSugerida?' · cuota '+_jFm(Number(c.cuotaSugerida)):'')];
+    var u=_ult(c);l.push('🧾 Última cuota: '+(u?_jFm((c.pagos||[]).filter(function(p){return String(p.fecha).substring(0,10)===u;}).reduce(function(s,p){return s+p.monto;},0))+' el '+_fd(u):'ninguna todavía'));
+    l.push(_estado(c));l.push('🔄 Renovaciones: '+(c.renovaciones||0));if(c.nota)l.push('📝 Nota: '+c.nota);return l.join('\n');
+  }
+  function datosCliente(t,n,c){
+    if(/\bcedula\b|\bcc\b/.test(n)&&!/cambi|corrig|ponle|modific/.test(n))return _dn(c)+'\n🪪 Cédula: '+(c.cedula&&c.cedula!=='0000'?c.cedula:'no tiene registrada')+'.';
+    if(/\b(dame|dime|muestra|muestrame|mostrame)\s+(todo|todos los datos|los datos|la ficha|el resumen)\b|\bresumen\b|\bficha\b|\bque sabes de\b|\bdatos de\b/.test(n))return resumen(c);
+    if(/desde cuando|cuando (empezo|comenzo|inicio|arranco|le preste)|cuantos dias lleva|que dia (empezo|comenzo|inicio)|fecha (de )?(inicio|creacion)/.test(n)){var fi=c.fechaRenovacion||c.fechaCreado;if(!fi)return _dn(c)+'\nNo tengo la fecha de inicio registrada.';var d=_dias(fi);return _dn(c)+'\n📅 Empezó el préstamo el '+_fd(fi)+(d!=null?' (hace '+d+' día'+(d===1?'':'s')+')':'')+'.'+(c.fechaCreado&&c.fechaRenovacion&&c.fechaCreado!==c.fechaRenovacion?'\n🗓️ Es cliente desde el '+_fd(c.fechaCreado)+'.':'');}
+    if(/renov|cuantos prestamos|cuantas veces/.test(n)&&!/historial/.test(n)){var h=c.historialRenovaciones||[],tot=_sum(c.pagos);h.forEach(function(r){tot+=_sum(r.pagos);});return _dn(c)+'\n🔄 Ha renovado '+(c.renovaciones||0)+' '+((c.renovaciones||0)===1?'vez':'veces')+' ('+((c.renovaciones||0)+1)+' préstamo'+((c.renovaciones||0)?'s':'')+' en total).\n💰 Pagado en todos sus préstamos: '+_jFm(tot)+'.';}
+    if(/cuanto (ha |lleva |ya )?(pagado|pago|abonado|abono)|total (pagado|abonado)|cuanto (me )?(ha )?dado/.test(n)){var h2=c.historialRenovaciones||[],t2=_sum(c.pagos),ta=t2;h2.forEach(function(r){ta+=_sum(r.pagos);});return _dn(c)+'\n💰 En este préstamo ha pagado '+_jFm(t2)+' ('+(c.pagos||[]).length+' cuota'+((c.pagos||[]).length===1?'':'s')+').'+(h2.length?'\n📚 En todos sus préstamos: '+_jFm(ta)+'.':'');}
+    if(/cuantas cuotas|cuotas (lleva|faltan|le faltan|le quedan|pagadas)|cuota numero/.test(n)){var tot2=_cuotasTot(c);return _dn(c)+'\n✅ Lleva '+(c.pagos||[]).length+' pago'+((c.pagos||[]).length===1?'':'s')+' registrado'+((c.pagos||[]).length===1?'':'s')+((tot2&&(c.pagos||[]).length<=tot2)?' de unas '+tot2+' cuotas':'')+'.\n⏳ Le '+(_faltan(c)===1?'falta':'faltan')+' '+(_faltan(c)===1?'1 cuota':'unas '+_faltan(c)+' cuotas')+' ('+_jFm(Number(c.saldo)||0)+').';}
+    if(/interes|papeleria/.test(n)){var l=[_dn(c)];if(/interes/.test(n))l.push('📈 Interés: '+_jFm(Number(c.interes)||0)+(c.pctInteres?' ('+c.pctInteres+'%)':'')+'.');if(/papeleria/.test(n)){var pp=Number(c.papeleriaCreacion)||0,hr=(c.historialRenovaciones||[]).reduce(function(s,r){return s+(Number(r.papeleriaRenovacion)||0);},0);l.push('📄 Papelería: '+_jFm(pp)+' al crear'+(hr?' y '+_jFm(hr)+' en renovaciones':'')+'.');}return l.join('\n');}
+    if(/\bfotos?\b|\bfotografia\b|\bimagen\b/.test(n)){var f=_fotosTxt(c);return _dn(c)+'\n'+(f?'📷 Tiene foto de: '+f+'.':'📷 No tiene fotos guardadas.');}
+    if(/al dia|atraso|atrasad|debe cuotas|esta pagando|cumplid|buen pagador|mal pagador|pagador|cumple/.test(n)){var a=_atraso(c),extra='';if(/pagador|cumplid|cumple/.test(n)){extra=(Number(c.saldo)||0)<=0?'':a<=0?'\n👍 Buen pagador: va al día.':a<=2?'\n🙂 Regular: se ha atrasado poco.':'\n👎 Mal pagador por ahora: va muy atrasado.';var rn=c.renovaciones||0;if(rn)extra+='\n🔄 Ya ha renovado '+rn+' vez'+(rn===1?'':'es')+'.';return _dn(c)+'\n'+_estado(c)+extra;}return _dn(c)+'\n'+_estado(c)+(_ult(c)?'\n🧾 Su última cuota fue el '+_fd(_ult(c))+'.':'');}
+    return null;
+  }
+  function listas(t,n){
+    var cl=todos().filter(function(c){return c&&c.nombre;}),act=cl.filter(function(c){return (Number(c.saldo)||0)>0&&!c.volado;});
+    function fmtL(a,f){return a.slice(0,25).map(function(c,i){return (i+1)+'. '+c.nombre+(f?' — '+f(c):'');}).join('\n')+(a.length>25?'\n… y '+(a.length-25)+' más.':'');}
+    var m;
+    if(/(quien(es)? )?(debe|deben) mas|que mas (debe|deben)|mayor(es)? (deuda|saldo)|mas (deben|debe)/.test(n)){var top=(n.match(/\b(\d{1,2})\b/)||[])[1],mm=n.match(/mas de\s+(\d[\d.,]*)/);var a=act.slice().sort(function(x,y){return y.saldo-x.saldo;});if(mm){var lim=_num(mm[1]);a=a.filter(function(c){return c.saldo>lim;});return a.length?'💸 Deben más de '+_jFm(lim)+' ('+a.length+'):\n'+fmtL(a,function(c){return _jFm(c.saldo);}):'Nadie debe más de '+_jFm(lim)+'.';}a=a.slice(0,+top||5);return '💸 Los '+a.length+' que más deben:\n'+fmtL(a,function(c){return _jFm(c.saldo);});}
+    if(/\bdeben? mas de\b|\bquien(es)? debe(n)? mas de\b/.test(n)){}
+    if(/saldo (menor|menos|mas bajo|por debajo) (a|de|que)|(debe|deben) menos de|por renovar|para renovar|casi (terminan|cancelan|acaban)/.test(n)){var lm=_num((n.match(/(?:menor|menos|debajo)\s+(?:a|de|que)\s+(\d[\d.,]*(?:\s*mil)?)/)||[])[1]||'');var a2=act.filter(function(c){return lm!=null?c.saldo<lm:(Number(c.saldo)||0)<=(Number(c.cuotaSugerida)||0)*2;}).sort(function(x,y){return x.saldo-y.saldo;});return a2.length?'🔄 '+(lm!=null?'Con saldo menor a '+_jFm(lm):'Casi terminando (por renovar)')+' ('+a2.length+'):\n'+fmtL(a2,function(c){return 'debe '+_jFm(c.saldo);}):'No encontré clientes con ese saldo.';}
+    if(/sin telefono|sin celular|no tiene(n)? telefono|falta(n)? telefono/.test(n)){var s1=cl.filter(function(c){return !String(c.tel||'').trim();});return s1.length?'📞 Sin teléfono ('+s1.length+'):\n'+fmtL(s1):'✅ Todos tienen teléfono.';}
+    if(/sin direccion|no tiene(n)? direccion|falta(n)? direccion/.test(n)){var s2=cl.filter(function(c){return !String(c.dir||c.direccion||'').trim();});return s2.length?'🏠 Sin dirección ('+s2.length+'):\n'+fmtL(s2):'✅ Todos tienen dirección.';}
+    if(/sin foto|no tiene(n)? foto|falta(n)? foto/.test(n)){var s3=cl.filter(function(c){return !(c.tieneFotoCliente||c.tieneFotoCasa||c.tieneFotoOtra);});return s3.length?'📷 Sin foto ('+s3.length+'):\n'+fmtL(s3):'✅ Todos tienen foto.';}
+    if(/(terminan|acaban|cancelan|terminaran|cancelaran) (de pagar )?(esta semana|pronto|hoy)|quien(es)? (termina|acaba|cancela)/.test(n)){var s4=act.filter(function(c){var q=Number(c.cuotaSugerida)||0;return q>0&&c.saldo<=q*(/hoy/.test(n)?1:(c.tipo==='semanal'?1:5));});return s4.length?'🏁 Terminan de pagar pronto ('+s4.length+'):\n'+fmtL(s4,function(c){return 'le queda '+_jFm(c.saldo);}):'Nadie termina de pagar en ese tiempo.';}
+    if((m=n.match(/(?:no (?:han|ha) (?:pagado|dado)|sin pagar|no pagan|no pago|no pagaron).*?(?:hace|en|desde|por)?\s*(\d{1,3})\s*dias?/))||/(sin pagar|no han pagado|no (?:han )?pagado) (hace )?(mucho|varios dias)/.test(n)){var nd=m?+m[1]:5;var s5=act.filter(function(c){var u=_ult(c);var d=u?_dias(u):_dias(c.fechaRenovacion||c.fechaCreado);return d!=null&&d>=nd;}).sort(function(x,y){return (_dias(_ult(y)||y.fechaCreado)||0)-(_dias(_ult(x)||x.fechaCreado)||0);});return s5.length?'⏰ Sin pagar hace '+nd+' días o más ('+s5.length+'):\n'+fmtL(s5,function(c){var u=_ult(c);return u?'último pago '+_fd(u):'nunca ha pagado';}):'✅ Todos han pagado en los últimos '+nd+' días.';}
+    if(/clientes (atrasados|con atraso)|quien(es)? (esta|estan) (atrasad|en atraso)|\batrasados\b/.test(n)){var s6=act.filter(function(c){return _atraso(c)>0;}).sort(function(x,y){return _atraso(y)-_atraso(x);});return s6.length?'⚠️ Clientes atrasados ('+s6.length+'):\n'+fmtL(s6,function(c){return _atraso(c)+' cuota'+(_atraso(c)>1?'s':'')+' de atraso';}):'✅ Nadie está atrasado.';}
+    return null;
+  }
+  /* ===== v358: cuidar el sistema (duplicados, datos raros, backup, bitácora) ===== */
+  function _hh(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function _bit(){try{return JSON.parse(localStorage.getItem('ae_bitacora')||'[]');}catch(e){return [];}}
+  function _bitFecha(){try{return fechaHoy();}catch(e){return new Date().toISOString().slice(0,10);}}
+  function cuidado(t,n){
+    if(/\bque (cambie|modifique|borre|elimine|hice|movi|toque)\b|\b(bitacora|auditoria)\b|cambios (de )?(hoy|ayer)|que (se )?(cambio|modifico)\b/.test(n)){
+      var dia=_bitFecha();if(/\bayer\b/.test(n)){var dd=new Date();dd.setDate(dd.getDate()-1);dia=dd.getFullYear()+'-'+('0'+(dd.getMonth()+1)).slice(-2)+'-'+('0'+dd.getDate()).slice(-2);}
+      var b=_bit().filter(function(x){return x.f===dia;});
+      if(!b.length)return '🗒️ No tengo cambios anotados '+(dia===_bitFecha()?'hoy':'ese día')+', jefe. (Solo anoto desde esta versión en adelante.)';
+      return '🗒️ Cambios '+(dia===_bitFecha()?'de hoy':'de ese día')+' ('+b.length+'):\n'+b.slice(-40).map(function(x){return x.h+' · '+x.t;}).join('\n')+(b.length>40?'\n… y '+(b.length-40)+' más antiguos.':'');
+    }
+    if(/\b(cuando|hace cuanto|ultimo|ultima)\b.*\bbackup\b|\bbackup\b.*\b(cuando|ultimo|ultima|hice|hecho)\b|ya hice (el )?backup/.test(n)){
+      var u=null;try{u=localStorage.getItem('ae_ult_backup');}catch(e){}
+      if(!u)return '💾 No tengo anotado cuándo hiciste el último backup (lo anoto desde esta versión). Te recomiendo hacer uno hoy.';
+      var dd2=Math.floor((Date.now()-new Date(u).getTime())/86400000);return '💾 Tu último backup fue '+(dd2<=0?'hoy':dd2===1?'ayer':'hace '+dd2+' días')+' ('+_fd(u.slice(0,10))+').'+(dd2>=3?' ⚠️ Ya toca hacer otro.':' ✅ Estás al día.');
+    }
+    if(/duplicad|repetid|revisa el sistema|revisar el sistema|datos raros|datos malos|errores en (los )?datos|cuida el sistema|chequeo|salud del sistema|revision del sistema|todo bien en el sistema|hay (algo )?(raro|mal)/.test(n)){
+      var cl=todos().filter(function(c){return c&&c.nombre;}),pr=[],hoy=_bitFecha();
+      var porCed={},porNom={};
+      cl.forEach(function(c){var ce=String(c.cedula||'').trim();if(ce&&ce!=='0000')(porCed[ce]=porCed[ce]||[]).push(c);var nm=norm(c.nombre).replace(/\s+/g,' ');(porNom[nm]=porNom[nm]||[]).push(c);});
+      Object.keys(porCed).forEach(function(k){if(porCed[k].length>1)pr.push('👥 Misma cédula '+k+': '+porCed[k].map(function(c){return c.nombre;}).join(' / '));});
+      Object.keys(porNom).forEach(function(k){if(porNom[k].length>1)pr.push('👥 Nombre repetido: '+porNom[k][0].nombre+' ('+porNom[k].length+' veces)');});
+      cl.forEach(function(c){
+        var s=Number(c.saldo),p=Number(c.prestamo),q=Number(c.cuotaSugerida)||0,act=s>0;
+        if(!isFinite(s))pr.push('⚠️ '+c.nombre+': saldo inválido.');
+        else if(s<0)pr.push('⚠️ '+c.nombre+': saldo negativo ('+_jFm(s)+').');
+        if(isFinite(s)&&isFinite(p)&&p>0&&s>p)pr.push('⚠️ '+c.nombre+': el saldo ('+_jFm(s)+') es mayor que el préstamo ('+_jFm(p)+').');
+        if(act&&!q)pr.push('⚠️ '+c.nombre+': no tiene cuota sugerida.');
+        if(act&&String(c.tipo||'').toLowerCase()==='semanal'&&!c.diaSemana)pr.push('⚠️ '+c.nombre+': es semanal pero no tiene día de cobro.');
+        var fi=c.fechaRenovacion||c.fechaCreado;if(!fi)pr.push('⚠️ '+c.nombre+': no tiene fecha de inicio.');else if(String(fi).substring(0,10)>hoy)pr.push('⚠️ '+c.nombre+': fecha de inicio en el futuro ('+fi+').');
+        (c.pagos||[]).forEach(function(x){if(!x||!(Number(x.monto)>0))pr.push('⚠️ '+c.nombre+': tiene un pago en cero o inválido.');else if(String(x.fecha||'').substring(0,10)>hoy)pr.push('⚠️ '+c.nombre+': pago con fecha futura ('+x.fecha+').');});
+      });
+      var u2=null;try{u2=localStorage.getItem('ae_ult_backup');}catch(e){}
+      var bk=u2?Math.floor((Date.now()-new Date(u2).getTime())/86400000):null;
+      var cola=bk==null?'💾 No sé cuándo fue tu último backup, haz uno.':bk>=3?'💾 Tu último backup fue hace '+bk+' días, ya toca otro.':'💾 Backup al día.';
+      if(!pr.length)return '🛡️ Revisé '+cl.length+' clientes y no vi nada raro, jefe. ✅\n'+cola;
+      var vistos={},uniq=pr.filter(function(x){if(vistos[x])return false;vistos[x]=1;return true;});
+      return '🛡️ Revisé '+cl.length+' clientes y encontré '+uniq.length+' cosa'+(uniq.length>1?'s':'')+' para mirar:\n'+uniq.slice(0,25).join('\n')+(uniq.length>25?'\n… y '+(uniq.length-25)+' más.':'')+'\n'+cola+'\n(Solo te aviso, no cambié nada.)';
+    }
+    return null;
+  }
   var originalViernes=window.viernes.responder;
   function numeros(t){
     var n=norm(t), list=coincidencias(t), c=list.length===1?list[0]:null;
+    try{ var _cu=cuidado(t,n); if(_cu) return _cu; }catch(e){}
+    try{ if(!list.length){var _l=listas(t,n);if(_l)return _l;} else if(list.length===1){var _d=datosCliente(t,n,c);if(_d){recordar(c);return _d;}} }catch(e){}
     var individual=/\b(saldo|debe|le queda|le resta|cuanto queda|cuanto le falta)\b/.test(n)||list.length>0&&/prestamo|cuota|pago|abono|direccion|vive|semanal|mensual|diari|dia (?:paga|cobra|le toca)|cuando (?:paga|cobra)/.test(n);
     if(list.length>1){window._jElegir={lista:list.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+list.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número; no voy a escoger por ti.';}
     if(individual){
@@ -21691,6 +21784,17 @@ body #viernes-fab{
       var m=estado();m.ts=Date.now();m.preguntas.push({de:origen,texto:String(pregunta),fecha:m.ts});m.preguntas=m.preguntas.slice(-5);
       if(!m.fecha){try{m.fecha=getFechaActiva();}catch(e){}}
       var t=expandir(String(pregunta).replace(/^(?:oye\s+|hola\s+)?(?:jarvis|viernes)[,:\s]+/i,'').replace(/^\s*la\s+cuota(?:\s+sugerida)?\s+de\s+(.+?)\s+(?:es|son|sea|seria|queda en|quedo en|debe ser|deberia ser)\s+(?:de\s+)?(\$?\d[\d.,]*)\s*(?:mil)?\s*$/i,'cambia la cuota de $1 a $2')), f=fecha(t);if(f)m.fecha=f;
+      if(/^\s*(?:llama|llamale|llamar|marca|marcale|telefonea)\b/i.test(norm(t))){
+        var lc=coincidencias(t);
+        if(lc.length===1){var tl=String(lc[0].tel||'').replace(/[^\d+]/g,'');recordar(lc[0]);if(!tl)return '🤖 Jarvis: '+lc[0].nombre+' no tiene teléfono registrado, jefe.';setTimeout(function(){window.location.href='tel:'+tl;},400);return '🤖 Jarvis: 📞 Llamando a '+lc[0].nombre+' ('+tl+')… si no abre el marcador, toca el botón Llamar de su ficha.';}
+        if(lc.length>1){window._jElegir={lista:lc.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+lc.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número. No hice cambios.';}
+      }
+      var _nt=norm(t), _mt=_nt.match(/(\d[\d ]{6,}\d)\s*$/);
+      if(_mt&&/\b(cambi|pon|ponle|ponla|modific|actualiz|corrig|edit|registr|anota|guarda)\w*/.test(_nt)&&/\b(telefono|celular|numero|cel)\b/.test(_nt)&&!/\bcedula\b/.test(_nt)){
+        var tc=coincidencias(t.replace(_mt[0],''));
+        if(tc.length===1){var nv=_mt[1].replace(/\s+/g,''),cls=getClientes(),ix=cls.findIndex(function(x){return x.id===tc[0].id;});if(ix>=0){var antes=cls[ix].tel||'';cls[ix].tel=nv;saveClientes(cls);try{_jRefrescar(cls[ix].id);}catch(e){}recordar(tc[0]);return '🤖 Jarvis: ✅ cambié el teléfono de '+tc[0].nombre+' → '+nv+' (antes: '+(antes||'sin número')+').';}}
+        if(tc.length>1){window._jElegir={lista:tc.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+tc.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número. No hice cambios.';}
+      }
       if(window._jSemPend&&Date.now()-window._jSemPend.ts<600000){
         var sp=window._jSemPend, nsp=norm(t).replace(/[¿?¡!.,]/g,'').trim();
         if(/^(si|sii+|claro|dale|ok|okay|listo|por favor|quiero|si quiero|si jefe|si senor|si dime|dime|de una)$/.test(nsp)){ window._jSemPend=null; try{ var rr=_jRevisarSemanales('semanales '+sp.dias.join(' ')); return '🤖 Jarvis: '+String(rr).replace(/^🔎 Ya reviso, jefe…\s*/,''); }catch(e){ return 'No pude revisar esos semanales, jefe.'; } }
@@ -22613,6 +22717,51 @@ body #viernes-fab{
     window.addEventListener('pagehide',function(){ try{ localStorage.setItem('ae_limpio','1'); }catch(e){} });
     window.addEventListener('error',function(e){ try{ localStorage.setItem('ae_ult_err',String(e.message||'').slice(0,120)); }catch(x){} });
   }catch(e){}
+})();
+</script>
+<script id="cuidado-sistema-v358">
+(function(){
+  'use strict';
+  function hh(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function fh(){try{return fechaHoy();}catch(e){return new Date().toISOString().slice(0,10);}}
+  var CAMPOS={nombre:'nombre',tel:'teléfono',dir:'dirección',cedula:'cédula',cuotaSugerida:'cuota',diaSemana:'día de cobro',tipo:'tipo',nota:'nota',prestamo:'préstamo'};
+  function F(v){try{return _jFm(Number(v)||0);}catch(e){return String(v);}}
+  function diff(a,b){
+    var out=[],ma={},mb={};a.forEach(function(c){if(c&&c.id!=null)ma[c.id]=c;});b.forEach(function(c){if(c&&c.id!=null)mb[c.id]=c;});
+    Object.keys(mb).forEach(function(id){var n=mb[id],o=ma[id];
+      if(!o){out.push('➕ Nuevo cliente: '+n.nombre+' ('+F(n.prestamo)+')');return;}
+      Object.keys(CAMPOS).forEach(function(k){if(String(o[k]==null?'':o[k])!==String(n[k]==null?'':n[k])){if(k==='prestamo'&&(o.renovaciones||0)!==(n.renovaciones||0))return;out.push('✏️ '+n.nombre+': '+CAMPOS[k]+' '+(o[k]||'—')+' → '+(n[k]||'—'));}});
+      if((o.renovaciones||0)!==(n.renovaciones||0))out.push('🔄 '+n.nombre+' renovó ('+F(n.prestamo)+')');
+      var po=(o.pagos||[]).length,pn=(n.pagos||[]).length;
+      if(pn>po&&(o.renovaciones||0)===(n.renovaciones||0)){var ult=(n.pagos||[])[0];out.push('💵 '+n.nombre+' pagó '+F(ult&&ult.monto)+(pn-po>1?' (+'+(pn-po-1)+' más)':''));}
+      else if(pn<po&&(o.renovaciones||0)===(n.renovaciones||0))out.push('🗑️ Se borró una cuota de '+n.nombre);
+      else if(pn===po&&Number(o.saldo)!==Number(n.saldo)&&(o.renovaciones||0)===(n.renovaciones||0)&&!(n._snapshotAntesCancelar&&!o._snapshotAntesCancelar))out.push('✏️ '+n.nombre+': saldo '+F(o.saldo)+' → '+F(n.saldo));
+    });
+    Object.keys(ma).forEach(function(id){if(!mb[id])out.push('🗑️ Cliente eliminado: '+ma[id].nombre);});
+    return out;
+  }
+  var orig=window.saveClientes;
+  if(typeof orig==='function'&&!orig._v358){
+    var w=function(c){
+      try{
+        var antes=JSON.parse(localStorage.getItem('clientes_v1')||'[]');
+        var cambios=Array.isArray(c)?diff(antes,c):[];
+        if(cambios.length&&cambios.length<=30){var b=JSON.parse(localStorage.getItem('ae_bitacora')||'[]'),f=fh(),h=hh();cambios.forEach(function(t){b.push({f:f,h:h,t:t});});localStorage.setItem('ae_bitacora',JSON.stringify(b.slice(-400)));}
+      }catch(e){}
+      return orig.apply(this,arguments);
+    };
+    w._v358=true;window.saveClientes=w;try{saveClientes=w;}catch(e){}
+  }
+  function marcaBackup(){try{localStorage.setItem('ae_ult_backup',new Date().toISOString());}catch(e){}}
+  ['descargarBackupDirecto','exportarDatos'].forEach(function(nm){var f=window[nm];if(typeof f==='function'&&!f._v358){var g=function(){var r=f.apply(this,arguments);marcaBackup();return r;};g._v358=true;window[nm]=g;try{eval(nm+'=g');}catch(e){}}});
+  // recordatorio suave: una vez al día si hace 3+ días sin backup
+  setTimeout(function(){try{
+    var u=localStorage.getItem('ae_ult_backup'),hoy=fh(),avisado=localStorage.getItem('ae_aviso_backup');
+    if(avisado===hoy||typeof showToast!=='function')return;
+    if(!document.getElementById('app')||document.getElementById('app').style.display==='none')return;
+    var d=u?Math.floor((Date.now()-new Date(u).getTime())/86400000):null;
+    if(u&&d>=3){showToast('💾 Hace '+d+' días no haces backup, jefe. Hazlo hoy.');localStorage.setItem('ae_aviso_backup',hoy);}
+  }catch(e){}},6000);
 })();
 </script>
 </body>
