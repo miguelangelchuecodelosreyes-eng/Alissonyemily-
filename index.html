@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v376">
+<meta name="app-version" content="2026-12-10 v378">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v376';
+const APP_VERSION = '2026-12-10 v378';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -17803,9 +17803,14 @@ function _semFilasDia(d,lista,m){
     }
     else if(fut){ ic='📅'; col='#64748b'; bg='transparent'; txt='cuota '+m(cu); }
     else { ic='⏳'; col='#b91c1c'; bg='#fef2f2'; txt='no dio · cuota '+m(cu); }
-    var pag=(w.tot>0)?m(w.tot):(fut?'—':m(0));
-    var fe=(w.tot>0)?Object.keys(w.por).sort().filter(function(f){return f!==F;}).map(corta).join(', '):'';
-    return '<div style="display:grid;grid-template-columns:1fr 54px 54px 62px;gap:4px;align-items:center;padding:7px 4px;border-bottom:1px solid #ddd6fe;background:'+bg+'"><span style="font-size:13px;font-weight:900;color:#1e1b4b">'+_nomCorto(c.nombre)+(fe?'<span style="display:block;font-size:10px;font-weight:700;color:#94a3b8">'+fe+'</span>':'')+'</span><span style="text-align:right;font-size:12px;font-weight:800;color:#334155">'+m(cu)+'</span><span style="text-align:right;font-size:12px;font-weight:900;color:'+col+'">'+pag+'</span><span style="text-align:right;font-size:12px;font-weight:800;color:#334155">'+m(c.saldo||0)+'</span></div>';
+    var fs=Object.keys(w.por).sort(), pag=(w.tot>0)?m(w.por[fs[fs.length-1]]):(fut?'—':m(0));
+    var todos=(c.pagos||[]).filter(function(p){return p&&p.monto>0;}).slice().sort(function(x,y){return String(x.fecha).slice(0,10)<String(y.fecha).slice(0,10)?-1:1;});
+    var multi=todos.length>0;
+    var chip=multi?' <span style="display:inline-block;background:#ede9fe;color:#6d28d9;border-radius:8px;padding:1px 6px;font-size:10px;font-weight:800">'+todos.length+(todos.length===1?' pago':' pagos')+' ▸</span>':'';
+    var fila='<div'+(multi?' onclick="event.stopPropagation();var d=this.nextElementSibling;d.style.display=d.style.display===\'block\'?\'none\':\'block\'" style="cursor:pointer;':' style="')+'display:grid;grid-template-columns:1fr 54px 54px 62px;gap:4px;align-items:center;padding:7px 4px;border-bottom:1px solid #ddd6fe;background:'+bg+'"><span style="font-size:13px;font-weight:900;color:#1e1b4b">'+_nomCorto(c.nombre)+chip+'</span><span style="text-align:right;font-size:12px;font-weight:800;color:#334155">'+m(cu)+'</span><span style="text-align:right;font-size:12px;font-weight:900;color:'+col+'">'+pag+'</span><span style="text-align:right;font-size:12px;font-weight:800;color:#334155">'+m(c.saldo||0)+'</span></div>';
+    if(multi){ var rest=c.saldo||0, sal=new Array(todos.length); for(var k=todos.length-1;k>=0;k--){ sal[k]=rest; rest+=(todos[k].monto||0); }
+      fila+='<div onclick="event.stopPropagation()" style="display:none;background:#fff;border-radius:10px;padding:6px 10px;margin:2px 0 4px;font-size:12px;color:#334155;max-height:220px;overflow-y:auto"><div style="display:grid;grid-template-columns:1fr 60px 70px;gap:4px;font-size:10px;font-weight:900;color:#6d28d9;padding-bottom:3px;border-bottom:1px solid #ddd6fe"><span>FECHA</span><span style="text-align:right">CUOTA</span><span style="text-align:right">SALDO</span></div>'+todos.slice().reverse().map(function(p,r){ var k=todos.length-1-r; return '<div style="display:grid;grid-template-columns:1fr 60px 70px;gap:4px;padding:3px 0;border-bottom:1px solid #f3effc"><span>'+corta(String(p.fecha).slice(0,10))+'</span><b style="text-align:right">'+m(p.monto)+'</b><span style="text-align:right">'+m(sal[k])+'</span></div>'; }).join('')+'</div>'; }
+    return fila;
   }).join('');
   var enc='';
   if(F){
