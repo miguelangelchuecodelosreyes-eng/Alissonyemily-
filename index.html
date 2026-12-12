@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v375">
+<meta name="app-version" content="2026-12-10 v376">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1740,31 +1740,6 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
   </div>
 
 
-  <!-- RESUMEN SEMANAL PRÉSTAMOS Y PAPELERÍA -->
-  <div id="bloque-resumen-semanal" style="margin:14px 0 0;background:white;border-radius:16px;overflow:hidden;border:1.5px solid #e8ccf5;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
-    <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-size:13px;font-weight:900;color:white;letter-spacing:1px;">📊 RESUMEN SEMANAL</div>
-      <div style="font-size:11px;color:rgba(255,255,255,0.6);font-weight:700;" id="resumen-sem-rango">—</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#f0f0f0;">
-      <div style="background:white;padding:14px 16px;">
-        <div style="font-size:11px;font-weight:800;color:#888;margin-bottom:4px;">📤 PRESTADO</div>
-        <div style="font-size:22px;font-weight:900;color:#ff6600;" id="resumen-sem-prestado">$0</div>
-        <div style="font-size:11px;font-weight:700;color:#bbb;" id="resumen-sem-prestado-dias">0 días</div>
-      </div>
-      <div style="background:white;padding:14px 16px;">
-        <div style="font-size:11px;font-weight:800;color:#888;margin-bottom:4px;">📋 PAPELERÍA</div>
-        <div style="font-size:22px;font-weight:900;color:#cc00aa;" id="resumen-sem-papeleria">$0</div>
-        <div style="font-size:11px;font-weight:700;color:#bbb;" id="resumen-sem-papeleria-dias">0 días</div>
-      </div>
-    </div>
-    <div style="background:#f5eeff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f0f0;">
-      <button onclick="cambiarSemanaResumen(-1)" style="padding:6px 16px;background:rgba(168,85,247,0.1);color:#a855f7;border:1.5px solid rgba(168,85,247,0.3);border-radius:16px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;">← Ant.</button>
-      <div style="font-size:12px;font-weight:800;color:#666;" id="resumen-sem-semana">Semana actual</div>
-      <button onclick="cambiarSemanaResumen(1)" style="padding:6px 16px;background:rgba(168,85,247,0.1);color:#a855f7;border:1.5px solid rgba(168,85,247,0.3);border-radius:16px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;">Sig. →</button>
-    </div>
-  </div>
-
   <div class="historial-seccion">
     <div class="historial-titulo">📅 Días guardados</div>
     <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
@@ -2031,7 +2006,32 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
   </div>
 
   <!-- Todos los clientes con su total prestado -->
-  <div style="margin:12px 14px 8px">
+    <!-- RESUMEN SEMANAL PRÉSTAMOS Y PAPELERÍA -->
+  <div id="bloque-resumen-semanal" style="margin:14px 14px 12px;background:white;border-radius:16px;overflow:hidden;border:1.5px solid #e8ccf5;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+    <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;font-weight:900;color:white;letter-spacing:1px;">📊 RESUMEN SEMANAL</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.6);font-weight:700;" id="resumen-sem-rango">—</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#f0f0f0;">
+      <div style="background:white;padding:14px 16px;">
+        <div style="font-size:11px;font-weight:800;color:#888;margin-bottom:4px;">📤 PRESTADO</div>
+        <div style="font-size:22px;font-weight:900;color:#ff6600;" id="resumen-sem-prestado">$0</div>
+        <div style="font-size:11px;font-weight:700;color:#bbb;" id="resumen-sem-prestado-dias">0 días</div>
+      </div>
+      <div style="background:white;padding:14px 16px;">
+        <div style="font-size:11px;font-weight:800;color:#888;margin-bottom:4px;">📋 PAPELERÍA</div>
+        <div style="font-size:22px;font-weight:900;color:#cc00aa;" id="resumen-sem-papeleria">$0</div>
+        <div style="font-size:11px;font-weight:700;color:#bbb;" id="resumen-sem-papeleria-dias">0 días</div>
+      </div>
+    </div>
+    <div style="background:#f5eeff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f0f0;">
+      <button onclick="cambiarSemanaResumen(-1)" style="padding:6px 16px;background:rgba(168,85,247,0.1);color:#a855f7;border:1.5px solid rgba(168,85,247,0.3);border-radius:16px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;">← Ant.</button>
+      <div style="font-size:12px;font-weight:800;color:#666;" id="resumen-sem-semana">Semana actual</div>
+      <button onclick="cambiarSemanaResumen(1)" style="padding:6px 16px;background:rgba(168,85,247,0.1);color:#a855f7;border:1.5px solid rgba(168,85,247,0.3);border-radius:16px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;">Sig. →</button>
+    </div>
+  </div>
+
+<div style="margin:12px 14px 8px">
     <button onclick="toggleHistorialClientes()" id="btn-ver-historial"
       style="width:100%;padding:14px;background:linear-gradient(135deg,#a855f7,#ec4899,#00ccff);color:white;border:none;border-radius:18px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 18px rgba(168,85,247,0.35)">
       <span>👥 Ver clientes</span><span id="historial-flecha">▼</span>
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v375';
+const APP_VERSION = '2026-12-10 v376';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -17803,14 +17803,16 @@ function _semFilasDia(d,lista,m){
     }
     else if(fut){ ic='📅'; col='#64748b'; bg='transparent'; txt='cuota '+m(cu); }
     else { ic='⏳'; col='#b91c1c'; bg='#fef2f2'; txt='no dio · cuota '+m(cu); }
-    return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#334155;padding:4px 6px;margin:2px 0;border-radius:8px;background:'+bg+'"><span>'+ic+' '+_nomCorto(c.nombre)+'</span><span style="color:'+col+';text-align:right">'+txt+' <span style="color:#94a3b8;font-weight:700">· debe '+m(c.saldo||0)+'</span></span></div>';
+    var pag=(w.tot>0)?m(w.tot):(fut?'—':m(0));
+    var fe=(w.tot>0)?Object.keys(w.por).sort().filter(function(f){return f!==F;}).map(corta).join(', '):'';
+    return '<div style="display:grid;grid-template-columns:1fr 54px 54px 62px;gap:4px;align-items:center;padding:7px 4px;border-bottom:1px solid #ddd6fe;background:'+bg+'"><span style="font-size:13px;font-weight:900;color:#1e1b4b">'+_nomCorto(c.nombre)+(fe?'<span style="display:block;font-size:10px;font-weight:700;color:#94a3b8">'+fe+'</span>':'')+'</span><span style="text-align:right;font-size:12px;font-weight:800;color:#334155">'+m(cu)+'</span><span style="text-align:right;font-size:12px;font-weight:900;color:'+col+'">'+pag+'</span><span style="text-align:right;font-size:12px;font-weight:800;color:#334155">'+m(c.saldo||0)+'</span></div>';
   }).join('');
   var enc='';
   if(F){
     var ql=F.split('-'), et=_DIAS_LBL[d]+' '+(+ql[2]);
-    enc=(fut&&!cuantos)? '<div style="font-size:11px;font-weight:900;color:#64748b;padding:2px 0 4px">📅 '+et+' · aún no llega · cuota esperada '+m(esp)+'</div>'
-            : '<div style="font-size:11px;font-weight:900;color:#4c1d95;padding:2px 0 4px">💰 '+et+' · dieron '+cuantos+' de '+lista.length+' esta semana · '+m(dio)+' de '+m(esp)+'</div>'
-            +'<div style="font-size:10px;font-weight:700;color:#94a3b8;padding:0 0 4px">🔁 = pagó otro día de la semana</div>';
+    enc=(fut&&!cuantos)? '<div style="font-size:12px;font-weight:900;color:#64748b;padding:2px 0 4px">'+et+' · aún no llega · cuota esperada '+m(esp)+'</div>'
+            : '<div style="font-size:12px;font-weight:900;color:#4c1d95;padding:2px 0 6px">'+et+' · pagaron '+cuantos+' de '+lista.length+' · '+m(dio)+' de '+m(esp)+'</div>'
+            +'<div style="display:grid;grid-template-columns:1fr 54px 54px 62px;gap:4px;padding:4px;border-bottom:2px solid #c4b5fd;font-size:10px;font-weight:900;color:#6d28d9"><span>CLIENTE</span><span style="text-align:right">CUOTA</span><span style="text-align:right">PAGÓ</span><span style="text-align:right">DEBE</span></div>';
   }
   return enc+filas;
 }
@@ -17825,7 +17827,7 @@ function renderPanelSemanas(){
     var txt=x.n+' '+(x.n===1?'semanal':'semanales');
     var h='<div class="sem-dia'+(sel?' sel':'')+'" onclick="setFiltroDia(\''+key+'\')" style="flex-direction:column;gap:6px">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;width:100%"><div class="nom" style="font-size:14px">'+lbl+'</div>'
-      +'<div style="font-size:14px;font-weight:900;color:'+(x.n?'#7c3aed':'#94a3b8')+'">'+txt+' <span style="font-size:11px;color:#94a3b8">'+(sel?'▲':'▼')+'</span></div></div>';
+      +'<div style="font-size:14px;font-weight:900;color:'+(x.n?'#7c3aed':'#94a3b8')+'">'+txt+' </div></div>';
     if(sel){
       h+= x.n? '<div style="width:100%;border-top:1px dashed #d8b4fe;padding-top:6px">'+_semFilasDia(d,x.lista,m)+'</div>'
         : '<div style="width:100%;font-size:12px;font-weight:800;color:#94a3b8">No hay semanales este día</div>';
@@ -22957,7 +22959,7 @@ body #viernes-fab{
   function pintar(){ try{ if(typeof renderResumenSemanal==='function') renderResumenSemanal(); }catch(e){} }
   var o=window.irA;
   if(typeof o==='function'&&!o._v370){
-    var w=function(p){ var r=o.apply(this,arguments); if(p==='cuentas'||p==='detalles'){ pintar(); setTimeout(pintar,400); } return r; };
+    var w=function(p){ var r=o.apply(this,arguments); if(p==='cuentas'||p==='detalles'||p==='prestamos'){ pintar(); setTimeout(pintar,400); } return r; };
     w._v370=true; window.irA=w; try{ irA=w; }catch(e){}
   }
   [2500,7000,15000].forEach(function(t){ setTimeout(pintar,t); });
