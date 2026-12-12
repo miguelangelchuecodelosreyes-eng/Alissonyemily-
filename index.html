@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v366">
+<meta name="app-version" content="2026-12-10 v371">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v366';
+const APP_VERSION = '2026-12-10 v371';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20940,6 +20940,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   /* descuadre de un día: igual que la pantalla Cuentas */
   function descuadre(f){
     var m=null; try{ m=JSON.parse(lsGet('sup_manual_'+f)||'null'); }catch(e){}
+    try{ var _h=JSON.parse(lsGet('hist_v3')||'[]').filter(function(x){return x&&x.fecha===f;})[0]; if(_h){ var _m=m||{}, _o={}; ['base','basec','basep','dscd','neki','negativo','gasto','entregado'].forEach(function(k){ _o[k]=(_m[k]?_m[k]:(_h[k]||0)); }); m=_o; } }catch(e){}
     var cl=clientes(), general=0, prest=0;
     cl.forEach(function(c){
       (c.pagos||[]).filter(function(p){return p.fecha===f;}).forEach(function(p){ general+=p.monto; });
@@ -20958,9 +20959,9 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
     var D=lst('sup_deuda_'+f).reduce(function(a,x){return a+(x.v||0);},0);
     var res=base+general-(prest+neki+neg+gasto);
     var tiene=!!m||general>0||tg>0||D>0;
-    return {f:f,tiene:tiene&&(res||ent||D),res:res,ent:ent,D:D,desc:window._jvCuentas.diferencia(res,ent,D)};
+    return {f:f,tiene:tiene&&(res||ent||D),res:res,ent:ent,D:D,dscd:(m&&m.dscd)||0,desc:window._jvCuentas.diferencia(res,ent,D)};
   }
-  function fechasConCuentas(){ var o=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('sup_manual_')===0) o.push(k.substring(11)); } }catch(e){} return o.sort(); }
+  function fechasConCuentas(){ var o=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('sup_manual_')===0) o.push(k.substring(11)); } }catch(e){} try{ JSON.parse(lsGet('hist_v3')||'[]').forEach(function(h){ if(h&&h.fecha&&o.indexOf(h.fecha)<0) o.push(h.fecha); }); }catch(e){} return o.sort(); }
 
   /* ═══════ respuestas ═══════ */
   function fila(a,b){ return '<div class="r"><span>'+a+'</span><b>'+b+'</b></div>'; }
@@ -21027,21 +21028,34 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   }
   function sg(n){ return (n<0?'−':'')+F(Math.abs(n)); }
   function textoDesc(d){ return d.desc===0?'⚖️ Descuadre: <b>$0</b> ✅ cuadra perfecto':(d.desc>0?'⚖️ Descuadre (lo que falta por entregar): <b>'+F(d.desc)+'</b>':'⚖️ Descuadre: <b>$0</b> ✅ no te falta entregar nada<br>➖ Quedó en negativo: <b>−'+F(Math.abs(d.desc))+'</b> (el negativo no es descuadre)'); }
+  function vigentes(){
+    /* Descuadre vigente = lo que falta por entregar desde tu último día que cuadró perfecto.
+       No cuenta los días sin entregado anotado ni lo que solo es arrastre del día anterior (ya está en ese día). */
+    var fs=fechasConCuentas().sort(), hoyF=iso(hoyD()), info=fs.map(descuadre), ult=null;
+    info.forEach(function(d){ if(d.tiene&&d.ent>0&&d.desc===0&&d.f<=hoyF) ult=d.f; });
+    var ds=[], tt=0, antes=0, sinEnt=0;
+    info.forEach(function(d){
+      if(!(d.tiene&&d.desc>0)) return;
+      if(!(d.ent>0||d.D>0)){ if(d.f<hoyF&&(!ult||d.f>ult)) sinEnt++; return; }
+      if(d.dscd>0&&d.D===0) return;
+      if(ult&&d.f<ult){ antes+=d.desc; return; }
+      ds.push({f:d.f,v:d.desc}); tt+=d.desc;
+    });
+    return {ds:ds,tt:tt,ult:ult,antes:antes,sinEnt:sinEnt};
+  }
   function rDescuadre(p,t){
     if(p&&p.tipo==='dia'){
       var d=descuadre(p.f); if(!d.tiene) return '📭 No tengo cuentas de '+nombreDia(p.f)+'.';
       return '⚖️ '+nombreDia(p.f)+':<br>'+textoDesc(d)+'<div class="g" style="margin-top:4px">Resultado '+F(d.res)+(d.ent?' · Entregado '+F(d.ent):'')+(d.D?' · Debiendo '+F(d.D):'')+'</div>';
     }
     if(!p||(t&&/\b(los|todos|cada|mis)\b.*descuadres?|descuadres?\b.*\b(dia por dia|cada dia|todos|historial)|dia por dia/.test(t))){
-      var ds=[], tt=0;
-      fechasConCuentas().sort().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ ds.push({f:f,v:d.desc}); tt+=d.desc; } });
-      if(!ds.length) return '✅ No tienes ningún día con descuadre. Todo lo que había que entregar está entregado.';
-      var antes=0, vis=ds; if(ds.length>40){ vis=ds.slice(-40); antes=ds.slice(0,-40).reduce(function(a,x){return a+x.v;},0); }
-      return '⚖️ Descuadre día por día (lo que te faltó por entregar):'+(antes?'<div class="g">Antes de estos días: '+F(antes)+'</div>':'')+vis.map(function(x){ return '<div style="margin-top:3px">📅 <b>'+nombreDia(x.f)+'</b>: te faltó por entregar <b>'+F(x.v)+'</b></div>'; }).join('')+'<div style="margin-top:8px"><b>📊 En total llevas '+F(tt)+' hasta hoy</b> ('+ds.length+' día'+(ds.length===1?'':'s')+' con faltante)</div>';
+      var V=vigentes(), ds=V.ds, tt=V.tt;
+      if(!ds.length) return '✅ No tienes descuadre pendiente'+(V.ult?' desde tu último día que cuadró perfecto ('+nombreDia(V.ult)+')':'')+'.'+(V.antes?'<div class="g" style="margin-top:4px">ℹ️ Antes de esa fecha hay '+F(V.antes)+' de días viejos, que no sumé.</div>':'');
+      return '⚖️ Descuadre día por día (lo que te faltó por entregar)'+(V.ult?'<div class="g">Desde tu último día que cuadró perfecto: '+nombreDia(V.ult)+'</div>':'')+ds.map(function(x){ return '<div style="margin-top:3px">📅 <b>'+nombreDia(x.f)+'</b>: te faltó por entregar <b>'+F(x.v)+'</b></div>'; }).join('')+'<div style="margin-top:8px"><b>📊 En total llevas '+F(tt)+' hasta hoy</b> ('+ds.length+' día'+(ds.length===1?'':'s')+' con faltante)</div>'+(V.antes?'<div class="g" style="margin-top:4px">ℹ️ Antes de esa fecha hay '+F(V.antes)+' de días viejos, que no sumé.</div>':'');
     }
     var sem=p&&p.tipo==='semana'?p:leerPeriodo('semana'), rows='', tot=0, n=0;
-    fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; if(d.desc>0) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc===0?'✅ cuadra':(d.desc>0?F(d.desc):'➖ −'+F(Math.abs(d.desc))))); });
-    var all=0, na=0; fechasConCuentas().forEach(function(f){ var d=descuadre(f); if(d.tiene&&d.desc>0){ all+=d.desc; na++; } });
+    fechasRango(sem).forEach(function(f){ var d=descuadre(f); if(!d.tiene) return; n++; var carry=d.dscd>0&&!d.D, cuenta=d.desc>0&&(d.ent>0||d.D>0)&&!carry; if(cuenta) tot+=d.desc; rows+=fila('📅 '+nombreDia(f),(d.desc===0?'✅ cuadra':(d.desc>0?F(d.desc)+(carry?' (arrastre, no suma)':(d.ent>0||d.D>0?'':' (sin entregado, no suma)')):'➖ −'+F(Math.abs(d.desc))))); });
+    var VV=vigentes(), all=VV.tt, na=VV.ds.length;
     if(!n&&!na) return '📭 No tengo cuentas con descuadre.';
     return '⚖️ Descuadre '+nomPeriodo(sem)+' (lo que falta por entregar): <b>'+F(tot)+'</b>'+rows+'<div class="g" style="margin-top:6px">Descuadre en todos los días con cuentas: <b>'+F(all)+'</b> ('+na+' días con faltante)</div>';
   }
@@ -22821,10 +22835,10 @@ body #viernes-fab{
     try{ var r=JSON.parse(lsg('ae_recargas')||'[]'); if(r.length&&Date.now()-new Date(r[r.length-1].t).getTime()<3*86400000) return true; }catch(e){}
     return false;
   }
-  function activo(){var v=lsg('ae_ahorro');return v==='1'?true:v==='0'?false:auto();}
+  function activo(){return lsg('ae_ahorro')==='0'?false:true;}
   var st=document.createElement('style');st.id='ae-ahorro-css';
   st.textContent='body.ae-ahorro *,body.ae-ahorro *::before,body.ae-ahorro *::after{animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'
-   +'body.ae-ahorro #nv-snow,body.ae-ahorro #nv-trineo,body.ae-ahorro #nv-regalos{display:none!important}';
+   +'body.ae-ahorro #nv-snow,body.ae-ahorro #nv-trineo,body.ae-ahorro #nv-regalos{display:none!important}#nv-sw,#ae-ahorro-btn{display:none!important}';
   document.head.appendChild(st);
   function aplicar(){
     var on=activo();document.body.classList.toggle('ae-ahorro',on);
@@ -22841,7 +22855,7 @@ body #viernes-fab{
     d.firstChild.onclick=function(){window.aeAhorro(!activo());try{showToast(activo()?'🍃 Modo ahorro encendido':'✨ Modo ahorro apagado');}catch(e){}};
     aplicar();
   }
-  aplicar();setInterval(boton,2500);setTimeout(boton,500);
+  aplicar();
   /* Jarvis/Viernes: "modo ahorro" */
   function enganchar(){
     var J=window.jvEquipo;if(!J||J._ah)return false;var o=J.resolver;
@@ -22915,6 +22929,20 @@ body #viernes-fab{
     });
   }
   setTimeout(armar,800);setInterval(armar,3000);
+})();
+</script>
+<script id="resumen-semana-v370">
+(function(){
+  'use strict';
+  function pintar(){ try{ if(typeof renderResumenSemanal==='function') renderResumenSemanal(); }catch(e){} }
+  var o=window.irA;
+  if(typeof o==='function'&&!o._v370){
+    var w=function(p){ var r=o.apply(this,arguments); if(p==='cuentas'||p==='detalles'){ pintar(); setTimeout(pintar,400); } return r; };
+    w._v370=true; window.irA=w; try{ irA=w; }catch(e){}
+  }
+  [2500,7000,15000].forEach(function(t){ setTimeout(pintar,t); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(pintar,500); });
+  window.addEventListener('storage',pintar);
 })();
 </script>
 </body>
