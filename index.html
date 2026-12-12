@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v362">
+<meta name="app-version" content="2026-12-10 v363">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -2588,17 +2588,20 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       <input type="number" class="modal-input" id="ren-prestamo" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
     <div class="prestamo-resumen" id="renovar-resumen" style="display:none">
+      <!-- Lo que tú debes entregar al cliente físicamente -->
+      <div style="margin-bottom:10px;border-radius:12px;padding:14px 16px;text-align:center" id="rr-diferencia-box">
+        <div id="rr-diferencia-label" style="font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px"></div>
+        <div id="rr-diferencia-monto" style="font-size:32px;font-weight:900"></div>
+        <div id="rr-diferencia-sub" style="font-size:12px;margin-top:6px;font-weight:700;opacity:0.75"></div>
+      </div>
+      <button type="button" id="rr-toggle" onclick="(function(){var d=document.getElementById('rr-detalle'),b=document.getElementById('rr-toggle'),a=d.style.display==='none';d.style.display=a?'block':'none';b.textContent=a?'▲ Ocultar detalle del préstamo':'▼ Ver detalle del préstamo';})()" style="width:100%;border:none;border-radius:12px;background:#ede9fe;color:#7c3aed;font:900 14px Nunito,sans-serif;padding:10px;margin-bottom:6px">▼ Ver detalle del préstamo</button>
+      <div id="rr-detalle" style="display:none">
       <div class="prestamo-res-row"><span>Préstamo (capital)</span><span id="rr-capital" style="color:#cc00aa">$0</span></div>
       <div class="prestamo-res-row"><span>Interés 20%</span><span id="rr-interes" style="color:#e07b00">$0</span></div>
       <div class="prestamo-res-divider"></div>
       <div class="prestamo-res-row total"><span style="font-weight:900;color:#111">💵 Total a cobrar</span><span id="rr-total">$0</span></div>
       <div class="prestamo-res-divider"></div>
       <div class="prestamo-res-row"><span style="color:#888">Saldo del cliente</span><span id="rr-saldo-ant" style="color:#00cc55;font-weight:900">$0</span></div>
-      <!-- Lo que tú debes entregar al cliente físicamente -->
-      <div style="margin-top:10px;border-radius:12px;padding:14px 16px;text-align:center" id="rr-diferencia-box">
-        <div id="rr-diferencia-label" style="font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px"></div>
-        <div id="rr-diferencia-monto" style="font-size:32px;font-weight:900"></div>
-        <div id="rr-diferencia-sub" style="font-size:12px;margin-top:6px;font-weight:700;opacity:0.75"></div>
       </div>
     </div>
     <div class="modal-campo" style="margin-top:14px">
@@ -5371,7 +5374,7 @@ function renderClientes(){
           <!-- Atraso + rango -->
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span style="font-size:10px;font-weight:800;color:${atrasoColor};">${atrasoLabel}</span>
-            ${c.capital&&c.prestamo?`<span style="background:#ffe4e6;color:#d90429;font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;">${fmt(c.capital)} → ${fmt(c.prestamo)}</span>`:''}
+            ${c.capital&&c.prestamo?`<span style="background:#ede9fe;color:#7c3aed;font-size:9px;font-weight:600;padding:1px 5px;border-radius:8px;">${fmt(c.capital)} → ${fmt(c.prestamo)}</span>`:''}
           </div>
           <!-- Última cuota debajo de atraso -->
           ${ultCuotaLabel?`<div style="margin-top:2px;"><span style="font-size:9px;font-weight:600;color:#065f46;background:#d1fae5;padding:1px 6px;border-radius:8px;">✅ Últ: ${ultCuotaLabel}</span></div>`:''}
@@ -6474,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v362';
+const APP_VERSION = '2026-12-10 v363';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -17980,8 +17983,11 @@ function renderVoladas(busq){
 .cc-right .cc-sal{padding-right:38px}
 .cc-cobro{display:flex;gap:4px;align-items:center}
 .cc-inp::-webkit-outer-spin-button,.cc-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.cc-inp{-moz-appearance:textfield;width:62px;box-sizing:border-box;border:2px solid #d8b4fe;border-radius:10px;padding:3px 2px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;text-align:center;outline:none;color:#1a1a2e;background:#fff}
-.cc-inp:focus{border-color:#a855f7}
+.cc-inp{-moz-appearance:textfield;width:62px;box-sizing:border-box;border:2px solid #d90429;border-radius:10px;padding:3px 2px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;text-align:center;outline:none;color:#d90429;background:#fff}
+.cc-inp::placeholder{color:#d90429;opacity:.85}
+.cuota-input{border-color:#d90429!important;color:#d90429!important;font-weight:900!important}
+.cuota-input::placeholder{color:#d90429!important;opacity:.85}
+.cc-inp:focus{border-color:#ff1744}
 .cc-right .cc-sal b{font-size:16px}
 .cc-pay{flex-shrink:0;border:none;border-radius:11px;padding:5px 9px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;color:white;background:linear-gradient(135deg,#00c853,#00e676);box-shadow:0 2px 8px rgba(0,200,83,.3);cursor:pointer}
 .cc-ok{flex-shrink:0;font-size:12px;font-weight:900;color:#fff;background:#00c853;border:2px solid #00a844;border-radius:12px;padding:6px 8px;box-shadow:0 2px 8px rgba(0,200,83,.4)}
@@ -18045,7 +18051,7 @@ function decorarCompacta(){
     var row=document.createElement('div'); row.className='cc-row'; row.style.setProperty('--cc',col);
     row.setAttribute('onclick',"abrirCardCompacta('"+id+"')");
     var foto=(c.tieneFotoCliente||c.tieneFotoCasa||c.tieneFotoOtra)?'<div class="foto-av cc-foto" data-fid="'+id+'" data-ftipo="'+(c.tieneFotoCliente?'cliente':(c.tieneFotoCasa?'casa':'otra'))+'" onclick="event.stopPropagation();verFotosCliente(\''+id+'\')">'+(c.tieneFotoCliente?'👤':'🏠')+'</div>':'<div class="cc-foto-ph"></div>';
-    row.innerHTML='<div class="cc-num '+((c.tipo||'diario')==='semanal'?'t-s':'t-d')+'">'+(i+1)+'</div>'+foto+'<div class="cc-mid">'+(pagoHoy>0?'<div class="cc-hoy">✓ HOY '+fmt(pagoHoy)+'</div>':'')+'<div class="cc-nom"><span class="nm" data-full="'+String(c.nombre||'').replace(/"/g,'&quot;')+'">'+(c.nombre||'')+'</span></div><div class="cc-sub">'+tipo+' · '+atrTxt+'</div>'+((c.prestamo>0)?'<div class="cc-prest" style="font-size:11px;font-weight:800;color:#d90429;margin-top:1px">'+fmt(c.capital>0&&c.capital!==c.prestamo?c.capital:c.prestamo)+(c.capital>0&&c.capital!==c.prestamo?' → '+fmt(c.prestamo):'')+'</div>':'')+'</div>'
+    row.innerHTML='<div class="cc-num '+((c.tipo||'diario')==='semanal'?'t-s':'t-d')+'">'+(i+1)+'</div>'+foto+'<div class="cc-mid">'+(pagoHoy>0?'<div class="cc-hoy">✓ HOY '+fmt(pagoHoy)+'</div>':'')+'<div class="cc-nom"><span class="nm" data-full="'+String(c.nombre||'').replace(/"/g,'&quot;')+'">'+(c.nombre||'')+'</span></div><div class="cc-sub">'+tipo+' · '+atrTxt+'</div>'+((c.prestamo>0)?'<div class="cc-prest" style="font-size:11px;font-weight:800;color:#7c3aed;margin-top:1px">'+fmt(c.capital>0&&c.capital!==c.prestamo?c.capital:c.prestamo)+(c.capital>0&&c.capital!==c.prestamo?' → '+fmt(c.prestamo):'')+'</div>':'')+'</div>'
       +'<div class="cc-right">'+((c.fechaRenovacion&&c.fechaRenovacion===getFechaActiva())?'<div class="cc-rf">RF</div>':'')+'<div class="cc-sal"><span>SALDO</span><b>'+fmt(c.saldo)+'</b></div>'
       +'<div class="cc-cobro" onclick="event.stopPropagation()"><input type="text" inputmode="numeric" pattern="[0-9]*" name="cuota_c'+id+'" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" class="cc-inp" id="cc-inp-'+id+'" autocomplete="off" placeholder="'+(c.cuotaSugerida>0?fmt(c.cuotaSugerida):'Cuota')+'" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){cobroCompacto(\''+id+'\')}"><button class="cc-pay" onclick="event.stopPropagation();cobroCompacto(\''+id+'\')">💵</button></div></div>';
     var cl=document.createElement('div'); cl.className='cc-close'; cl.setAttribute('onclick',"cerrarCardCompacta('"+id+"')"); cl.textContent='▲ Cerrar';
