@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v391">
+<meta name="app-version" content="2026-12-10 v392">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v391';
+const APP_VERSION = '2026-12-10 v392';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20646,6 +20646,7 @@ body.nv-on #nv-sw2{border-color:#c0392b;color:#c0392b}
   function susto(){ clase('jv-scared',1800); mirar(0,0); particulas(['😱'],1); }
   function beso(){ clase('jv-o',900); mirar(0,0); setTimeout(function(){ particulas(['😘','❤️','💋'],4); sonreir(1400); },700); }
   function confeti(cx,cy){
+    return; /* v392: sin confeti */
     var C=['#ff2bd6','#00e5ff','#ffd400','#22d36b','#ff8a00','#a78bfa','#ff4d4d'];
     for(var i=0;i<34;i++){
       var d=document.createElement('div'), w=5+Math.random()*5;
@@ -23074,6 +23075,7 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
 .ch-wrap.izq{transform:scaleX(-1)}
 body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fab{width:50px!important;height:67px!important;transform:none!important}
 body #pleno-fab,body #pleno-fab .pfab-burbuja,body #viernes-fab{filter:none!important}
+.jv-mano,.jv-part,.vf-part,.jv-zzz,.jv-paquete{display:none!important}
 body #pleno-fab .pfab-monto{background:none!important;border:0!important;box-shadow:none!important;color:#fde047!important;-webkit-text-stroke:3px #0b1236;paint-order:stroke fill;text-shadow:0 0 6px rgba(0,0,0,.7)!important;padding:0!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;top:-18px!important}
 body #pleno-fab .pfab-burbuja{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;min-width:0!important;width:50px;height:67px;animation:none!important}
 body #pleno-fab .pfab-burbuja::before,body #pleno-fab .pfab-burbuja::after{display:none!important}
