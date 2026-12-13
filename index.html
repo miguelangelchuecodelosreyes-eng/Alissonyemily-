@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v389">
+<meta name="app-version" content="2026-12-10 v391">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v389';
+const APP_VERSION = '2026-12-10 v391';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23069,36 +23069,49 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
 })();
 </script>
 <style id="personajes-v388">
-.ch-wrap{position:absolute;left:0;top:0;width:64px;height:86px;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff);pointer-events:none;transform-origin:50% 100%}
+.ch-wrap{position:absolute;left:0;top:0;width:50px;height:67px;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff);pointer-events:none;transform-origin:50% 100%}
 .ch-wrap svg{width:100%;height:100%;overflow:visible;display:block}
 .ch-wrap.izq{transform:scaleX(-1)}
-body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fab{width:64px!important;height:86px!important;transform:none!important}
+body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fab{width:50px!important;height:67px!important;transform:none!important}
 body #pleno-fab,body #pleno-fab .pfab-burbuja,body #viernes-fab{filter:none!important}
-body #pleno-fab .pfab-monto{background:none!important;border:0!important;box-shadow:none!important;color:#fde047!important;-webkit-text-stroke:3px #0b1236;paint-order:stroke fill;text-shadow:0 0 6px rgba(0,0,0,.7)!important;padding:0!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;top:-24px!important}
-body #pleno-fab .pfab-burbuja{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;min-width:0!important;width:64px;height:86px;animation:none!important}
+body #pleno-fab .pfab-monto{background:none!important;border:0!important;box-shadow:none!important;color:#fde047!important;-webkit-text-stroke:3px #0b1236;paint-order:stroke fill;text-shadow:0 0 6px rgba(0,0,0,.7)!important;padding:0!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap!important;top:-18px!important}
+body #pleno-fab .pfab-burbuja{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;min-width:0!important;width:50px;height:67px;animation:none!important}
 body #pleno-fab .pfab-burbuja::before,body #pleno-fab .pfab-burbuja::after{display:none!important}
 body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),body #viernes-fab>.vf-svg{display:none!important}
-.chf .ch-body{animation:chResp 2.8s ease-in-out infinite}
-.chf .ch-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:chPar 4.6s infinite}
-.chf .ch-mS{animation:chMS 7s infinite}.chf .ch-mB{opacity:0;animation:chMB 7s infinite}.chf .ch-mT{opacity:0}
-.chf.hab .ch-mS,.chf.hab .ch-mB{animation:none;opacity:0}
-.chf.hab .ch-mT{opacity:1;transform-box:fill-box;transform-origin:50% 30%;animation:chHab .24s ease-in-out infinite alternate}
+.chf .ch-body{animation:chResp 2.6s ease-in-out infinite!important}
+.chf .ch-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:chPar 4.2s infinite!important}
+.chf .ch-mS{animation:chMS 6s infinite!important}.chf .ch-mB{opacity:0;animation:chMB 6s infinite!important}.chf .ch-mT{opacity:0}
+.chf.hab .ch-mS,.chf.hab .ch-mB{animation:none!important;opacity:0}
+.chf.hab .ch-mT{opacity:1;transform-box:fill-box;transform-origin:50% 30%;animation:chHab .22s ease-in-out infinite alternate!important}
 .chf .ch-legL,.chf .ch-legR,.chf .ch-armL,.chf .ch-armR{transform-box:view-box}
-.chf.anda .ch-legL{animation:chPi .55s ease-in-out infinite alternate}
-.chf.anda .ch-legR{animation:chPi .55s ease-in-out infinite alternate-reverse}
-.chf.anda .ch-armL{animation:chBr .55s ease-in-out infinite alternate-reverse}
-.chf.anda .ch-armR{animation:chBr .55s ease-in-out infinite alternate}
-.chf.anda .ch-body{animation:chRebote .275s ease-in-out infinite alternate}
-.chf:not(.anda) .ch-armR{animation:chSaluda 9s ease-in-out infinite}
-@keyframes chResp{50%{transform:translateY(-1.5px)}}
+.chf .ch-armL{animation:chIdL 2.4s ease-in-out infinite alternate!important}
+.chf .ch-armR{animation:chIdR 2.4s ease-in-out infinite alternate!important}
+.chf .ch-legL{animation:chPiIL 1.6s ease-in-out infinite alternate!important}
+.chf .ch-legR{animation:chPiIR 1.6s ease-in-out infinite alternate!important}
+.chf.anda .ch-legL{animation:chPiL .45s ease-in-out infinite alternate!important}
+.chf.anda .ch-legR{animation:chPiR .45s ease-in-out infinite alternate!important}
+.chf.anda .ch-armL{animation:chBr .45s ease-in-out infinite alternate-reverse!important}
+.chf.anda .ch-armR{animation:chBr .45s ease-in-out infinite alternate!important}
+.chf.anda .ch-body{animation:chRebote .225s ease-in-out infinite alternate!important}
+.chf.hab .ch-armL{animation:chGL .5s ease-in-out infinite alternate!important}
+.chf.hab .ch-armR{animation:chGR .42s ease-in-out infinite alternate!important}
+.chf.salu .ch-armR{animation:chSaluda 1.6s ease-in-out infinite!important}
+@keyframes chIdL{from{transform:rotate(-10deg)}to{transform:rotate(16deg)}}
+@keyframes chIdR{from{transform:rotate(16deg)}to{transform:rotate(-10deg)}}
+@keyframes chPiIL{from{transform:rotate(-2deg)}to{transform:rotate(8deg)}}
+@keyframes chPiIR{from{transform:rotate(2deg)}to{transform:rotate(-8deg)}}
+@keyframes chGL{from{transform:rotate(-8deg)}to{transform:rotate(-40deg)}}
+@keyframes chGR{from{transform:rotate(8deg)}to{transform:rotate(40deg)}}
+@keyframes chResp{50%{transform:translateY(-2.5px)}}
 @keyframes chPar{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 @keyframes chMS{0%,82%,100%{opacity:1}86%,96%{opacity:0}}
 @keyframes chMB{0%,82%,100%{opacity:0}86%,96%{opacity:1}}
 @keyframes chHab{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-@keyframes chPi{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
-@keyframes chBr{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes chPiL{from{transform:rotate(-10deg)}to{transform:rotate(30deg)}}
+@keyframes chPiR{from{transform:rotate(10deg)}to{transform:rotate(-30deg)}}
+@keyframes chBr{from{transform:rotate(-42deg)}to{transform:rotate(42deg)}}
 @keyframes chRebote{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-@keyframes chSaluda{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-150deg)}88%{transform:rotate(-120deg)}91%{transform:rotate(-150deg)}94%{transform:rotate(-120deg)}}
+@keyframes chSaluda{0%,100%{transform:rotate(-120deg)}50%{transform:rotate(-155deg)}}
 </style>
 <script id="personajes-v388">
 (function(){
@@ -23127,6 +23140,7 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
       if(Math.abs(dx)>1) o.w.classList.toggle('izq',dx<0);
       var h=(k==='viernes-fab')?f.classList.contains('v-habla'):!!document.querySelector('#pleno-fab .jface.jv-habla');
       o.w.classList.toggle('hab',h);
+      if(!mov&&!h&&(o.sal=(o.sal||0)+1)>=30){ o.sal=0; o.w.classList.add('salu'); setTimeout(function(){ o.w.classList.remove('salu'); },2000); }
     });
   }
   setTimeout(tic,1200); setInterval(tic,300);
