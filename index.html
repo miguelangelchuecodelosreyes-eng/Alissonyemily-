@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v396">
+<meta name="app-version" content="2026-12-10 v397">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v396';
+const APP_VERSION = '2026-12-10 v397';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23055,6 +23055,9 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
 #sem-hoy-hdr.on{display:flex}
 #sem-hoy-hdr span{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:4px 10px;font:800 12px Nunito,system-ui,sans-serif;color:#fff}
 #sem-hoy-hdr b{color:#fde68a;font-weight:900}
+#sem-hoy-hdr span.pago{background:#16a34a;border-color:#bbf7d0}
+#sem-hoy-hdr span.pago b{color:#fff}
+#sem-hoy-hdr .sem-res{flex-basis:100%;font:700 11px Nunito,system-ui,sans-serif;color:#fff;opacity:.92;background:none!important;border:0!important;padding:0 2px!important}
 </style>
 <script id="semanales-hoy-v387">
 (function(){
@@ -23068,9 +23071,14 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
       if(!box){ box=document.createElement('div'); box.id='sem-hoy-hdr'; var ht=f.closest('.header-top')||f.parentNode; ht.parentNode.insertBefore(box,ht.nextSibling); }
       var hoy=DIAS[new Date().getDay()], cs=[];
       try{ cs=getClientes()||[]; }catch(e){}
-      var L=cs.filter(function(c){ return c&&c.tipo==='semanal'&&!c.cancelado&&!c.volado&&!c.parado&&nrm(c.diaSemana)===hoy&&(c.saldo||0)>0; });
+      var hf=(typeof fechaHoy==='function')?fechaHoy():'';
+      var pagoHoy=function(c){ return (c.pagos||[]).filter(function(p){return p.fecha===hf;}).reduce(function(a,p){return a+(p.monto||0);},0); };
+      var L=cs.filter(function(c){ return c&&c.tipo==='semanal'&&!c.volado&&!c.parado&&nrm(c.diaSemana)===hoy&&((c.saldo||0)>0||pagoHoy(c)>0); });
       if(!L.length){ box.className=''; box.innerHTML=''; return; }
-      box.innerHTML=L.map(function(c){ var v=c.cuotaSugerida||0; return '<span>'+nom(c.nombre)+' <b>'+(typeof fmt==='function'?fmt(v):'$'+v)+'</b></span>'; }).join('');
+      var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; }, np=0, tp=0;
+      var h=L.map(function(c){ var p=pagoHoy(c); if(p>0){ np++; tp+=p; return '<span class="pago">✓ '+nom(c.nombre)+' <b>'+fm(p)+'</b></span>'; } var v=c.cuotaSugerida||0; return '<span>'+nom(c.nombre)+' <b>'+fm(v)+'</b></span>'; }).join('');
+      if(np>0) h+='<span class="sem-res">Pagaron hoy: '+np+' de '+L.length+' · '+fm(tp)+'</span>';
+      box.innerHTML=h;
       box.className='on';
     }catch(e){}
   }
