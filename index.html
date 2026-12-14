@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v392">
+<meta name="app-version" content="2026-12-10 v394">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1611,7 +1611,7 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
         <div id="prestamos-detalle" style="font-size:9px;color:#ff6600;font-weight:700;text-align:right;margin-top:1px"></div>
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="display:flex;align-items:center;gap:8px"><span style="font-size:22px;font-weight:900;color:#ef4444;line-height:1;white-space:nowrap">−</span><button type="button" onclick="negAgregar()" style="border:none;background:#fee2e2;color:#dc2626;font-weight:900;border-radius:8px;width:26px;height:26px;font-size:15px;line-height:1;cursor:pointer">+</button></span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="font-size:22px;font-weight:900;color:#ef4444;line-height:1;white-space:nowrap">−</span><button type="button" onclick="negAgregar()" style="border:none;background:#fee2e2;color:#dc2626;font-weight:900;border-radius:8px;width:26px;height:26px;font-size:15px;line-height:1;cursor:pointer">+</button><span style="font-size:12px;font-weight:700;color:#555;white-space:nowrap">Pagos a clientes</span></span>
         <input type="number" id="input-negativo" placeholder="0" inputmode="numeric"
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="_recalcDeb()" autocomplete="off">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v392';
+const APP_VERSION = '2026-12-10 v394';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -17878,7 +17878,17 @@ function registrarCuotaVolada(id){
 function restaurarVolado(id,_sc){
   var cs=getClientes(), c=cs.find(function(x){return x.id===id;}); if(!c) return;
   if(!_sc && !confirm('¿Devolver a '+c.nombre+' a clientes activos?\nVolverá a deber '+((typeof fmt==='function')?fmt(c.saldoPerdido||0):c.saldoPerdido))) return;
-  c.saldo=c.saldoPerdido||0; c.volado=false; delete c.fechaVolado; delete c.saldoPerdido;
+  c.saldo=c.saldoPerdido||0;
+  /* v393: si le entraron cuotas mientras estaba parado y la deuda no bajó, se descuentan al devolverlo */
+  try{
+    var _pg=c.pagos||[], _tot=_pg.reduce(function(a,x){return a+(x.monto||0);},0);
+    var _desde=c.fechaVolado||'', _since=_pg.filter(function(x){return _desde && String(x.fecha)>=_desde;}).reduce(function(a,x){return a+(x.monto||0);},0);
+    if(_since>0 && c.prestamo>0 && c.saldo>0 && c.saldo===Math.max(0,(c.prestamo||0)-(_tot-_since))){
+      c.saldo=Math.max(0,c.saldo-_since);
+      try{ showToast('✅ Le descontamos '+fmt(_since)+' de las cuotas que entraron estando parado'); }catch(e){}
+    }
+  }catch(e){}
+  c.volado=false; delete c.fechaVolado; delete c.saldoPerdido;
   try{
     if(c.volIdx!=null || c.volNext || c.volPrev){
       const arr=cs.filter(x=>x!==c);
@@ -23146,6 +23156,35 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
     });
   }
   setTimeout(tic,1200); setInterval(tic,300);
+})();
+</script>
+<style id="cuentas-tabs-v394">
+#cu-tabs{display:flex;gap:0;margin:10px 12px 6px;background:rgba(255,255,255,.14);border-radius:16px;padding:4px;position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
+#cu-tabs button{flex:1;border:0;background:transparent;color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:10px 2px;border-radius:12px;cursor:pointer;white-space:nowrap}
+#cu-tabs button.on{background:#7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.5)}
+#pantalla-cuentas[data-cutab="e"] #cu-grid,#pantalla-cuentas[data-cutab="s"] #cu-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid>div:nth-child(2){display:none!important}
+#pantalla-cuentas[data-cutab="s"] #cu-grid>div:nth-child(1){display:none!important}
+#pantalla-cuentas[data-cutab="e"] .resultado-final,#pantalla-cuentas[data-cutab="s"] .resultado-final{display:none!important}
+#pantalla-cuentas[data-cutab="r"] #cu-grid{display:none!important}
+</style>
+<script id="cuentas-tabs-v394">
+(function(){
+  var T=[['e','📥 Entradas'],['s','📤 Salidas'],['r','🧮 Resultado']];
+  function set(t){
+    var p=document.getElementById('pantalla-cuentas'); if(!p) return;
+    p.setAttribute('data-cutab',t);
+    var b=document.querySelectorAll('#cu-tabs button'); for(var i=0;i<b.length;i++) b[i].classList.toggle('on',b[i].getAttribute('data-t')===t);
+  }
+  window.cuTab=set;
+  function init(){
+    var p=document.getElementById('pantalla-cuentas'); if(!p||document.getElementById('cu-tabs')) return;
+    var d=document.createElement('div'); d.id='cu-tabs';
+    d.innerHTML=T.map(function(x){return '<button type="button" data-t="'+x[0]+'" onclick="cuTab(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');
+    p.insertBefore(d,p.firstChild);
+    set('e');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body>
