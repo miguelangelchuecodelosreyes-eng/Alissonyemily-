@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v398">
+<meta name="app-version" content="2026-12-10 v399">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v398';
+const APP_VERSION = '2026-12-10 v399';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23170,7 +23170,7 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
 #cu-tabs{display:flex;gap:0;margin:10px 12px 6px;background:#2a2160;border-radius:16px;padding:4px;position:sticky;top:0;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 #cu-tabs button{flex:1;border:0;background:transparent;color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;padding:10px 2px;border-radius:12px;cursor:pointer;white-space:nowrap}
 #cu-tabs button.on{background:#7c3aed;box-shadow:0 2px 8px rgba(124,58,237,.5)}
-#pantalla-cuentas[data-cutab="e"] #cu-grid,#pantalla-cuentas[data-cutab="s"] #cu-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#pantalla-cuentas:not(.cu-cerrado)[data-cutab="e"] #cu-grid,#pantalla-cuentas:not(.cu-cerrado)[data-cutab="s"] #cu-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 #pantalla-cuentas[data-cutab="e"] #cu-grid>div:nth-child(2){display:none!important}
 #pantalla-cuentas[data-cutab="s"] #cu-grid>div:nth-child(1){display:none!important}
 #pantalla-cuentas[data-cutab="e"] .resultado-final,#pantalla-cuentas[data-cutab="s"] .resultado-final{display:none!important}
@@ -23178,6 +23178,14 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
 #pantalla-cuentas:not([data-cutab="r"]) .botones,#pantalla-cuentas:not([data-cutab="r"]) .botones-compartir,#pantalla-cuentas:not([data-cutab="r"]) .historial-seccion{display:none!important}
 #pantalla-cuentas:not([data-cutab="s"]) #cuentas-negativos{display:none!important}
 #pantalla-cuentas #cuentas-negativos{margin:10px 12px 0;border:1px solid rgba(248,113,113,.35)!important;border-radius:16px;background:rgba(255,255,255,.06)}
+/* v399 Entradas y Salidas más grandes */
+#pantalla-cuentas[data-cutab="e"] #cu-grid>div>div:first-child,#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div:first-child{font-size:16px!important;padding:14px 16px!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid>div>div:not(:first-child),#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div:not(:first-child){padding-top:20px!important;padding-bottom:20px!important;padding-left:16px!important;padding-right:16px!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid span,#pantalla-cuentas[data-cutab="s"] #cu-grid span{font-size:20px!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid small,#pantalla-cuentas[data-cutab="s"] #cu-grid small{font-size:12px!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid input,#pantalla-cuentas[data-cutab="s"] #cu-grid input{font-size:26px!important}
+#pantalla-cuentas[data-cutab="e"] #vista-fecha{font-size:17px!important}
+#pantalla-cuentas[data-cutab="e"] #total-entradas,#pantalla-cuentas[data-cutab="s"] #cu-grid span[id*="total"],#pantalla-cuentas[data-cutab="s"] #vista-prestamos{font-size:30px!important}
 /* v396 Resultado compacto */
 #pantalla-cuentas .resultado-body{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px!important;padding:12px!important}
 #pantalla-cuentas .resultado-body>*{grid-column:1/-1}
