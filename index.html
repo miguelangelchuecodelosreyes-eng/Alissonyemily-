@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v401">
+<meta name="app-version" content="2026-12-10 v402">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -2587,7 +2587,15 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       <label class="modal-label">💰 Nuevo valor del préstamo</label>
       <input type="number" class="modal-input" id="ren-prestamo" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
-    <div class="prestamo-resumen" id="renovar-resumen" style="display:none">
+    <div class="modal-campo" style="margin-top:14px">
+      <label class="modal-label">📋 Papelería (descuento al cliente)</label>
+      <input type="number" class="modal-input" id="ren-papeleria" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
+    </div>
+    <div class="modal-campo">
+      <label class="modal-label">💵 Cuota cobrada hoy (descuento)</label>
+      <input type="number" class="modal-input" id="ren-cuota-hoy" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
+    </div>
+    <div class="prestamo-resumen" id="renovar-resumen" style="display:none;margin-bottom:14px">
       <!-- Lo que tú debes entregar al cliente físicamente -->
       <div style="margin-bottom:10px;border-radius:12px;padding:14px 16px;text-align:center" id="rr-diferencia-box">
         <div id="rr-diferencia-label" style="font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px"></div>
@@ -2603,14 +2611,6 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       <div class="prestamo-res-divider"></div>
       <div class="prestamo-res-row"><span style="color:#888">Saldo del cliente</span><span id="rr-saldo-ant" style="color:#00cc55;font-weight:900">$0</span></div>
       </div>
-    </div>
-    <div class="modal-campo" style="margin-top:14px">
-      <label class="modal-label">📋 Papelería (descuento al cliente)</label>
-      <input type="number" class="modal-input" id="ren-papeleria" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
-    </div>
-    <div class="modal-campo">
-      <label class="modal-label">💵 Cuota cobrada hoy (descuento)</label>
-      <input type="number" class="modal-input" id="ren-cuota-hoy" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
     <div class="modal-campo">
       <label class="modal-label">💸 Entregado al cliente (opcional)</label>
@@ -6300,7 +6300,7 @@ function verAbonosCliente(id){
             <div style="font-size:17px;font-weight:900;color:#00cc55">+${fmt(p.monto)}</div>
             ${(p.fecha||'').slice(0,10) === fechaHoy()
               ? `<button onclick="borrarPagoCliente('${id}','${p.fecha}',${p.monto})" title="Borrar esta cuota" style="background:#ffe8e8;border:1.5px solid #ff8888;color:#ff1111;border-radius:10px;padding:5px 9px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer">🗑️</button>`
-              : `<button disabled title="Solo puedes borrar cuotas de hoy" style="background:#f0f0f0;border:1.5px solid #ccc;color:#bbb;border-radius:10px;padding:5px 9px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:not-allowed;opacity:0.5">🔒</button>`
+              : ''
             }
           </div>
         </div>`).join('') : '<div style="text-align:center;padding:20px;color:#bbb;font-size:14px;font-weight:700">📭 Sin abonos aún</div>'}
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v401';
+const APP_VERSION = '2026-12-10 v402';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
