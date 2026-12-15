@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v397">
+<meta name="app-version" content="2026-12-10 v398">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v397';
+const APP_VERSION = '2026-12-10 v398';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23220,6 +23220,9 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+<style id="header-solo-clientes-v398">
+body:not([data-pant="clientes"]) .header{display:none!important}
+</style>
 </body>
 
 </html>
