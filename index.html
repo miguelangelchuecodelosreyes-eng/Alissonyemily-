@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v413">
+<meta name="app-version" content="2026-12-10 v414">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6478,7 +6478,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v413';
+const APP_VERSION = '2026-12-10 v414';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18091,7 +18091,7 @@ function decorarCompacta(){
     row.setAttribute('onclick',"abrirCardCompacta('"+id+"')");
     var foto=(c.tieneFotoCliente||c.tieneFotoCasa||c.tieneFotoOtra)?'<div class="foto-av cc-foto" data-fid="'+id+'" data-ftipo="'+(c.tieneFotoCliente?'cliente':(c.tieneFotoCasa?'casa':'otra'))+'" onclick="event.stopPropagation();verFotosCliente(\''+id+'\')">'+(c.tieneFotoCliente?'👤':'🏠')+'</div>':'<div class="cc-foto-ph"></div>';
     var _pre=(c.prestamo>0)?'<span class="cc-prest" style="font-weight:900;color:#7c3aed;flex:none;white-space:nowrap">&nbsp;· '+fmt(c.capital>0&&c.capital!==c.prestamo?c.capital:c.prestamo)+(c.capital>0&&c.capital!==c.prestamo?' → '+fmt(c.prestamo):'')+'</span>':'';
-    var _flow=_ccUlt(c,hoy)+(pagoHoy>0?'<span class="cc-flecha">→</span><span class="cc-hoy">HOY '+fmt(pagoHoy)+'</span>':'');
+    var _flow=_ccUlt(c,hoy)+(pagoHoy>0?'<span class="cc-flecha">→</span><span class="cc-hoy">'+fmt(pagoHoy)+'</span>':'');
     row.innerHTML='<div class="cc-r1"><div class="cc-num '+((c.tipo||'diario')==='semanal'?'t-s':'t-d')+'">'+(i+1)+'</div>'+foto+'<div class="cc-mid"><div class="cc-nom"><span class="nm" data-full="'+String(c.nombre||'').replace(/"/g,'&quot;')+'">'+(c.nombre||'')+'</span></div><div class="cc-sub"><span class="cc-ta">'+tipo+' · '+atrTxt+'</span>'+_pre+'</div></div>'
       +'<div class="cc-right">'+((c.fechaRenovacion&&c.fechaRenovacion===getFechaActiva())?'<div class="cc-rf">RF</div>':'')+'<div class="cc-sal"><span>SALDO</span><b>'+fmt(c.saldo)+'</b></div></div></div>'
       +'<div class="cc-r2"><div class="cc-flow">'+_flow+'</div>'
