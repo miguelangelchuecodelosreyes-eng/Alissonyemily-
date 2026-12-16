@@ -21,6 +21,7 @@
 (function(){
   var errs=[], hecho=false;
   function limpia(){
+    if(navigator.onLine===false){ location.reload(); return; }
     try{ if(window.caches) caches.keys().then(function(k){k.forEach(function(n){caches.delete(n);});}); }catch(e){}
     try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister();});}); }catch(e){}
     setTimeout(function(){ if(/^https?:$/.test(location.protocol)) location.href=location.pathname+'?r='+Date.now(); else location.reload(); },700);
@@ -50,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v404">
+<meta name="app-version" content="2026-12-10 v406">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -2581,18 +2582,22 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
 <!-- MODAL RENOVAR -->
 <div class="modal-overlay" id="modal-renovar-overlay" onclick="cerrarModalSi(event,'modal-renovar-overlay')">
   <div class="modal">
-    <div class="modal-titulo">🔄 Renovar Préstamo</div>
+    <div class="modal-titulo">Renovar préstamo</div>
     <div class="renovar-info" id="renovar-info"></div>
     <div class="modal-campo">
-      <label class="modal-label">💰 Nuevo valor del préstamo</label>
+      <label class="modal-label">Nuevo préstamo</label>
       <input type="number" class="modal-input" id="ren-prestamo" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
-    <div class="modal-campo" style="margin-top:14px">
-      <label class="modal-label">📋 Papelería (descuento al cliente)</label>
+    <div class="modal-campo" id="ren-saldo-tile">
+      <label class="modal-label">Saldo anterior</label>
+      <div id="ren-saldo-val" class="ren-saldo-v">$0</div>
+    </div>
+    <div class="modal-campo">
+      <label class="modal-label">Papelería</label>
       <input type="number" class="modal-input" id="ren-papeleria" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
     <div class="modal-campo">
-      <label class="modal-label">💵 Cuota cobrada hoy (descuento)</label>
+      <label class="modal-label">Cuota de renovación</label>
       <input type="number" class="modal-input" id="ren-cuota-hoy" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
     <div class="prestamo-resumen" id="renovar-resumen" style="display:none;margin-bottom:14px">
@@ -2607,25 +2612,25 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       <div class="prestamo-res-row"><span>Préstamo (capital)</span><span id="rr-capital" style="color:#cc00aa">$0</span></div>
       <div class="prestamo-res-row"><span>Interés 20%</span><span id="rr-interes" style="color:#e07b00">$0</span></div>
       <div class="prestamo-res-divider"></div>
-      <div class="prestamo-res-row total"><span style="font-weight:900;color:#111">💵 Total a cobrar</span><span id="rr-total">$0</span></div>
+      <div class="prestamo-res-row total"><span style="font-weight:900;color:#111">Total a cobrar</span><span id="rr-total">$0</span></div>
       <div class="prestamo-res-divider"></div>
       <div class="prestamo-res-row"><span style="color:#888">Saldo del cliente</span><span id="rr-saldo-ant" style="color:#00cc55;font-weight:900">$0</span></div>
       </div>
     </div>
     <div class="modal-campo">
-      <label class="modal-label">💸 Entregado al cliente (opcional)</label>
+      <label class="modal-label">Entregado al cliente (opcional)</label>
       <input type="number" class="modal-input" id="ren-entregado" placeholder="Dejar en blanco si entregó todo" oninput="actualizarResumenRenovar()" autocomplete="off">
       <div id="ren-entregado-info" style="display:none;margin-top:8px;background:#fff3e0;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:800;color:#c05e00;text-align:center"></div>
     </div>
     <div class="modal-campo">
-      <label class="modal-label">📅 Tipo de pago</label>
+      <label class="modal-label">Tipo de pago</label>
       <select class="modal-select" id="ren-tipo" onchange="toggleDiaSemana('ren-dia-semana-row',this.value)">
-        <option value="semanal">📅 Semanal</option>
-        <option value="diario">☀️ Diario</option>
+        <option value="semanal">Semanal</option>
+        <option value="diario">Diario</option>
       </select>
     </div>
     <div class="modal-campo" id="ren-dia-semana-row">
-      <label class="modal-label">📆 Día de cobro semanal</label>
+      <label class="modal-label">Día de cobro semanal</label>
       <select class="modal-select" id="ren-dia-semana">
         <option value="">-- Sin especificar --</option>
         <option value="lunes">Lunes</option>
@@ -2638,12 +2643,12 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       </select>
     </div>
     <div class="modal-campo">
-      <label class="modal-label">💳 Nueva cuota sugerida (opcional)</label>
+      <label class="modal-label">Nueva cuota (opcional)</label>
       <input type="number" class="modal-input" id="ren-cuota" placeholder="0" oninput="actualizarResumenRenovar()" autocomplete="off">
     </div>
     <input type="hidden" id="ren-id">
     <div class="modal-btns">
-      <button class="modal-btn-ok" onclick="confirmarRenovar()">🔄 Renovar</button>
+      <button class="modal-btn-ok" onclick="confirmarRenovar()">Renovar</button>
       <button class="modal-btn-cancel" onclick="cerrarModal('modal-renovar-overlay')">Cancelar</button>
     </div>
   </div>
@@ -4192,33 +4197,27 @@ function actualizarResumenRenovar(){
     const monto = document.getElementById('rr-diferencia-monto');
 
     // Línea explicativa detallada
-    let subParts = [`Capital ${fmt(p.capital)} − Saldo ${fmt(saldoAnt)}`];
-    if(cuotaHoy>0)  subParts.push(`Cuota ${fmt(cuotaHoy)}`);
-    if(papeleria>0) subParts.push(`Pap. ${fmt(papeleria)}`);
+    let subParts = [`${fmt(p.capital)} − ${fmt(saldoAnt)}`];
+    if(papeleria>0) subParts.push(fmt(papeleria));
+    if(cuotaHoy>0)  subParts.push(fmt(cuotaHoy));
     const subTexto = subParts.join(' − ') + ` = ${fmt(Math.abs(aEntregar))}`;
 
     if(aEntregar > 0){
-      box.style.background='#e8f4ff';
-      box.style.border='2px solid #ff00cc';
-      lbl.style.color='#ff00cc';
-      lbl.textContent='💸 Tú le entregas al cliente';
-      monto.style.color='#ff00cc';
+      box.style.background='#f4f4f5';box.style.border='2px solid #111';lbl.style.color='#111';
+      lbl.textContent='Tú le entregas al cliente';
+      monto.style.color='#111';
       monto.textContent=fmt(aEntregar);
       document.getElementById('rr-diferencia-sub').textContent=subTexto;
     } else if(aEntregar < 0){
-      box.style.background='#fff3e0';
-      box.style.border='2px solid #e07b00';
-      lbl.style.color='#e07b00';
-      lbl.textContent='⬆️ Cliente te entrega';
-      monto.style.color='#e07b00';
+      box.style.background='#f4f4f5';box.style.border='2px solid #111';lbl.style.color='#111';
+      lbl.textContent='Cliente te entrega';
+      monto.style.color='#111';
       monto.textContent=fmt(Math.abs(aEntregar));
       document.getElementById('rr-diferencia-sub').textContent=subTexto;
     } else {
-      box.style.background='#e0fff0';
-      box.style.border='2px solid #00e65c';
-      lbl.style.color='#00cc55';
-      lbl.textContent='✅ Cuadra exacto';
-      monto.style.color='#00cc55';
+      box.style.background='#f4f4f5';box.style.border='2px solid #111';lbl.style.color='#111';
+      lbl.textContent='Cuadra exacto';
+      monto.style.color='#111';
       monto.textContent='$0';
       document.getElementById('rr-diferencia-sub').textContent='El saldo cubre exactamente el capital';
     }
@@ -4230,13 +4229,13 @@ function actualizarResumenRenovar(){
       const noEntregado = aEntregar - entregadoVal;
       if(noEntregado > 0){
         infoEl.style.display='block';
-        infoEl.innerHTML=`✂️ Le retuviste <strong style="font-size:16px;color:#c05e00">${fmt(noEntregado)}</strong> al cliente<br><span style="font-size:11px;font-weight:700;color:#999">(${fmt(aEntregar)} − ${fmt(entregadoVal)} = ${fmt(noEntregado)} se verá en préstamos)</span>`;
+        infoEl.innerHTML=`Le retuviste <strong style="font-size:16px;color:#c05e00">${fmt(noEntregado)}</strong> al cliente<br><span style="font-size:11px;font-weight:700;color:#999">(${fmt(aEntregar)} − ${fmt(entregadoVal)} = ${fmt(noEntregado)} se verá en préstamos)</span>`;
       } else if(noEntregado < 0){
         infoEl.style.display='block';
-        infoEl.innerHTML=`⚠️ Entregaste <strong style="font-size:16px;color:#c05e00">${fmt(Math.abs(noEntregado))}</strong> de más al cliente`;
+        infoEl.innerHTML=`Entregaste <strong style="font-size:16px;color:#c05e00">${fmt(Math.abs(noEntregado))}</strong> de más al cliente`;
       } else {
         infoEl.style.display='block';
-        infoEl.innerHTML=`✅ Entregaste exactamente lo calculado`;
+        infoEl.innerHTML=`Entregaste exactamente lo calculado`;
         infoEl.style.background='#e0fff0';
         infoEl.style.borderColor='#00e65c';
         infoEl.style.color='#00a843';
@@ -4521,15 +4520,17 @@ function abrirRenovar(id){
   document.getElementById('ren-dia-semana').value=c.diaSemana||'';
   toggleDiaSemana('ren-dia-semana-row', c.tipo||'semanal');
   document.getElementById('renovar-resumen').style.display='none';
+  document.getElementById('ren-saldo-val').textContent=fmt(c.saldo);
   const totalCancelado=(c.historialRenovaciones||[]).reduce((s,r)=>s+r.totalCancelado,0)+(c.prestamo-c.saldo);
   document.getElementById('renovar-info').innerHTML=`
-    <div class="renovar-info-titulo">📋 Estado actual</div>
+    <div class="renovar-info-titulo">Estado actual</div>
     <div class="renovar-info-row"><span>Cliente</span><span>${c.nombre}</span></div>
-    <div class="renovar-info-row"><span>Préstamo actual</span><span>${fmt(c.prestamo)}</span></div>
-    <div class="renovar-info-row"><span>Saldo pendiente</span><span style="color:${c.saldo>0?'#ff1111':'#00e65c'}">${fmt(c.saldo)}</span></div>
-    <div class="renovar-info-row"><span>Ya cancelado este ciclo</span><span style="color:#00cc55">${fmt(c.prestamo-c.saldo)}</span></div>
+    <div class="renovar-info-row"><span>Préstamo actual (capital)</span><span>${fmt(c.capital||c.prestamo)}</span></div>
+    <div class="renovar-info-row"><span>Con intereses</span><span>${fmt(c.prestamo)}</span></div>
+    <div class="renovar-info-row"><span>Saldo pendiente</span><span>${fmt(c.saldo)}</span></div>
+    <div class="renovar-info-row"><span>Ya cancelado este ciclo</span><span>${fmt(c.prestamo-c.saldo)}</span></div>
     <div class="renovar-info-row"><span>Renovaciones anteriores</span><span>${c.renovaciones||0}</span></div>
-    <div class="renovar-info-row"><span>💰 Total cancelado histórico</span><span style="color:#00cc55;font-size:16px">${fmt(totalCancelado)}</span></div>`;
+    <div class="renovar-info-row"><span>Total cancelado histórico</span><span style="font-size:16px">${fmt(totalCancelado)}</span></div>`;
   cerrarModal('modal-cliente-overlay');
   document.getElementById('modal-renovar-overlay').classList.add('visible');
 }
@@ -6477,7 +6478,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v404';
+const APP_VERSION = '2026-12-10 v406';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -6501,12 +6502,15 @@ function mostrarVersionApp(){
 
 function _borrarTodoCacheSW(){
   // Borra cachés y desregistra el service worker (el SW se vuelve a registrar al recargar). NO toca localStorage.
+  // v406: sin internet NO se borra nada (si no, la app ya no abriría sin conexión)
+  if(navigator.onLine===false) return;
   try { if('caches' in window){ caches.keys().then(names => names.forEach(n => caches.delete(n))); } } catch(e){}
   try { if('serviceWorker' in navigator){ navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())); } } catch(e){}
   try { sessionStorage.clear(); } catch(e){}
 }
 
 function forzarActualizacion(){
+  if(navigator.onLine===false){ showToast('📡 Sin internet: no se puede actualizar ahora'); return; }
   showToast('🔄 Actualizando...');
   _borrarTodoCacheSW();
   localStorage.setItem('app_actualizada_flag', APP_VERSION + ' (manual)');
@@ -23294,26 +23298,36 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
 body:not([data-pant="clientes"]) .header{display:none!important}
 </style>
 <style id="renovar-cuadros-v404">
-#modal-renovar-overlay .modal{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px!important;background:#f5f3ff!important;align-content:start}
+#modal-renovar-overlay .modal{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px!important;background:#fff!important;align-content:start}
 #modal-renovar-overlay .modal>*{grid-column:1/-1;margin:0!important}
-#modal-renovar-overlay .modal>#ren-dia-semana-row{order:7}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-tipo){grid-column:auto;order:5}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota){grid-column:auto;order:6}
-#modal-renovar-overlay .modal>.modal-btns{order:9}
-#modal-renovar-overlay .modal>.modal-campo{border-radius:22px;padding:13px 14px!important;color:#1e1b4b}
-#modal-renovar-overlay .modal>.modal-campo .modal-label{color:inherit!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:800!important;margin:0 0 4px!important}
-#modal-renovar-overlay .modal>.modal-campo .modal-input,#modal-renovar-overlay .modal>.modal-campo .modal-select{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;font-size:30px!important;font-weight:900!important;padding:0!important;height:auto!important;min-height:0!important}
+#modal-renovar-overlay .modal>.modal-titulo{order:1;color:#111!important;font-size:22px!important;font-weight:900!important}
+#modal-renovar-overlay .modal>.renovar-info{order:2}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-prestamo){order:3;grid-column:auto}
+#modal-renovar-overlay .modal>#ren-saldo-tile{order:4;grid-column:auto}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-papeleria){order:5;grid-column:auto}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota-hoy){order:6;grid-column:auto}
+#modal-renovar-overlay .modal>#renovar-resumen{order:7}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-entregado){order:8}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-tipo){order:9;grid-column:auto}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota){order:10;grid-column:auto}
+#modal-renovar-overlay .modal>#ren-dia-semana-row{order:11}
+#modal-renovar-overlay .modal>.modal-btns{order:12}
+#modal-renovar-overlay .modal>.modal-campo{background:#fff!important;border:1.5px solid #e4e4e7!important;border-radius:16px;padding:12px 14px!important;color:#111}
+#modal-renovar-overlay .modal>.modal-campo .modal-label{color:#6b7280!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:800!important;margin:0 0 4px!important}
+#modal-renovar-overlay .modal>.modal-campo .modal-input,#modal-renovar-overlay .modal>.modal-campo .modal-select,#modal-renovar-overlay .ren-saldo-v{background:transparent!important;border:0!important;box-shadow:none!important;color:#111!important;font-size:28px!important;font-weight:900!important;padding:0!important;height:auto!important;min-height:0!important;line-height:1.2}
 #modal-renovar-overlay .modal>.modal-campo .modal-select{font-size:20px!important}
-#modal-renovar-overlay .modal>.modal-campo .modal-input::placeholder{color:inherit;opacity:.45;font-size:15px;font-weight:700}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-prestamo){background:#ddd6fe;color:#4c1d95}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-papeleria){grid-column:auto;background:#fed7aa;color:#9a3412}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota-hoy){grid-column:auto;background:#99f6e4;color:#115e59}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-entregado){background:#fbcfe8;color:#9d174d}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-tipo){background:#bfdbfe;color:#1e3a8a}
-#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota){background:#e9d5ff;color:#6b21a8}
-#modal-renovar-overlay .modal>#ren-dia-semana-row{background:#bfdbfe;color:#1e3a8a}
-#modal-renovar-overlay .modal>.prestamo-resumen{background:#bbf7d0!important;border-radius:22px!important;padding:12px!important;border:0!important}
-#modal-renovar-overlay .modal>.renovar-info{border-radius:20px}
+#modal-renovar-overlay .modal>.modal-campo .modal-input::placeholder{color:#9ca3af;font-size:15px;font-weight:700}
+#modal-renovar-overlay .modal>.prestamo-resumen{background:transparent!important;border:0!important;padding:0!important}
+#modal-renovar-overlay #rr-detalle span,#modal-renovar-overlay #rr-detalle span[style]{color:#111!important}
+#modal-renovar-overlay #rr-toggle{background:#f4f4f5!important;color:#374151!important}
+#modal-renovar-overlay #ren-entregado-info{background:#fff!important;border:1.5px dashed #9ca3af!important;color:#111!important}
+#modal-renovar-overlay #ren-entregado-info *{color:#111!important}
+#modal-renovar-overlay .modal>.renovar-info{background:#fff!important;border:1.5px solid #e4e4e7!important;border-radius:16px;box-shadow:none!important}
+#modal-renovar-overlay .renovar-info-titulo{color:#111!important}
+#modal-renovar-overlay .renovar-info-row span{color:#111!important}
+#modal-renovar-overlay .renovar-info-row span:first-child{color:#6b7280!important}
+#modal-renovar-overlay .modal-btn-ok{background:#111!important;color:#fff!important;box-shadow:none!important}
+#modal-renovar-overlay .modal-btn-cancel{background:#fff!important;color:#374151!important;border:1.5px solid #d4d4d8!important}
 /* v404 Préstamos: botón Detalles y lista */
 #pr-det-btn{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.28);color:#fff;border:0;border-radius:14px;padding:8px 14px;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer}
 #pr-det-lista{display:none;background:rgba(0,0,0,.22);border-radius:16px;padding:4px 12px;margin-top:8px}
