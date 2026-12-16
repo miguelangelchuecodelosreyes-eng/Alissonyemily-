@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v407">
+<meta name="app-version" content="2026-12-10 v408">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6478,7 +6478,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v407';
+const APP_VERSION = '2026-12-10 v408';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23365,9 +23365,12 @@ body:not([data-pant="clientes"]) .header{display:none!important}
 })();
 </script>
 <style id="v407-neutro">
-.cc-cobro{align-items:flex-end!important}
-.cc-pcol{display:flex;flex-direction:column;gap:4px;align-items:stretch}
-.cc-ren{border:0;border-radius:9px;background:#111;color:#fff;font:900 11px 'Nunito',sans-serif;padding:4px 6px;cursor:pointer;white-space:nowrap}
+.cc-cobro{align-items:center!important;gap:4px!important}
+.cc-cobro .cc-inp{width:50px!important;font-size:14px!important}
+.cc-pcol{display:flex;flex-direction:column;gap:3px;align-items:stretch;width:50px}
+.cc-pcol button{min-height:0!important;height:auto!important;width:100%!important;box-sizing:border-box;margin:0!important}
+.cc-ren{border:0;border-radius:8px;background:#111;color:#fff;font:900 10px/1 'Nunito',sans-serif!important;padding:5px 0!important;cursor:pointer;white-space:nowrap}
+.cc-pcol .cc-pay{padding:5px 0!important;font-size:14px!important;line-height:1.1;border-radius:9px}
 #cu-tabs{background:#1f2937!important}
 #cu-tabs button.on{background:#fff!important;color:#111!important;box-shadow:none!important}
 #pantalla-cuentas[data-cutab] #cu-grid>div:nth-child(n)>div:nth-child(n+2){background:#1f2937!important;border:1.5px solid #374151!important;box-shadow:none!important}
