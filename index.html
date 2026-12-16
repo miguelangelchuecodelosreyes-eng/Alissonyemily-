@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v411">
+<meta name="app-version" content="2026-12-10 v412">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6478,7 +6478,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v411';
+const APP_VERSION = '2026-12-10 v412';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23394,13 +23394,16 @@ body:not([data-pant="clientes"]) .header{display:none!important}
 .cc-r1 .cc-sub{white-space:normal!important;font-size:11px!important;line-height:1.25}
 .cc-r1 .cc-mid{text-align:left!important;flex:1;min-width:0}
 .cc-r1 .cc-nom,.cc-r1 .cc-sub{text-align:left!important}
-.cc-r1 .cc-right .cc-sal{padding-right:0!important}
+.cc-r1 .cc-right{min-width:78px;align-items:flex-end!important}
+.cc-r1 .cc-right .cc-sal{padding-right:0!important;text-align:right!important}
 .cc-r1 .cc-rf{position:static!important;width:auto!important;padding:2px 6px!important;margin-bottom:2px}
 .cc-r1 .cc-sal b{font-size:19px!important;line-height:1.05}
 .cc-r2{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.cc-flow{display:flex;align-items:center;gap:5px;flex:1;min-width:0;flex-wrap:wrap}
+.cc-flow{display:flex;align-items:center;gap:4px;flex:1;min-width:0;flex-wrap:nowrap!important;overflow:hidden}
+.cc-flow .cc-ult{font-size:11px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.cc-flecha{flex:none;font-size:11px}
 .cc-flecha{color:#94a3b8;font-weight:900}
-.cc-flow .cc-hoy{margin:0!important;padding:1px 9px!important;white-space:nowrap}
+.cc-flow .cc-hoy{margin:0!important;padding:1px 7px!important;white-space:nowrap;font-size:11px!important;flex:none}
 .cc-r2 .cc-cobro{display:flex;align-items:center;gap:5px;flex:none}
 .cc-r2 .cc-inp{width:50px!important;font-size:14px!important}
 .cc-r2 .cc-pay{min-height:0!important;height:28px!important;width:44px!important;padding:0!important;font-size:14px!important;border-radius:10px}
