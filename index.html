@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v406">
+<meta name="app-version" content="2026-12-10 v407">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -1566,30 +1566,30 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
     <div style="background:white;border-radius:14px;overflow:hidden;border:1.5px solid #c7d7fd">
       <div style="background:linear-gradient(135deg,#ff00cc,#00ccff);padding:5px 10px;font-size:11px;font-weight:900;color:white;letter-spacing:1px">📅 ENTRADAS</div>
       <div style="padding:5px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11px;font-weight:700;color:#888">📅 Fecha</span>
+        <span style="font-size:11px;font-weight:700;color:#888">Fecha</span>
         <span style="font-size:11px;font-weight:800;color:#cc00aa" id="vista-fecha">—</span>
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">💵 Base.c</span>
+        <span style="font-size:12px;font-weight:800;color:#166534;white-space:nowrap">Base.c</span>
         <input type="number" id="input-base" placeholder="0" inputmode="numeric"
           style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:800;color:#6d28d9;white-space:nowrap">🤝 Base.p</span>
+        <span style="font-size:12px;font-weight:800;color:#6d28d9;white-space:nowrap">Base.p</span>
         <input type="number" id="input-basep" placeholder="0" inputmode="numeric"
           style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap;flex:none">⚖️ Descuadre</span>
+        <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap;flex:none">Descuadre</span>
         <input type="number" id="input-dscd" placeholder="0" inputmode="numeric"
           style="width:auto;flex:1 1 0;min-width:0;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;background:#e0fff0">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:12px;font-weight:700;color:#00cc55">📦 General</span>
+          <span style="font-size:12px;font-weight:700;color:#00cc55">General</span>
           <span style="font-size:14px;font-weight:800;color:#111" id="vista-general">$0</span>
         </div>
         <div id="general-detalle" style="font-size:9px;font-weight:700;text-align:right;margin-top:1px"></div>
@@ -1606,7 +1606,7 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       <div style="background:#ff1111;padding:5px 10px;font-size:11px;font-weight:900;color:white;letter-spacing:1px">📤 SALIDAS</div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;background:#fff8f0">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:12px;font-weight:700;color:#ff6600">📤 Préstamos</span>
+          <span style="font-size:12px;font-weight:700;color:#ff6600">Préstamos</span>
           <span style="font-size:14px;font-weight:800;color:#111" id="vista-prestamos">$0</span>
         </div>
         <div id="prestamos-detalle" style="font-size:9px;color:#ff6600;font-weight:700;text-align:right;margin-top:1px"></div>
@@ -1618,13 +1618,13 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
           oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:700;color:#555">💳 Neki</span>
+        <span style="font-size:12px;font-weight:700;color:#555">Neki</span>
         <input type="number" id="input-neki" placeholder="0" inputmode="numeric"
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#111;text-align:right;background:transparent"
           oninput="_recalcDeb()" autocomplete="off">
       </div>
       <div style="padding:4px 8px;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;font-weight:700;color:#555">💸 Gasto</span>
+        <span style="font-size:12px;font-weight:700;color:#555">Gasto</span>
         <input type="number" id="input-gasto" placeholder="0" inputmode="numeric" readonly
           style="width:90px;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;color:#ff4444;text-align:right;background:transparent;cursor:default"
           oninput="_recalcDeb()" autocomplete="off">
@@ -1636,7 +1636,7 @@ body:not(.nv-on) #pantalla-gastos button[onclick*="_gastosNavSemana"],body:not(.
       </div>
       <div style="border-bottom:1px solid #f0f0f0">
         <div style="padding:4px 8px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:12px;font-weight:700;color:#cc00aa">📋 Papelería <small style="font-size:9px;color:#94a3b8;font-weight:700">(no suma)</small></span>
+          <span style="font-size:12px;font-weight:700;color:#cc00aa">Papelería <small style="font-size:9px;color:#94a3b8;font-weight:700">(no suma)</small></span>
           <span style="font-size:14px;font-weight:800;color:#cc00aa" id="entradas-papeleria-total">$0</span>
         </div>
         <div id="entradas-papeleria-lista" style="display:none"></div>
@@ -6478,7 +6478,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v406';
+const APP_VERSION = '2026-12-10 v407';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18092,7 +18092,7 @@ function decorarCompacta(){
     var foto=(c.tieneFotoCliente||c.tieneFotoCasa||c.tieneFotoOtra)?'<div class="foto-av cc-foto" data-fid="'+id+'" data-ftipo="'+(c.tieneFotoCliente?'cliente':(c.tieneFotoCasa?'casa':'otra'))+'" onclick="event.stopPropagation();verFotosCliente(\''+id+'\')">'+(c.tieneFotoCliente?'👤':'🏠')+'</div>':'<div class="cc-foto-ph"></div>';
     row.innerHTML='<div class="cc-num '+((c.tipo||'diario')==='semanal'?'t-s':'t-d')+'">'+(i+1)+'</div>'+foto+'<div class="cc-mid">'+(pagoHoy>0?'<div class="cc-hoy">✓ HOY '+fmt(pagoHoy)+'</div>':'')+'<div class="cc-nom"><span class="nm" data-full="'+String(c.nombre||'').replace(/"/g,'&quot;')+'">'+(c.nombre||'')+'</span></div><div class="cc-sub">'+tipo+' · '+atrTxt+'</div>'+((c.prestamo>0)?'<div class="cc-prest" style="font-size:11px;font-weight:800;color:#7c3aed;margin-top:1px">'+fmt(c.capital>0&&c.capital!==c.prestamo?c.capital:c.prestamo)+(c.capital>0&&c.capital!==c.prestamo?' → '+fmt(c.prestamo):'')+'</div>':'')+_ccUlt(c)+'</div>'
       +'<div class="cc-right">'+((c.fechaRenovacion&&c.fechaRenovacion===getFechaActiva())?'<div class="cc-rf">RF</div>':'')+'<div class="cc-sal"><span>SALDO</span><b>'+fmt(c.saldo)+'</b></div>'
-      +'<div class="cc-cobro" onclick="event.stopPropagation()"><input type="text" inputmode="numeric" pattern="[0-9]*" name="cuota_c'+id+'" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" class="cc-inp" id="cc-inp-'+id+'" autocomplete="off" placeholder="'+(c.cuotaSugerida>0?fmt(c.cuotaSugerida):'Cuota')+'" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){cobroCompacto(\''+id+'\')}"><button class="cc-pay" onclick="event.stopPropagation();cobroCompacto(\''+id+'\')">💵</button></div></div>';
+      +'<div class="cc-cobro" onclick="event.stopPropagation()"><input type="text" inputmode="numeric" pattern="[0-9]*" name="cuota_c'+id+'" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" class="cc-inp" id="cc-inp-'+id+'" autocomplete="off" placeholder="'+(c.cuotaSugerida>0?fmt(c.cuotaSugerida):'Cuota')+'" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){cobroCompacto(\''+id+'\')}"><div class="cc-pcol"><button class="cc-ren" onclick="event.stopPropagation();abrirRenovar(\''+id+'\')">Renovar</button><button class="cc-pay" onclick="event.stopPropagation();cobroCompacto(\''+id+'\')">💵</button></div></div></div>';
     var cl=document.createElement('div'); cl.className='cc-close'; cl.setAttribute('onclick',"cerrarCardCompacta('"+id+"')"); cl.textContent='▲ Cerrar';
     card.insertBefore(cl,card.firstChild); card.insertBefore(row,card.firstChild);
   });
@@ -18101,10 +18101,10 @@ function decorarCompacta(){
 function _ccUlt(c){
   try{
     var up=(c.pagos||[]).filter(function(p){return p&&p.fecha&&p.monto>0;}).sort(function(a,b){return a.fecha<b.fecha?1:-1;})[0];
-    if(!up) return '<div class="cc-ult" style="font-size:11px;font-weight:700;color:#0369a1;margin-top:1px">Sin cuotas todavía</div>';
+    if(!up) return '<div class="cc-ult" style="font-size:12px;font-weight:900;color:#c2410c;margin-top:1px">Sin cuotas todavía</div>';
     var p=String(up.fecha).substring(0,10).split('-'), dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
     var dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    return '<div class="cc-ult" style="font-size:11px;font-weight:700;color:#0369a1;margin-top:1px">Últ: '+dias[dt.getDay()]+' '+Number(p[2])+'-'+meses[dt.getMonth()]+' · '+fmt(up.monto)+'</div>';
+    return '<div class="cc-ult" style="font-size:12px;font-weight:900;color:#c2410c;margin-top:1px">Últ: '+dias[dt.getDay()]+' '+Number(p[2])+'-'+meses[dt.getMonth()]+' · '+fmt(up.monto)+'</div>';
   }catch(e){ return ''; }
 }
 function decorarDelgada(lista,cards){
@@ -23273,7 +23273,7 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
 </style>
 <script id="cuentas-tabs-v394">
 (function(){
-  var T=[['e','📥 Entradas'],['s','📤 Salidas'],['r','🧮 Resultado']];
+  var T=[['e','Entradas'],['s','Salidas'],['r','Resultado']];
   function set(t){
     var p=document.getElementById('pantalla-cuentas'); if(!p) return;
     p.setAttribute('data-cutab',t);
@@ -23364,6 +23364,20 @@ body:not([data-pant="clientes"]) .header{display:none!important}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+<style id="v407-neutro">
+.cc-cobro{align-items:flex-end!important}
+.cc-pcol{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.cc-ren{border:0;border-radius:9px;background:#111;color:#fff;font:900 11px 'Nunito',sans-serif;padding:4px 6px;cursor:pointer;white-space:nowrap}
+#cu-tabs{background:#1f2937!important}
+#cu-tabs button.on{background:#fff!important;color:#111!important;box-shadow:none!important}
+#pantalla-cuentas[data-cutab] #cu-grid>div:nth-child(n)>div:nth-child(n+2){background:#1f2937!important;border:1.5px solid #374151!important;box-shadow:none!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid>div:nth-child(n)>div:nth-child(7),#pantalla-cuentas[data-cutab="s"] #cu-grid>div:nth-child(n)>div:nth-child(6){background:#fff!important;border-color:#fff!important}
+#pantalla-cuentas[data-cutab="e"] #cu-grid>div:nth-child(1)>div:nth-child(7) span,#pantalla-cuentas[data-cutab="e"] #cu-grid #total-entradas,#pantalla-cuentas[data-cutab="s"] #cu-grid>div:nth-child(2)>div:nth-child(6) span,#pantalla-cuentas[data-cutab="s"] #cu-grid #total-salidas{color:#111!important}
+#pantalla-cuentas[data-cutab="s"] #cu-grid>div:nth-child(n)>div:nth-child(7){background:transparent!important;border-color:#374151!important}
+#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div:nth-child(2) span,#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div:nth-child(2) #prestamos-detalle{color:#fff!important}
+#pr-det-btn{background:transparent!important;border:1.5px solid #4b5563!important;color:#fff!important}
+#pr-det-lista{background:#111827!important;border:1.5px solid #374151}
+</style>
 </body>
 
 </html>
