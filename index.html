@@ -50,7 +50,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v402">
+<meta name="app-version" content="2026-12-10 v404">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6477,7 +6477,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v402';
+const APP_VERSION = '2026-12-10 v404';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -13374,9 +13374,29 @@ function _jDatosIntent(texto,t){
   return '✅ Listo jefe, cambié '+txt+' (antes: '+ant+').';
 }
 
+/* v403: mover cliente en la lista — si hay varios parecidos, pregunta y recuerda la pregunta */
+function _jMoverPreguntar(S){
+  if(!S.xId){
+    if(S.aIds.length>1){ window._jAcc={tipo:'moverElige',ts:Date.now(),lado:'a',S:S}; return '🤔 ¿A cuál muevo, jefe?\n'+_jListaElegir(S.aIds.map(_jCliente).filter(Boolean))+'\nDime solo el número.'; }
+    if(S.aIds.length===1) S.xId=S.aIds[0];
+  }
+  if(!S.yId){
+    if(S.bIds.length>1){ window._jAcc={tipo:'moverElige',ts:Date.now(),lado:'b',S:S}; return '🤔 ¿Junto a cuál, jefe?\n'+_jListaElegir(S.bIds.map(_jCliente).filter(Boolean))+'\nDime solo el número.'; }
+    if(S.bIds.length===1) S.yId=S.bIds[0];
+  }
+  if(!S.xId && window._jUltCli && Date.now()-window._jUltCli.ts<20*60*1000) S.xId=window._jUltCli.id;
+  const X=S.xId?_jCliente(S.xId):null, Y=S.yId?_jCliente(S.yId):null;
+  if(!X||!Y) return '🤔 Dime los dos nombres, jefe. Por ejemplo: "pon a Eduardo después de Carmona".';
+  if(X.id===Y.id) return '🤔 Es el mismo cliente, jefe.';
+  const antes=S.antes;
+  const cs=getClientes(), xi=cs.findIndex(c=>c.id===X.id); const xc=cs.splice(xi,1)[0];
+  const yi=cs.findIndex(c=>c.id===Y.id); cs.splice(antes?yi:yi+1,0,xc); saveClientes(cs);
+  try{ renderClientes(); }catch(e){} window._jUltCli={id:X.id,ts:Date.now()};
+  return '✅ Listo jefe, '+X.nombre+' quedó '+(antes?'antes':'después')+' de '+Y.nombre+' en la lista.';
+}
 /* ---- 4) MOVER UN CLIENTE EN LA LISTA ---- */
 function _jMoverIntent(texto,t){
-  if(!/\b(mueve\w*|pon\w*|pasa\w*|coloca\w*|ubica\w*|sube\w*|baja\w*|manda\w*|lleva\w*|deja\w*)\b/.test(t)) return null;
+  if(!/\b(mueve\w*|mover\w*|movele|muevelo|muevela|pon\w*|pasa\w*|coloca\w*|ubica\w*|sube\w*|baja\w*|manda\w*|lleva\w*|deja\w*)\b/.test(t)) return null;
   const dir=/\b(antes de|despues de|debajo de|abajo de|encima de|arriba de|detras de|delante de)\b/.exec(t);
   const extremo=/\b(de primero|primero|al inicio|al principio|de ultimo|ultimo|al final|de ultima)\b/.test(t) && /\b(lista|cliente|primero|ultimo|inicio|principio|final)\b/.test(t);
   if(!dir && !(extremo && !/\b(pagos?|cuota|dia|prestamo|cuentas?)\b/.test(t))) return null;
@@ -13384,17 +13404,7 @@ function _jMoverIntent(texto,t){
   if(dir){
     const k=_jNorm(texto).indexOf(dir[0]); const izq=_jNorm(texto).slice(0,k), der=_jNorm(texto).slice(k+dir[0].length);
     const a=_jBuscar(izq), b=_jBuscar(der);
-    if(a.length>1) return '🤔 ¿A cuál muevo, jefe?\n'+_jListaElegir(a);
-    if(b.length>1) return '🤔 ¿Junto a cuál, jefe?\n'+_jListaElegir(b);
-    let X=a[0]; if(!X && window._jUltCli && Date.now()-window._jUltCli.ts<20*60*1000) X=_jCliente(window._jUltCli.id);
-    const Y=b[0];
-    if(!X||!Y) return '🤔 Dime los dos nombres, jefe. Por ejemplo: "pon a Eduardo después de Carmona".';
-    if(X.id===Y.id) return '🤔 Es el mismo cliente, jefe.';
-    const antes=/antes de|encima de|arriba de|delante de/.test(dir[0]);
-    const cs=getClientes(), xi=cs.findIndex(c=>c.id===X.id); const xc=cs.splice(xi,1)[0];
-    const yi=cs.findIndex(c=>c.id===Y.id); cs.splice(antes?yi:yi+1,0,xc); saveClientes(cs);
-    try{ renderClientes(); }catch(e){} window._jUltCli={id:X.id,ts:Date.now()};
-    return '✅ Listo jefe, '+X.nombre+' quedó '+(antes?'antes':'después')+' de '+Y.nombre+' en la lista.';
+    return _jMoverPreguntar({aIds:a.map(c=>c.id), bIds:b.map(c=>c.id), antes:/antes de|encima de|arriba de|delante de/.test(dir[0])});
   }
   const r=_jUnoSolo(texto); if(r.err) return r.err;
   let X=r.c; if(!X && window._jUltCli && Date.now()-window._jUltCli.ts<20*60*1000) X=_jCliente(window._jUltCli.id);
@@ -14105,6 +14115,15 @@ function _jAccionesPre(texto){
       else if((mn=/^\s*(?:la |el |numero |#)?(\d{1,2})\s*$/.exec(t)) && +mn[1]>=1 && +mn[1]<=its.length){ window._jAcc=null; return _jNotaCliIntent('borra la nota '+mn[1]+' de '+cc.nombre,'borra la nota '+mn[1]+' de '+_jNorm(cc.nombre)); }
       else if(/^(no|nada|cancela\w*|ninguna|olvidalo)\b/.test(t)){ window._jAcc=null; return 'Listo jefe, no borré nada. 👍'; }
       else if(t.split(' ').length<=2) return '🤔 Dime el número de la nota (1 a '+its.length+') o "todas".';
+      else window._jAcc=null;
+    }
+    if(window._jAcc && window._jAcc.tipo==='moverElige' && Date.now()-window._jAcc.ts<10*60*1000){
+      const A=window._jAcc, L=(A.lado==='a'?A.S.aIds:A.S.bIds); let k=-1, mn;
+      if((mn=/^\s*(?:el |la |numero |#)?(\d{1,2})\s*$/.exec(t))) k=+mn[1]-1;
+      else if(/^(el |la )?(primer\w*|uno)\b/.test(t)) k=0; else if(/^(el |la )?(segund\w*|dos)\b/.test(t)) k=1; else if(/^(el |la )?(tercer\w*|tres)\b/.test(t)) k=2;
+      if(k>=0 && k<L.length){ window._jAcc=null; if(A.lado==='a') A.S.xId=L[k]; else A.S.yId=L[k]; return _jMoverPreguntar(A.S); }
+      else if(/^(no|nada|cancela\w*|olvidalo|ninguno|ninguna)\b/.test(t)){ window._jAcc=null; return 'Listo jefe, no moví nada. 👍'; }
+      else if(t.split(' ').length<=2) return '🤔 Dime solo el número, jefe (1 a '+L.length+').';
       else window._jAcc=null;
     }
     if(window._jAcc && window._jAcc.tipo==='elegirCli' && Date.now()-window._jAcc.ts<10*60*1000){
@@ -23274,6 +23293,63 @@ body #pleno-fab .pfab-burbuja>*:not(.pfab-monto):not(.pfab-hoy):not(.ch-wrap),bo
 <style id="header-solo-clientes-v398">
 body:not([data-pant="clientes"]) .header{display:none!important}
 </style>
+<style id="renovar-cuadros-v404">
+#modal-renovar-overlay .modal{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px!important;background:#f5f3ff!important;align-content:start}
+#modal-renovar-overlay .modal>*{grid-column:1/-1;margin:0!important}
+#modal-renovar-overlay .modal>#ren-dia-semana-row{order:7}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-tipo){grid-column:auto;order:5}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota){grid-column:auto;order:6}
+#modal-renovar-overlay .modal>.modal-btns{order:9}
+#modal-renovar-overlay .modal>.modal-campo{border-radius:22px;padding:13px 14px!important;color:#1e1b4b}
+#modal-renovar-overlay .modal>.modal-campo .modal-label{color:inherit!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:800!important;margin:0 0 4px!important}
+#modal-renovar-overlay .modal>.modal-campo .modal-input,#modal-renovar-overlay .modal>.modal-campo .modal-select{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;font-size:30px!important;font-weight:900!important;padding:0!important;height:auto!important;min-height:0!important}
+#modal-renovar-overlay .modal>.modal-campo .modal-select{font-size:20px!important}
+#modal-renovar-overlay .modal>.modal-campo .modal-input::placeholder{color:inherit;opacity:.45;font-size:15px;font-weight:700}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-prestamo){background:#ddd6fe;color:#4c1d95}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-papeleria){grid-column:auto;background:#fed7aa;color:#9a3412}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota-hoy){grid-column:auto;background:#99f6e4;color:#115e59}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-entregado){background:#fbcfe8;color:#9d174d}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-tipo){background:#bfdbfe;color:#1e3a8a}
+#modal-renovar-overlay .modal>.modal-campo:has(#ren-cuota){background:#e9d5ff;color:#6b21a8}
+#modal-renovar-overlay .modal>#ren-dia-semana-row{background:#bfdbfe;color:#1e3a8a}
+#modal-renovar-overlay .modal>.prestamo-resumen{background:#bbf7d0!important;border-radius:22px!important;padding:12px!important;border:0!important}
+#modal-renovar-overlay .modal>.renovar-info{border-radius:20px}
+/* v404 Préstamos: botón Detalles y lista */
+#pr-det-btn{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.28);color:#fff;border:0;border-radius:14px;padding:8px 14px;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer}
+#pr-det-lista{display:none;background:rgba(0,0,0,.22);border-radius:16px;padding:4px 12px;margin-top:8px}
+#pr-det-lista div{display:flex;justify-content:space-between;gap:8px;padding:10px 0;font-size:17px;font-weight:800;color:#fff;border-bottom:1px solid rgba(255,255,255,.25)}
+#pr-det-lista div:last-child{border:0}
+#pr-det-lista i{font-style:normal;font-size:12px;opacity:.85;margin-left:6px}
+#pr-det-lista em{font-style:normal;opacity:.8;font-weight:700;padding:10px 0;display:block;font-size:14px}
+</style>
+<script id="prestamos-det-v404">
+(function(){
+  function datos(){
+    var hoy=getFechaActiva(), L=[];
+    getClientes().forEach(function(c){
+      var nuevo=(c.fechaCreado===hoy&&!(c.renovaciones>0)), reno=(c.fechaRenovacion===hoy);
+      if(nuevo||reno) L.push({n:c.nombre||'',v:c.capital||0,r:reno});
+    });
+    return L;
+  }
+  function pintar(){
+    var box=document.getElementById('pr-det-lista'); if(!box) return;
+    var L=datos(); if(!L.length){ box.innerHTML='<em>Hoy no hay préstamos, jefe.</em>'; return; }
+    box.innerHTML=L.map(function(x){ return '<div><span>'+String(x.n).replace(/</g,'&lt;')+'<i>'+(x.r?'🔄':'🆕')+'</i></span><span>'+fmt(x.v)+'</span></div>'; }).join('');
+  }
+  function init(){
+    var vp=document.getElementById('vista-prestamos'); if(!vp||document.getElementById('pr-det-btn')) return;
+    var tile=vp.closest('#cu-grid>div>div'); if(!tile) return;
+    tile.style.position='relative';
+    var b=document.createElement('button'); b.id='pr-det-btn'; b.type='button'; b.textContent='Detalles ▾';
+    var l=document.createElement('div'); l.id='pr-det-lista';
+    b.onclick=function(e){ e.stopPropagation(); var ab=l.style.display==='block'; l.style.display=ab?'none':'block'; b.textContent=ab?'Detalles ▾':'Detalles ▴'; if(!ab) pintar(); };
+    tile.appendChild(b); tile.appendChild(l);
+    try{ new MutationObserver(function(){ if(l.style.display==='block') pintar(); }).observe(vp,{childList:true,characterData:true,subtree:true}); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 </body>
 
 </html>
