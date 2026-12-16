@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v408">
+<meta name="app-version" content="2026-12-10 v411">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6478,7 +6478,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v408';
+const APP_VERSION = '2026-12-10 v411';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18090,21 +18090,25 @@ function decorarCompacta(){
     var row=document.createElement('div'); row.className='cc-row'; row.style.setProperty('--cc',col);
     row.setAttribute('onclick',"abrirCardCompacta('"+id+"')");
     var foto=(c.tieneFotoCliente||c.tieneFotoCasa||c.tieneFotoOtra)?'<div class="foto-av cc-foto" data-fid="'+id+'" data-ftipo="'+(c.tieneFotoCliente?'cliente':(c.tieneFotoCasa?'casa':'otra'))+'" onclick="event.stopPropagation();verFotosCliente(\''+id+'\')">'+(c.tieneFotoCliente?'👤':'🏠')+'</div>':'<div class="cc-foto-ph"></div>';
-    row.innerHTML='<div class="cc-num '+((c.tipo||'diario')==='semanal'?'t-s':'t-d')+'">'+(i+1)+'</div>'+foto+'<div class="cc-mid">'+(pagoHoy>0?'<div class="cc-hoy">✓ HOY '+fmt(pagoHoy)+'</div>':'')+'<div class="cc-nom"><span class="nm" data-full="'+String(c.nombre||'').replace(/"/g,'&quot;')+'">'+(c.nombre||'')+'</span></div><div class="cc-sub">'+tipo+' · '+atrTxt+'</div>'+((c.prestamo>0)?'<div class="cc-prest" style="font-size:11px;font-weight:800;color:#7c3aed;margin-top:1px">'+fmt(c.capital>0&&c.capital!==c.prestamo?c.capital:c.prestamo)+(c.capital>0&&c.capital!==c.prestamo?' → '+fmt(c.prestamo):'')+'</div>':'')+_ccUlt(c)+'</div>'
-      +'<div class="cc-right">'+((c.fechaRenovacion&&c.fechaRenovacion===getFechaActiva())?'<div class="cc-rf">RF</div>':'')+'<div class="cc-sal"><span>SALDO</span><b>'+fmt(c.saldo)+'</b></div>'
-      +'<div class="cc-cobro" onclick="event.stopPropagation()"><input type="text" inputmode="numeric" pattern="[0-9]*" name="cuota_c'+id+'" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" class="cc-inp" id="cc-inp-'+id+'" autocomplete="off" placeholder="'+(c.cuotaSugerida>0?fmt(c.cuotaSugerida):'Cuota')+'" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){cobroCompacto(\''+id+'\')}"><div class="cc-pcol"><button class="cc-ren" onclick="event.stopPropagation();abrirRenovar(\''+id+'\')">Renovar</button><button class="cc-pay" onclick="event.stopPropagation();cobroCompacto(\''+id+'\')">💵</button></div></div></div>';
+    var _pre=(c.prestamo>0)?'<span class="cc-prest" style="font-weight:900;color:#7c3aed"> · '+fmt(c.capital>0&&c.capital!==c.prestamo?c.capital:c.prestamo)+(c.capital>0&&c.capital!==c.prestamo?' → '+fmt(c.prestamo):'')+'</span>':'';
+    var _flow=_ccUlt(c,hoy)+(pagoHoy>0?'<span class="cc-flecha">→</span><span class="cc-hoy">HOY '+fmt(pagoHoy)+'</span>':'');
+    row.innerHTML='<div class="cc-r1"><div class="cc-num '+((c.tipo||'diario')==='semanal'?'t-s':'t-d')+'">'+(i+1)+'</div>'+foto+'<div class="cc-mid"><div class="cc-nom"><span class="nm" data-full="'+String(c.nombre||'').replace(/"/g,'&quot;')+'">'+(c.nombre||'')+'</span></div><div class="cc-sub">'+tipo+' · '+atrTxt+_pre+'</div></div>'
+      +'<div class="cc-right">'+((c.fechaRenovacion&&c.fechaRenovacion===getFechaActiva())?'<div class="cc-rf">RF</div>':'')+'<div class="cc-sal"><span>SALDO</span><b>'+fmt(c.saldo)+'</b></div></div></div>'
+      +'<div class="cc-r2"><div class="cc-flow">'+_flow+'</div>'
+      +'<div class="cc-cobro" onclick="event.stopPropagation()"><input type="text" inputmode="numeric" pattern="[0-9]*" name="cuota_c'+id+'" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" class="cc-inp" id="cc-inp-'+id+'" autocomplete="off" placeholder="'+(c.cuotaSugerida>0?fmt(c.cuotaSugerida):'Cuota')+'" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'){cobroCompacto(\''+id+'\')}"><button class="cc-pay" onclick="event.stopPropagation();cobroCompacto(\''+id+'\')">💵</button></div></div>'
+      +'<button class="cc-ren2" onclick="event.stopPropagation();abrirRenovar(\''+id+'\')">Renovar</button>';
     var cl=document.createElement('div'); cl.className='cc-close'; cl.setAttribute('onclick',"cerrarCardCompacta('"+id+"')"); cl.textContent='▲ Cerrar';
     card.insertBefore(cl,card.firstChild); card.insertBefore(row,card.firstChild);
   });
 }
 /* v401: última cuota en la tarjeta compacta */
-function _ccUlt(c){
+function _ccUlt(c,hoy){
   try{
-    var up=(c.pagos||[]).filter(function(p){return p&&p.fecha&&p.monto>0;}).sort(function(a,b){return a.fecha<b.fecha?1:-1;})[0];
-    if(!up) return '<div class="cc-ult" style="font-size:12px;font-weight:900;color:#c2410c;margin-top:1px">Sin cuotas todavía</div>';
+    var up=(c.pagos||[]).filter(function(p){return p&&p.fecha&&p.monto>0&&(!hoy||String(p.fecha).substring(0,10)!==hoy);}).sort(function(a,b){return a.fecha<b.fecha?1:-1;})[0];
+    if(!up) return '<div class="cc-ult" style="font-size:12px;font-weight:900;color:#c2410c">Sin cuotas antes</div>';
     var p=String(up.fecha).substring(0,10).split('-'), dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
     var dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    return '<div class="cc-ult" style="font-size:12px;font-weight:900;color:#c2410c;margin-top:1px">Últ: '+dias[dt.getDay()]+' '+Number(p[2])+'-'+meses[dt.getMonth()]+' · '+fmt(up.monto)+'</div>';
+    return '<div class="cc-ult" style="font-size:12px;font-weight:900;color:#c2410c;white-space:nowrap">Últ '+fmt(up.monto)+' ('+dias[dt.getDay()]+' '+Number(p[2])+'-'+meses[dt.getMonth()]+')</div>';
   }catch(e){ return ''; }
 }
 function decorarDelgada(lista,cards){
@@ -23380,6 +23384,27 @@ body:not([data-pant="clientes"]) .header{display:none!important}
 #pantalla-cuentas[data-cutab="s"] #cu-grid>div>div:nth-child(2) span,#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div:nth-child(2) #prestamos-detalle{color:#fff!important}
 #pr-det-btn{background:transparent!important;border:1.5px solid #4b5563!important;color:#fff!important}
 #pr-det-lista{background:#111827!important;border:1.5px solid #374151}
+</style>
+<style id="v409-hoy">.cc-mid .cc-hoy{margin:2px 0 0!important;padding:1px 10px!important;line-height:1.3}</style>
+<style id="v410-tarjeta-O">
+#clientes-lista.compacta .cliente-card:not(.abierta) > .cc-row{flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:6px 10px 6px 12px!important}
+.cc-r1{display:flex;align-items:center;gap:8px;position:relative}
+.cc-r1 .cc-num{position:absolute!important;left:-8px;top:-5px;min-width:18px!important;height:18px!important;font-size:10px!important;z-index:2}
+.cc-r1 .cc-foto,.cc-r1 .cc-foto-ph{width:44px!important;height:44px!important}
+.cc-r1 .cc-sub{white-space:normal!important;font-size:11px!important;line-height:1.25}
+.cc-r1 .cc-mid{text-align:left!important;flex:1;min-width:0}
+.cc-r1 .cc-nom,.cc-r1 .cc-sub{text-align:left!important}
+.cc-r1 .cc-right .cc-sal{padding-right:0!important}
+.cc-r1 .cc-rf{position:static!important;width:auto!important;padding:2px 6px!important;margin-bottom:2px}
+.cc-r1 .cc-sal b{font-size:19px!important;line-height:1.05}
+.cc-r2{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cc-flow{display:flex;align-items:center;gap:5px;flex:1;min-width:0;flex-wrap:wrap}
+.cc-flecha{color:#94a3b8;font-weight:900}
+.cc-flow .cc-hoy{margin:0!important;padding:1px 9px!important;white-space:nowrap}
+.cc-r2 .cc-cobro{display:flex;align-items:center;gap:5px;flex:none}
+.cc-r2 .cc-inp{width:50px!important;font-size:14px!important}
+.cc-r2 .cc-pay{min-height:0!important;height:28px!important;width:44px!important;padding:0!important;font-size:14px!important;border-radius:10px}
+.cc-ren2{min-height:0!important;height:24px!important;width:100%!important;margin:0!important;padding:0!important;border:1.5px solid #111!important;border-radius:10px!important;background:#fff!important;color:#111!important;font:900 12px 'Nunito',sans-serif!important;cursor:pointer}
 </style>
 </body>
 
