@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v415">
+<meta name="app-version" content="2026-12-10 v416">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6035,8 +6035,11 @@ function renderDetalles(){
   });
 
   // Ordenar por fecha más reciente
-  todasCuotas.sort((a,b) => b.fecha.localeCompare(a.fecha));
-  cancelados.sort((a,b) => b.fecha.localeCompare(a.fecha));
+  // v416: dentro de cada día, mismo orden que la lista de Clientes (no el orden en que se anotaron)
+  const _posCli = {}; clientes.forEach((c,i)=>{ _posCli[c.id]=i; });
+  const _ordCli = (x,y)=>((_posCli[x.clienteId]!==undefined?_posCli[x.clienteId]:9999)-(_posCli[y.clienteId]!==undefined?_posCli[y.clienteId]:9999));
+  todasCuotas.sort((a,b) => b.fecha.localeCompare(a.fecha) || _ordCli(a,b));
+  cancelados.sort((a,b) => b.fecha.localeCompare(a.fecha) || _ordCli(a,b));
 
   // Totales
   const totalCuotas = todasCuotas.reduce((s,c) => s+c.monto, 0);
@@ -6478,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v415';
+const APP_VERSION = '2026-12-10 v416';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
