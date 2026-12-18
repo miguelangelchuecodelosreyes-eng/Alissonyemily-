@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v416">
+<meta name="app-version" content="2026-12-10 v419">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v416';
+const APP_VERSION = '2026-12-10 v419';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -13406,6 +13406,26 @@ function _jMoverIntent(texto,t){
   if(!/\b(mueve\w*|mover\w*|movele|muevelo|muevela|pon\w*|pasa\w*|coloca\w*|ubica\w*|sube\w*|baja\w*|manda\w*|lleva\w*|deja\w*)\b/.test(t)) return null;
   const dir=/\b(antes de|despues de|debajo de|abajo de|encima de|arriba de|detras de|delante de)\b/.exec(t);
   const extremo=/\b(de primero|primero|al inicio|al principio|de ultimo|ultimo|al final|de ultima)\b/.test(t) && /\b(lista|cliente|primero|ultimo|inicio|principio|final)\b/.test(t);
+  /* v419: mover por número de posición ("mueve a Viviana al puesto 3") */
+  const pos=/\b(?:puesto|posicion|lugar|numero|casilla|#)\s*(?:numero\s*)?(\d{1,3})\b/.exec(t) || (/\b(mueve\w*|mover\w*|movele|muevelo|muevela|pasa\w*|lleva\w*|ubica\w*|coloca\w*)\b/.test(t) && /\b(?:al|a la|en el|hasta el)\s+(\d{1,3})\s*$/.exec(t));
+  if(pos && !dir && !/\b(cuota|pago|abono|saldo|neki|gasto|dia|prestamo|cuentas?)\b/.test(t)){
+    const N=+pos[1];
+    const sin=_jNorm(texto).replace(pos[0],' ').replace(/\b(al|a la|en el|hasta el|en|a)\s*$/,' ');
+    const r0=_jUnoSolo(sin); if(r0.err) return r0.err;
+    let X0=r0.c; if(!X0 && window._jUltCli && Date.now()-window._jUltCli.ts<20*60*1000) X0=_jCliente(window._jUltCli.id);
+    if(!X0) return null;
+    const vis=c=>c.saldo>0&&(typeof filtroTipoOK==='function'?filtroTipoOK(c):true);
+    const cs0=getClientes(), visAntes=cs0.filter(vis);
+    if(!visAntes.some(c=>c.id===X0.id)) return X0.nombre+' no está en la lista de clientes activos, jefe. No hice cambios.';
+    if(N<1||N>visAntes.length) return 'La lista tiene '+visAntes.length+' clientes, jefe. Dime una posición de 1 a '+visAntes.length+'. No hice cambios.';
+    if(visAntes[N-1].id===X0.id) return X0.nombre+' ya está en el puesto '+N+', jefe. No hice cambios.';
+    const xi0=cs0.findIndex(c=>c.id===X0.id), xc0=cs0.splice(xi0,1)[0], visSin=cs0.filter(vis);
+    if(N-1<visSin.length){ const ai=cs0.findIndex(c=>c.id===visSin[N-1].id); cs0.splice(ai,0,xc0); }
+    else { const li=cs0.findIndex(c=>c.id===visSin[visSin.length-1].id); cs0.splice(li+1,0,xc0); }
+    saveClientes(cs0);
+    try{ renderClientes(); }catch(e){} window._jUltCli={id:X0.id,ts:Date.now()};
+    return '✅ Listo jefe, '+X0.nombre+' quedó en el puesto '+N+' de la lista.';
+  }
   if(!dir && !(extremo && !/\b(pagos?|cuota|dia|prestamo|cuentas?)\b/.test(t))) return null;
   if(/\b(cuota|pago|abono|saldo|neki|gasto)\b/.test(t)) return null;
   if(dir){
@@ -21897,7 +21917,93 @@ body #viernes-fab{
     if(!fecha(t)&&m.fecha&&!/\bdebo\b|faltante|me falta|^\s*(el |mi |mis |los |las )?descuadres?\s*$|semana|total|todos|cartera|calle|meta|\bllevo\b|\bllevamos\b|\btengo\b|\bvan\b|\bhe\b|acumulad|los descuadres|mis descuadres|dia por dia|cada dia|administrativ|devolucion (?:de )?base/.test(n)&&/gasto|descuadre|cobrado/.test(n))consulta+=' del '+m.fecha;
     var r=originalViernes(consulta);return r&&!r.fb?textoPlano(r.h):'No pude verificar esa cuenta. Dime si necesitas préstamos, saldo, gastos o descuadre y de qué fecha o cliente.';
   }
+  /* v417: varias cuotas en un solo mensaje ("René 12 Viviana 12" / "12 a rene, 12 a viviana") */
+  function _jPartirCuotas(raw){
+    try{
+      var n=norm(String(raw||'')).replace(/[¿?¡!]/g,' ').replace(/,/g,' , ').replace(/\s+/g,' ').trim();
+      var m=n.match(/^(?:(?:oye|hola)\s+)?(?:(?:jarvis|viernes)\s+)?(?:(?:metele|mete|cobra|cobrale|anota|abona|ingresa|registra)\s+)?(.*)$/);
+      var cuerpo=m?m[1]:''; if(!cuerpo) return null;
+      if(/\b(cambia|cambiar|pon|ponle|mueve|mover|movele|elimina|borra|renueva|cuanto|saldo|cuota de|posicion|despues|antes|mil|gasto|neki|prestamo|papeleria)\b/.test(cuerpo)) return null;
+      var toks=cuerpo.split(' ').filter(Boolean), esNum=function(x){return /^\$?\d[\d.]*$/.test(x);};
+      var CON={y:1,a:1,al:1,para:1,de:1,le:1,',':1};
+      // Forma A: NOMBRE monto NOMBRE monto
+      var pares=[], nom=[], ok=true;
+      toks.forEach(function(x){ if(esNum(x)){ while(nom.length&&CON[nom[0]])nom.shift(); if(!nom.length){ok=false;return;} pares.push({nombre:nom.join(' '),monto:x.replace('$','')}); nom=[]; } else if(!(x===','&&!nom.length)) nom.push(x); });
+      while(nom.length&&CON[nom[nom.length-1]])nom.pop();
+      if(ok&&!nom.length&&pares.length>=2) return pares;
+      // Forma B: monto a NOMBRE, monto a NOMBRE
+      pares=[]; var cur=null; ok=true;
+      toks.forEach(function(x){ if(esNum(x)){ if(cur&&!cur.nombre){ok=false;return;} cur={monto:x.replace('$',''),nombre:''}; pares.push(cur); } else if(cur){ if(!cur.nombre&&CON[x])return; if(x===',')return; cur.nombre=(cur.nombre?cur.nombre+' ':'')+x; } else ok=false; });
+      if(ok&&pares.length>=2&&pares.every(function(p){return p.nombre;})){ pares.forEach(function(p){p.nombre=p.nombre.replace(/\s+(?:y|a|al|para|de|le)$/,'');}); return pares; }
+    }catch(e){}
+    return null;
+  }
+  /* v418: Jarvis multifunción — varias órdenes distintas en un solo mensaje, con cola si algo pide confirmación */
+  function _jPartirAcciones(raw){
+    try{
+      var t=norm(String(raw||'')).replace(/[¿?¡!]/g,' ').replace(/\s+/g,' ').trim();
+      var VB='cobra|cobrale|cobrar|metele|mete|ingresa|registra|anota|abona|abonale|paga|pagale|renueva|renovale|mueve|muevelo|muevela|mover|movele|pon|ponle|cambia|cambiale|corrige|corrigele|modifica|actualiza|llama|llamale|busca|buscar|abre|abrir|elimina|borra|quita|marca|agrega|guarda|dame|dime|cuanto|cuantos|cuantas|que|ruta|saldo|gastos|descuadre';
+      var re=new RegExp('\\s*[,;]\\s*(?=(?:'+VB+')\\b)|\\s+(?:y luego|y despues|y|e|tambien|ademas|luego|despues)\\s+(?=(?:'+VB+')\\b)');
+      var segs=t.split(re).map(function(x){return x.trim();}).filter(Boolean);
+      return segs.length>1?segs:null;
+    }catch(e){ return null; }
+  }
+  function _jBloqueado(){ return !!(window._jAcc||window._jElegir||pendiente); }
+  async function _jCorrerLista(origen,segs){
+    var out=[];
+    for(var q=0;q<segs.length;q++){
+      var r=await resolver1(origen,segs[q]);
+      out.push(r);
+      if(q<segs.length-1&&_jBloqueado()){
+        window._jCola={segs:segs.slice(q+1),ts:Date.now()};
+        out.push('⏭️ Cuando termines esto sigo con: '+segs.slice(q+1).join(' → ')+'.');
+        break;
+      }
+    }
+    return out;
+  }
+  async function _jContinuarCola(origen){
+    var out=[], guard=0;
+    while(window._jCola&&guard++<10){
+      if(Date.now()-window._jCola.ts>300000){ window._jCola=null; break; }
+      if(_jBloqueado()) break;
+      var segs=window._jCola.segs; window._jCola=null;
+      out.push('Sigo con lo que faltaba, jefe:');
+      out=out.concat(await _jCorrerLista(origen,segs));
+    }
+    return out;
+  }
   async function resolver(origen, pregunta){
+    var nq=norm(String(pregunta||'')).replace(/[¿?¡!.,]/g,'').trim();
+    if(window._jCola&&/^(no|nel|cancela|cancelar|olvidalo|dejalo|para|detente)\b/.test(nq)) window._jCola=null;
+    var acc=ocupado?null:_jPartirAcciones(pregunta);
+    if(acc){
+      window._jElegir=null; pendiente=null; window._jCola=null;
+      var res=await _jCorrerLista(origen,acc);
+      return res.join('\n\n');
+    }
+    var r1=await resolver0(origen,pregunta);
+    if(window._jCola&&!ocupado){ var extra=await _jContinuarCola(origen); if(extra.length) r1=r1+'\n\n'+extra.join('\n\n'); }
+    return r1;
+  }
+  async function resolver0(origen, pregunta){
+    var pares=_jPartirCuotas(pregunta);
+    if(pares&&!ocupado){
+      var malos=[];
+      pares.forEach(function(p){ var cs=coincidencias(p.nombre); if(cs.length!==1) malos.push(cs.length>1?('«'+p.nombre+'» coincide con varios ('+cs.slice(0,4).map(function(c){return c.nombre;}).join(', ')+')'):('no encuentro a «'+p.nombre+'»')); });
+      if(malos.length) return '🤖 Jarvis: No hice cambios, jefe: '+malos.join('; ')+'. Dime los nombres más completos.';
+      window._jElegir=null; pendiente=null;
+      var salidas=[];
+      for(var q=0;q<pares.length;q++){
+        var rq=await resolver1(origen,'metele '+pares[q].monto+' a '+pares[q].nombre);
+        salidas.push(rq);
+        if(window._jAcc&&q<pares.length-1){ window._jCola={segs:pares.slice(q+1).map(function(p){return 'metele '+p.monto+' a '+p.nombre;}),ts:Date.now()}; salidas.push('⏭️ Cuando termines esto sigo con: '+pares.slice(q+1).map(function(p){return p.nombre+' '+p.monto;}).join(', ')+'.'); break; }
+      }
+      return salidas.join('\n\n');
+    }
+    return resolver1(origen,pregunta);
+  }
+  async function resolver1(origen, pregunta){
     if(ocupado)return 'Un momento, estamos respondiendo. Vuelve a enviar la pregunta cuando terminemos.';
     ocupado=true;
     try{
