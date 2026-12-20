@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v423">
+<meta name="app-version" content="2026-12-10 v424">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v423';
+const APP_VERSION = '2026-12-10 v424';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23841,6 +23841,26 @@ body:not([data-pant="clientes"]) .header{display:none!important}
     return PV+'🧾 Gastos '+et+': '+F(tot)+(cnt?' en '+cnt+' gastos':'')+(adm?' + '+F(adm)+' administrativos':'')+'.'+(top?'\nLos mayores: '+top+'.':'');
   }
 
+
+  /* ===== cuotas que ha dado un cliente en la semana ===== */
+  var DNC=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  function cuotasCliente(n){
+    var m=n.match(/cuantas? (?:cuotas?|pagos?|abonos?) (?:a |ha |han |le ha |le han )?(?:dado|pagado|metido|ingresado|hecho|dio|pago|metio|abono)\s+(.+?)(?:\s+(?:esta semana|la semana|semana pasada|la semana pasada|este mes|el mes|hoy|ayer))?$/)||n.match(/cuantas? (?:cuotas?|pagos?|abonos?) (?:de|tiene|lleva)\s+(.+?)(?:\s+(?:esta semana|la semana|semana pasada|la semana pasada|este mes|el mes|hoy|ayer))?$/);
+    if(!m)return null;
+    var nom=m[1].replace(/\s+(esta|la|este|el)$/,'').trim(), f=hoy(), a,b,et;
+    if(/semana pasada/.test(n)){var lun=dsum(f,-(((dobj(f).getDay()+6)%7)+7));a=lun;b=dsum(lun,6);et='la semana pasada';}
+    else if(/\bmes\b/.test(n)){a=f.slice(0,8)+'01';b=f;et='este mes';}
+    else if(/\bayer\b/.test(n)){a=b=dsum(f,-1);et='ayer';}
+    else if(/\bhoy\b/.test(n)){a=b=f;et='hoy';}
+    else{a=dsum(f,-((dobj(f).getDay()+6)%7));b=f;et='esta semana';}
+    var r=unico(nom);
+    if(r.length!==1)return PV+(r.length?'Hay varios con ese nombre, jefe. Dime el nombre completo.':'No encontré a «'+nom+'», jefe.');
+    var c=cls().filter(function(x){return x.id===r[0].id;})[0],l=[],tot=0;
+    pagosDe(c).forEach(function(p){var d=String(p.fecha||'').slice(0,10);if(d>=a&&d<=b){l.push({d:d,m:p.monto||0});tot+=p.monto||0;}});
+    l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0;});
+    if(!l.length)return PV+'Ya miro jefe…\nJefe, '+c.nombre+' no ha dado ninguna cuota '+et+'.';
+    return PV+'Ya miro jefe…\nJefe a dado '+l.length+' cuota'+(l.length>1?'s':'')+' '+et+' ('+c.nombre+'):\n'+l.map(function(x){var d=dobj(x.d);return DNC[d.getDay()]+'-'+d.getDate()+'-'+F(x.m);}).join('\n')+'\nTotal: '+F(tot);
+  }
   /* ===== wrapper principal ===== */
   var PEND_UNDO=null;
   function eng(){
@@ -23863,6 +23883,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
       if((r=recordatorioCmd(n))!==null&&r)return r;
       if((r=masivoCmd(n))!==null&&r)return r;
       if((r=corregirCmd(n))!==null&&r)return r;
+      if((r=cuotasCliente(n))!==null&&r)return r;
       if(/\b(resumen del dia|como voy|como va el dia|como vamos|que tal el dia|balance del dia|como va hoy|como nos va)\b/.test(n)&&!/\b(contra|comparado|vs|versus)\b/.test(n))return PV+resumen();
       if(/\b(clientes? en riesgo|morosos?|mas atrasados|quienes? (estan|van|andan) (muy )?atrasados|quien(es)? no (ha|han) pagado|dejaron de pagar|malos pagadores|clientes? peligros)/.test(n))return riesgo();
       if(/\b(contra|comparado con|comparame|comparar|versus|\bvs\b)\b/.test(n)&&/\b(voy|hoy|vamos|dia|cobr)/.test(n))return comparar(n);
