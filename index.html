@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v424">
+<meta name="app-version" content="2026-12-10 v425">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v424';
+const APP_VERSION = '2026-12-10 v425';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19391,7 +19391,7 @@ body:has(#pantalla-clientes.activa) #cl-fab{display:flex}
 #cl-menu button:last-child{border-bottom:0}
 body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:70px}
 </style>
-<div id="cl-menu"><button class="aj" onclick="clMenu(0);irA('ajustes')">⚙️ Ajustes</button><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);try{window.jvLupaAbrir()}catch(e){}">🔍 Buscar cliente</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
+<div id="cl-menu"><button class="aj" onclick="clMenu(0);irA('ajustes')">⚙️ Ajustes</button><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);try{window.jvLupaAbrir('',true)}catch(e){}">🔍 Buscar cliente</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
 <button id="cl-fab" onclick="clMenu()">⋯</button>
 <script id="menu-clientes-js">
 (function(){
@@ -22689,7 +22689,7 @@ body #viernes-fab{
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function F(n){ try{ return fmt(n); }catch(e){ return '$'+n; } }
   var P=document.createElement('div'); P.id='jv-lupa'; document.body.appendChild(P);
-  var filtro='todos', sel=null, msg='', CL=null, NC={};
+  var filtro='todos', sel=null, msg='', CL=null, NC={}; var _lupaMuda=false;
   function normC(t){ t=String(t||''); return NC[t]||(NC[t]=norm(t)); }
   function lista(q){
     var n=norm(q), cs=[]; try{ cs=CL||(CL=getClientes()||[]); }catch(e){}
@@ -22730,7 +22730,7 @@ body #viernes-fab{
     var id=c.id, tmp=document.getElementById('cuota-input-'+id), crear=!tmp;
     if(crear){ tmp=document.createElement('input'); tmp.id='cuota-input-'+id; tmp.style.display='none'; document.body.appendChild(tmp); }
     var prev=tmp.value; tmp.value=String(monto);
-    try{ pagarCuota(id); CL=null; msg='R ✅ '+F(monto)+' a '+c.nombre; try{ window._decir&&window._decir('Listo jefe, cobrado','J',{}); }catch(e){} }catch(e){ msg='⚠️ No pude registrarlo'; }
+    try{ pagarCuota(id); CL=null; msg='R ✅ '+F(monto)+' a '+c.nombre; try{ if(!_lupaMuda) window._decir&&window._decir('Listo jefe, cobrado','J',{}); }catch(e){} }catch(e){ msg='⚠️ No pude registrarlo'; }
     if(crear){ try{ tmp.remove(); }catch(e){} } else tmp.value='';
     ficha();
   }
@@ -22747,7 +22747,7 @@ body #viernes-fab{
   });
   P.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target.id==='jv-lupa-cuota'){ ev.preventDefault(); cobrar(ev.target.value); } });
   P.addEventListener('input',function(ev){ if(ev.target.id==='jv-lupa-q'){ var lr=P.querySelector('.lr'); if(lr) lr.innerHTML=filas(lista(ev.target.value)); } });
-  window.jvLupaAbrir=function(q){ CL=null; sel=null; msg=''; filtro='todos'; P.classList.add('open'); pintar(); var i=P.querySelector('input'); if(i){ if(q){ i.value=q; pintar(); } } };
+  window.jvLupaAbrir=function(q,mudo){ _lupaMuda=!!mudo; CL=null; sel=null; msg=''; filtro='todos'; P.classList.add('open'); pintar(); var i=P.querySelector('input'); if(i){ if(q){ i.value=q; pintar(); } } };
   /* botón lupa dorada dentro de Jarvis */
   function boton(){ try{ var top=document.querySelector('#jrv-bar .jb-top'); if(!top||top.querySelector('.jb-lupa')) return; var b=document.createElement('button'); b.type='button'; b.className='jb-x jb-lupa'; b.setAttribute('aria-label','Buscar cliente'); b.textContent='🔍'; b.onclick=function(){ window.jvLupaAbrir(); }; top.insertBefore(b,top.querySelector('.jb-x')); }catch(e){} }
   boton(); setInterval(function(){ if(!document.hidden) boton(); },5000);
