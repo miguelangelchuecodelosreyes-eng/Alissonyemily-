@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v425">
+<meta name="app-version" content="2026-12-10 v428">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v425';
+const APP_VERSION = '2026-12-10 v428';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -11623,6 +11623,10 @@ function _jBuscarDifuso(toks,lista){
   if(!cands.length) return [];
   const max=Math.max.apply(null,cands.map(x=>x.n));
   return cands.filter(x=>x.n===max).map(x=>x.c);
+}
+function _jLblCli(c){
+  const sem=(c.tipo||'diario')==='semanal';
+  return c.nombre+' · '+(sem?'Semanal'+(c.diaSemana?' '+c.diaSemana:''):'Diario')+' · saldo '+_jFm(c.saldo||0)+(c.capital||c.prestamo?' · '+_jFm(c.capital||0)+' → '+_jFm(c.prestamo||0):'');
 }
 function _jListaElegir(lista){
   return lista.slice(0,8).map((c,i)=>(i+1)+'. '+c.nombre+(c.cedula?' (CC '+c.cedula+')':'')+' — saldo '+_jFm(c.saldo||0)).join('\n');
@@ -21755,6 +21759,7 @@ body #viernes-fab{
   function recordar(c){var m=estado();m.cliente=c.id;m.ts=Date.now();window._jUltCli={id:c.id,ts:m.ts};window._jUltimoCliente=c.id;}
   function expandir(t){var m=estado(),AP=_jAliasGet();Object.keys(AP).sort(function(a,b){return b.length-a.length;}).forEach(function(k){var c=todos().find(function(c){return String(c.id)===String(AP[k]);});if(c) t=t.replace(_jAliasRegex(k),c.nombre);});return t;}
   function coincidencias(t){
+    if(window._jForzar&&Date.now()-window._jForzar.ts<6000){var cF=todos().filter(function(c){return c.id===window._jForzar.id;})[0];if(cF)return [cF];}
     var q=norm(t).replace(/[,.:;]/g,' '), list=todos(), completos=list.filter(function(c){return c.nombre&&(' '+q+' ').includes(' '+norm(c.nombre)+' ') || c.cedula&&String(c.cedula).length>=5&&q.split(/\W+/).includes(String(c.cedula));});
     if(completos.length) return completos;
     var stop=new Set(['de','del','la','el','los','las','cliente','saldo','cuota','pago','hoy','ayer','viernes','jarvis','cobra','buscar','gastos','prestamo','ruta']);
@@ -21889,7 +21894,7 @@ body #viernes-fab{
     try{ var _cu=cuidado(t,n); if(_cu) return _cu; }catch(e){}
     try{ if(!list.length){var _l=listas(t,n);if(_l)return _l;} else if(list.length===1){var _d=datosCliente(t,n,c);if(_d){recordar(c);return _d;}} }catch(e){}
     var individual=/\b(saldo|debe|le queda|le resta|cuanto queda|cuanto le falta)\b/.test(n)||list.length>0&&/prestamo|cuota|pago|abono|direccion|vive|semanal|mensual|diari|dia (?:paga|cobra|le toca)|cuando (?:paga|cobra)/.test(n);
-    if(list.length>1){window._jElegir={lista:list.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+list.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número; no voy a escoger por ti.';}
+    if(list.length>1){window._jElegir={lista:list.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+list.slice(0,8).map(function(c,i){return (i+1)+'. '+_jLblCli(c);}).join('\n')+'\nDime solo el número; no voy a escoger por ti.';}
     if(individual){
       var referencia=/\b(le|el|ella|ese|esa|su)\b/.test(n), nombre=n.match(/\b(?:de|a)\s+(.+)$/);
       if(!c&&nombre&&!/^(?:hoy|ayer|la semana|esta semana|un dia|todos)\b/.test(nombre[1]))return 'No encuentro ese cliente con seguridad. Dime su nombre completo o cédula.';
@@ -21963,6 +21968,7 @@ body #viernes-fab{
     return out;
   }
   async function _jContinuarCola(origen){
+    window._jForzar=null;
     var out=[], guard=0;
     while(window._jCola&&guard++<10){
       if(Date.now()-window._jCola.ts>300000){ window._jCola=null; break; }
@@ -21986,20 +21992,43 @@ body #viernes-fab{
     if(window._jCola&&!ocupado){ var extra=await _jContinuarCola(origen); if(extra.length) r1=r1+'\n\n'+extra.join('\n\n'); }
     return r1;
   }
+  function _jMultiPreguntar(M){
+    var k=M.pares.findIndex(function(p){return !p.id;}); if(k<0) return null;
+    var p=M.pares[k];
+    return '🤖 Jarvis: «'+p.nombre+'» coincide con varios. ¿A cuál le meto los '+_jFm(p.monto)+'?\n'+p.ops.slice(0,8).map(function(c,i){return (i+1)+'. '+_jLblCli(c);}).join('\n')+'\nDime solo el número (o «no» para cancelar). Todavía no hice cambios.';
+  }
+  async function _jMultiEjecutar(origen,M){
+    window._jMulti=null; window._jElegir=null; pendiente=null;
+    var salidas=[];
+    for(var q=0;q<M.pares.length;q++){
+      var p=M.pares[q]; window._jForzar={id:p.id,ts:Date.now()};
+      var rq=await resolver1(origen,'metele '+p.monto+' a '+p.nombre);
+      window._jForzar=null; salidas.push(rq);
+      if(window._jAcc&&q<M.pares.length-1){ window._jCola={segs:M.pares.slice(q+1).map(function(x){return 'metele '+x.monto+' a '+x.nombre;}),ts:Date.now()}; salidas.push('⏭️ Cuando termines esto sigo con: '+M.pares.slice(q+1).map(function(x){return x.nombre+' '+x.monto;}).join(', ')+'.'); break; }
+    }
+    return salidas.join('\n\n');
+  }
   async function resolver0(origen, pregunta){
+    if(window._jMulti&&Date.now()-window._jMulti.ts<300000&&!ocupado){
+      var M0=window._jMulti, tn=norm(String(pregunta)).replace(/[¿?¡!.,]/g,'').trim();
+      if(/^(no|nel|cancela|cancelar|olvidalo|dejalo|mejor no)$/.test(tn)){ window._jMulti=null; return '🤖 Jarvis: Listo jefe, no metí ninguna cuota.'; }
+      var nm=tn.match(/^(?:el |la |numero |opcion |#)?(\d{1,2})$/);
+      if(nm){
+        var kk=M0.pares.findIndex(function(p){return !p.id;}), pp=M0.pares[kk], cc=pp.ops[+nm[1]-1];
+        if(!cc) return '🤖 Jarvis: Ese número no está en la lista, jefe. Dime uno de 1 a '+Math.min(8,pp.ops.length)+'.';
+        pp.id=cc.id; M0.ts=Date.now();
+        var sig=_jMultiPreguntar(M0); if(sig) return sig;
+        return _jMultiEjecutar(origen,M0);
+      }
+      window._jMulti=null;
+    } else if(window._jMulti) window._jMulti=null;
     var pares=_jPartirCuotas(pregunta);
     if(pares&&!ocupado){
-      var malos=[];
-      pares.forEach(function(p){ var cs=coincidencias(p.nombre); if(cs.length!==1) malos.push(cs.length>1?('«'+p.nombre+'» coincide con varios ('+cs.slice(0,4).map(function(c){return c.nombre;}).join(', ')+')'):('no encuentro a «'+p.nombre+'»')); });
+      var malos=[], ps2=[];
+      pares.forEach(function(p){ var cs=coincidencias(p.nombre); if(cs.length===0) malos.push('no encuentro a «'+p.nombre+'»'); else ps2.push({monto:p.monto,nombre:p.nombre,id:cs.length===1?cs[0].id:null,ops:cs}); });
       if(malos.length) return '🤖 Jarvis: No hice cambios, jefe: '+malos.join('; ')+'. Dime los nombres más completos.';
-      window._jElegir=null; pendiente=null;
-      var salidas=[];
-      for(var q=0;q<pares.length;q++){
-        var rq=await resolver1(origen,'metele '+pares[q].monto+' a '+pares[q].nombre);
-        salidas.push(rq);
-        if(window._jAcc&&q<pares.length-1){ window._jCola={segs:pares.slice(q+1).map(function(p){return 'metele '+p.monto+' a '+p.nombre;}),ts:Date.now()}; salidas.push('⏭️ Cuando termines esto sigo con: '+pares.slice(q+1).map(function(p){return p.nombre+' '+p.monto;}).join(', ')+'.'); break; }
-      }
-      return salidas.join('\n\n');
+      if(ps2.some(function(p){return !p.id;})){ var M1={pares:ps2,ts:Date.now()}; window._jMulti=M1; return _jMultiPreguntar(M1); }
+      return _jMultiEjecutar(origen,{pares:ps2});
     }
     return resolver1(origen,pregunta);
   }
@@ -22014,13 +22043,13 @@ body #viernes-fab{
       if(/^\s*(?:llama|llamale|llamar|marca|marcale|telefonea)\b/i.test(norm(t))){
         var lc=coincidencias(t);
         if(lc.length===1){var tl=String(lc[0].tel||'').replace(/[^\d+]/g,'');recordar(lc[0]);if(!tl)return '🤖 Jarvis: '+lc[0].nombre+' no tiene teléfono registrado, jefe.';setTimeout(function(){window.location.href='tel:'+tl;},400);return '🤖 Jarvis: 📞 Llamando a '+lc[0].nombre+' ('+tl+')… si no abre el marcador, toca el botón Llamar de su ficha.';}
-        if(lc.length>1){window._jElegir={lista:lc.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+lc.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número. No hice cambios.';}
+        if(lc.length>1){window._jElegir={lista:lc.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+lc.slice(0,8).map(function(c,i){return (i+1)+'. '+_jLblCli(c);}).join('\n')+'\nDime solo el número. No hice cambios.';}
       }
       var _nt=norm(t), _mt=_nt.match(/(\d[\d ]{6,}\d)\s*$/);
       if(_mt&&/\b(cambi|pon|ponle|ponla|modific|actualiz|corrig|edit|registr|anota|guarda)\w*/.test(_nt)&&/\b(telefono|celular|numero|cel)\b/.test(_nt)&&!/\bcedula\b/.test(_nt)){
         var tc=coincidencias(t.replace(_mt[0],''));
         if(tc.length===1){var nv=_mt[1].replace(/\s+/g,''),cls=getClientes(),ix=cls.findIndex(function(x){return x.id===tc[0].id;});if(ix>=0){var antes=cls[ix].tel||'';cls[ix].tel=nv;saveClientes(cls);try{_jRefrescar(cls[ix].id);}catch(e){}recordar(tc[0]);return '🤖 Jarvis: ✅ cambié el teléfono de '+tc[0].nombre+' → '+nv+' (antes: '+(antes||'sin número')+').';}}
-        if(tc.length>1){window._jElegir={lista:tc.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+tc.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número. No hice cambios.';}
+        if(tc.length>1){window._jElegir={lista:tc.slice(0,8),texto:t,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+tc.slice(0,8).map(function(c,i){return (i+1)+'. '+_jLblCli(c);}).join('\n')+'\nDime solo el número. No hice cambios.';}
       }
       if(window._jSemPend&&Date.now()-window._jSemPend.ts<600000){
         var sp=window._jSemPend, nsp=norm(t).replace(/[¿?¡!.,]/g,'').trim();
@@ -22031,7 +22060,10 @@ body #viernes-fab{
         var nn=norm(t).match(/^(?:el |la |numero |opcion |#)?(\d{1,2})$/);
         if(nn){ var el=window._jElegir, cE=el.lista[+nn[1]-1];
           if(!cE) return 'Ese número no está en la lista, jefe. Dime uno de 1 a '+el.lista.length+'.';
-          window._jElegir=null; pendiente=null; recordar(cE);
+          window._jElegir=null; pendiente=null; recordar(cE); window._jForzar={id:cE.id,ts:Date.now()};
+          { var _tx=norm(el.texto||''); if(!/\d/.test(_tx)&&!/\b(cobra|cobrale|metele|mete|ingresa|registra|anota|renueva|elimina|borra|llama|llamale|cambia|corrige|abre|busca|ruta|pon|ponle|mueve)\b/.test(_tx)){
+              window._jForzar=null; var _up=(cE.pagos&&cE.pagos[0])?(' · último pago '+_jFm(cE.pagos[0].monto)+' ('+cE.pagos[0].fecha+')'):' · sin pagos';
+              return '🤖 Jarvis: 📂 '+_jLblCli(cE)+_up+'\nDime la cuota, por ejemplo «cobrale 30», y se la pongo a este.'; } }
           var mm=el.texto.match(/^(.*\b(?:de|a|al|para)\s+)(.+)$/i); t=mm?mm[1]+cE.nombre:el.texto+' '+cE.nombre; f=fecha(t); if(f)m.fecha=f;
         }
       }
@@ -22039,7 +22071,7 @@ body #viernes-fab{
       if(pendiente&&Date.now()-pendiente.ts<TTL&&!/^(?:cobra|cobrale|busca|buscar|abre|abrir|metele|mete|ingresa|registra|anota|renueva|elimina|borra)\b/.test(norm(t))){
         var pc=coincidencias(t);
         if(/^(no|cancela|cancelar|olvidalo|dejalo)\b/.test(norm(t))){pendiente=null;return (origen==='V'?'💅 Viernes':'🤖 Jarvis')+': Listo, lo dejo así. No hice cambios.';}
-        if(pc.length>1){window._jElegir={lista:pc.slice(0,8),texto:pendiente.texto,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+pc.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número.';}
+        if(pc.length>1){window._jElegir={lista:pc.slice(0,8),texto:pendiente.texto,ts:Date.now()};return 'Hay varios clientes, jefe:\n'+pc.slice(0,8).map(function(c,i){return (i+1)+'. '+_jLblCli(c);}).join('\n')+'\nDime solo el número.';}
         if(pc.length===1){var pv=pendiente;pendiente=null;recordar(pc[0]);t=pv.texto.replace(/\s+(?:a|de)\s*$/i,'')+(pv.de==='V'?' de ':' a ')+pc[0].nombre;}
       }
       var ps=partes(t), js=ps.filter(function(p){return dueno(p)==='J';}), vs=ps.filter(function(p){return dueno(p)==='V';}), out=[];
@@ -22049,7 +22081,7 @@ body #viernes-fab{
         for(var i=0;i<js.length;i++){
           var p=expandir(js[i]), cs=coincidencias(p);
           if(/^(hola|buenos dias|buenas tardes|buenas noches|gracias|saluda)[.! ]*$/.test(norm(p))){if(window._vPres&&window._vPres()){aviso('🤖 ¡Hola, jefe! 💅 Aquí estamos los dos.');try{window.viernes.juntos(0);}catch(e){}out.push('🤖 Jarvis: ¡Aquí estamos! Yo me encargo de las acciones y Viernes de tus cuentas.');}else{aviso('🤖 ¡Hola, jefe!');out.push('🤖 Jarvis: ¡Aquí estoy, jefe! Si quiere que venga Viernes, dígame: “dile a Viernes que venga”.');}continue;}
-          if(cs.length>1){window._jElegir={lista:cs.slice(0,8),texto:p,ts:Date.now()};out.push('Hay varios clientes, jefe:\n'+cs.slice(0,8).map(function(c,i){return (i+1)+'. '+c.nombre;}).join('\n')+'\nDime solo el número. No hice cambios.');continue;}
+          if(cs.length>1){window._jElegir={lista:cs.slice(0,8),texto:p,ts:Date.now()};out.push('Hay varios clientes, jefe:\n'+cs.slice(0,8).map(function(c,i){return (i+1)+'. '+_jLblCli(c);}).join('\n')+'\nDime solo el número. No hice cambios.');continue;}
           if(cs.length===1)recordar(cs[0]);
           if(/^(?:cobra|cobrale|busca|buscar|abre|abrir)(?:\s+la ficha)?\s+(?:a\s+|de\s+)?/i.test(norm(p))&&!cs.length&&!/\b(clientes|cuentas|gastos|prestamos|ruta|menu|ajustes|sistema|historial|notas)\b/.test(norm(p))&&!/\b(le|el|ella|ese|esa|su)\b/.test(norm(p))){var verbo=norm(p).split(/\s+/)[0];pendiente={de:'J',texto:p.replace(/\s+(?:a|de)\s+.+$/i,''),ts:Date.now()};out.push('🤖 Jarvis: ¿A qué cliente quieres que '+({cobra:'le cobre',cobrale:'le cobre',busca:'busque',buscar:'busque',abre:'le abra la ficha',abrir:'le abra la ficha'}[verbo]||'se lo haga')+'? Dime su nombre completo o cédula. No hice cambios todavía.');continue;}
           if(!cs.length&&/^(?:metele|mete|ingresa|registra|anota|abona|renueva|elimina|borra)\b/.test(norm(p))&&!/\b(le|el|ella|ese|esa|su|gasto|gastos|nota|apodo)\b/.test(norm(p))&&!actual()){pendiente={de:'J',texto:p,ts:Date.now()};out.push('🤖 Jarvis: ¿A qué cliente se lo hago? Dime su nombre completo o cédula. No hice cambios todavía.');continue;}
@@ -23646,6 +23678,11 @@ body:not([data-pant="clientes"]) .header{display:none!important}
       try{hay=_jBuscar(n.replace(/\b(a el|a ella|con el|con ella|para el|para ella|ese cliente|este cliente|el mismo|la misma|el tambien|ella tambien)\b/g,' ')).length===1&&/[a-z]{4,}/.test(n.replace(/\b(cobra|cobrale|metele|ingresa|registra|pon|ponle|dale|cuota|tambien|de|la|el|a|y)\b/g,''))&&false;}catch(e){}
       if(c0&&!hay){n=n.replace(/\b(a el tambien|a ella tambien|a el|a ella|con el|con ella|para el|para ella|ese cliente|este cliente|el mismo|la misma|el tambien|ella tambien)\b/,'a '+norm(c0.nombre));cambio=true;}
     }
+    if(U&&Date.now()-U.ts<20*60*1000){
+      var mc=n.replace(/[,.¿?¡!]+/g,' ').trim().match(/^(?:cobrale|cobra|metele|ingresale|ponle|registrale)\s+(\d+(?:[.,]\d+)?)$/);
+      var c1=cls().filter(function(x){return x.id===U.id;})[0];
+      if(mc&&c1){window._jForzar={id:c1.id,ts:Date.now()};return 'metele '+mc[1]+' a '+norm(c1.nombre);}
+    }
     return cambio?n:t;
   }
   function unico(txt){var m=[];try{m=_jBuscar(txt)||[];}catch(e){}return m;}
@@ -23847,7 +23884,8 @@ body:not([data-pant="clientes"]) .header{display:none!important}
   function cuotasCliente(n){
     var m=n.match(/cuantas? (?:cuotas?|pagos?|abonos?) (?:a |ha |han |le ha |le han )?(?:dado|pagado|metido|ingresado|hecho|dio|pago|metio|abono)\s+(.+?)(?:\s+(?:esta semana|la semana|semana pasada|la semana pasada|este mes|el mes|hoy|ayer))?$/)||n.match(/cuantas? (?:cuotas?|pagos?|abonos?) (?:de|tiene|lleva)\s+(.+?)(?:\s+(?:esta semana|la semana|semana pasada|la semana pasada|este mes|el mes|hoy|ayer))?$/);
     if(!m)return null;
-    var nom=m[1].replace(/\s+(esta|la|este|el)$/,'').trim(), f=hoy(), a,b,et;
+    var nom=m[1].replace(/\s+(en total|total|todas|todo|en todo|desde que empezo|del prestamo)$/,'').replace(/\s+(esta|la|este|el)$/,'').trim(), f=hoy(), a,b,et;
+    if(!/\b(esta semana|la semana|semana pasada|este mes|el mes|hoy|ayer)\b/.test(n))return {total:nom};
     if(/semana pasada/.test(n)){var lun=dsum(f,-(((dobj(f).getDay()+6)%7)+7));a=lun;b=dsum(lun,6);et='la semana pasada';}
     else if(/\bmes\b/.test(n)){a=f.slice(0,8)+'01';b=f;et='este mes';}
     else if(/\bayer\b/.test(n)){a=b=dsum(f,-1);et='ayer';}
@@ -23883,7 +23921,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
       if((r=recordatorioCmd(n))!==null&&r)return r;
       if((r=masivoCmd(n))!==null&&r)return r;
       if((r=corregirCmd(n))!==null&&r)return r;
-      if((r=cuotasCliente(n))!==null&&r)return r;
+      if((r=cuotasCliente(n))!==null&&r){if(typeof r==='object')return o.call(J,origen,'cuotas de '+r.total);return r;}
       if(/\b(resumen del dia|como voy|como va el dia|como vamos|que tal el dia|balance del dia|como va hoy|como nos va)\b/.test(n)&&!/\b(contra|comparado|vs|versus)\b/.test(n))return PV+resumen();
       if(/\b(clientes? en riesgo|morosos?|mas atrasados|quienes? (estan|van|andan) (muy )?atrasados|quien(es)? no (ha|han) pagado|dejaron de pagar|malos pagadores|clientes? peligros)/.test(n))return riesgo();
       if(/\b(contra|comparado con|comparame|comparar|versus|\bvs\b)\b/.test(n)&&/\b(voy|hoy|vamos|dia|cobr)/.test(n))return comparar(n);
@@ -23892,7 +23930,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
       return o.call(J,origen,t);
     }
     J.resolver=async function(origen,p){
-      var esSi=YES.test(norm(p).trim());if(!esSi)window._m423Last=String(p);var antes=snap(),res=await corre(origen,p),des=snap();
+      var esSi=YES.test(norm(p).trim());if(!esSi)window._m423Last=String(p);var antes=snap(),res=await corre(origen,p);window._jForzar=null;var des=snap();
       try{if(antes!==des&&antes&&des&&antes.length<3000000&&!/^(deshaz|deshacer)/.test(norm(p).trim())&&!(res&&/↩️/.test(String(res)))){UNDO.push({cmd:String(esSi&&window._m423Last?window._m423Last:p).slice(0,60),before:antes,after:des,ts:Date.now()});if(UNDO.length>8)UNDO.shift();}}catch(e){}
       return res;
     };
