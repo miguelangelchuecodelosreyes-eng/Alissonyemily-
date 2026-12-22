@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v428">
+<meta name="app-version" content="2026-12-10 v430">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -5278,7 +5278,7 @@ function renderClientes(){
   // Solo mostrar clientes con saldo > 0 (los cancelados van a Detalles)
   const clientesBase=todosClientes.filter(c=>c.saldo>0).filter(c=>{
     if(!busqLow) return true;
-    return (c.nombre||"").toLowerCase().includes(busqLow)||(c.cedula||"").includes(busqLow);
+    return window._bqOk?window._bqOk(c,busqLow,todosClientes):((c.nombre||"").toLowerCase().includes(busqLow)||(c.cedula||"").includes(busqLow));
   });
   const _okTipo=(typeof filtroTipoOK==='function')?filtroTipoOK:function(){return true;};
   const clientes=clientesBase.filter(_okTipo);
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v428';
+const APP_VERSION = '2026-12-10 v430';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19395,7 +19395,7 @@ body:has(#pantalla-clientes.activa) #cl-fab{display:flex}
 #cl-menu button:last-child{border-bottom:0}
 body:has(#pantalla-clientes.activa) #clientes-lista{padding-bottom:70px}
 </style>
-<div id="cl-menu"><button class="aj" onclick="clMenu(0);irA('ajustes')">⚙️ Ajustes</button><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);try{window.jvLupaAbrir('',true)}catch(e){}">🔍 Buscar cliente</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
+<div id="cl-menu"><button class="aj" onclick="clMenu(0);irA('ajustes')">⚙️ Ajustes</button><button onclick="clMenu(0);abrirModalNuevoOHistorial()">➕ Nuevo</button><button onclick="clMenu(0);try{window.jvLupaAbrir('',true)}catch(e){}">🔍 Buscar cliente</button><button onclick="clMenu(0);try{window.abrirCopiasAuto()}catch(e){}">🗂️ Copias automáticas</button><button onclick="clMenu(0);toggleVistaCompacta()">☰ Vista: <b id="cl-vista-lbl">…</b></button><button onclick="clMenu(0);abrirImpresionRuta()">📄 PDF Ruta</button><button onclick="clMenu(0);descargarBackupDirecto()">💾 Backup</button><button onclick="clMenu(0);subirFotosANube()">☁️ Subir fotos a la nube</button><button onclick="clMenu(0);abrirNotasDia()">📝 Notas <b id="cl-notas-n" style="display:none;background:#f59e0b;color:#fff;border-radius:10px;padding:0 8px;font-size:12px;margin-left:4px">0</b></button></div>
 <button id="cl-fab" onclick="clMenu()">⋯</button>
 <script id="menu-clientes-js">
 (function(){
@@ -23947,6 +23947,143 @@ body:not([data-pant="clientes"]) .header{display:none!important}
     var d=dia(f),pr=chequeo(),u=[];pr.forEach(function(x){if(u.indexOf(x)<0)u.push(x);});
     showToast('💅 Viernes: hoy llevas '+F(d.t)+' cobrado'+(u.length?' · vi '+u.length+' cosas raras, pídeme «chequeo completo»':'')+'. Pídeme «resumen del día» para más.');
   }catch(e){}},9000);
+})();
+</script>
+<style id="v429-diseno-E">
+/* Diseño E: oscuro plano, sin colores. Solo apariencia. */
+#pantalla-detalles,#pantalla-prestamos{color:#f9fafb}
+#pantalla-detalles > div:nth-of-type(1) > div:first-child{background:#1f2937!important;border:1px solid #374151!important;border-radius:12px!important}
+#pantalla-detalles > div:nth-of-type(1) > div:first-child span{color:#9ca3af!important}
+#pantalla-detalles #det-filtro-fecha{color:#f9fafb!important;color-scheme:dark}
+#pantalla-detalles > div:nth-of-type(1) > button{background:#374151!important;color:#f9fafb!important;border-radius:12px!important;box-shadow:none!important}
+#pantalla-detalles > div:nth-of-type(2),#pantalla-prestamos > div:nth-of-type(1){background:#1f2937!important;border:1px solid #374151;border-radius:14px!important;box-shadow:none!important}
+#pantalla-detalles > div:nth-of-type(2) > div:first-child,#pantalla-prestamos > div:nth-of-type(1) > div:first-child{color:#9ca3af!important;letter-spacing:1.5px!important}
+#pantalla-detalles > div:nth-of-type(2) > div:nth-child(2) > div,#pantalla-prestamos > div:nth-of-type(1) > div:nth-child(2) > div{background:#111827!important;text-align:center;border-radius:10px!important}
+#pantalla-detalles > div:nth-of-type(2) > div:nth-child(2) > div > div:first-child,#pantalla-prestamos > div:nth-of-type(1) > div:nth-child(2) > div > div:first-child{color:#9ca3af!important}
+#res-total-cuotas,#res-total-cancelados,#pres-nuevos-hoy,#pres-renovados-hoy,#pres-total-historico{color:#f9fafb!important}
+#res-num-cuotas,#res-monto-cancelados,#pres-num-nuevos,#pres-num-renovados,#pres-detalle-historico{color:#9ca3af!important}
+#pantalla-prestamos > div:nth-of-type(1) > div:nth-child(3){background:#111827!important;border:1px solid #374151!important;border-radius:12px!important}
+#pantalla-prestamos > div:nth-of-type(1) > div:nth-child(3) > div:first-child{color:#9ca3af!important}
+#pantalla-detalles div[style*="letter-spacing:2px"][style*="color:#888"],#pantalla-prestamos div[style*="letter-spacing:2px"][style*="color:#888"]{color:#9ca3af!important;border-bottom:1px solid #263041;padding-bottom:8px!important}
+#pantalla-detalles .pl-f,#pantalla-prestamos .pl-f{color:#9ca3af!important}
+#bloque-resumen-semanal{background:#1f2937!important;border:1px solid #374151!important;border-radius:14px!important;box-shadow:none!important}
+#bloque-resumen-semanal > div:nth-child(1){background:#111827!important}
+#bloque-resumen-semanal > div:nth-child(2){background:#374151!important}
+#bloque-resumen-semanal > div:nth-child(2) > div{background:#1f2937!important}
+#bloque-resumen-semanal > div:nth-child(2) > div > div:first-child{color:#9ca3af!important}
+#resumen-sem-prestado,#resumen-sem-papeleria{color:#f9fafb!important}
+#resumen-sem-prestado-dias,#resumen-sem-papeleria-dias{color:#6b7280!important}
+#bloque-resumen-semanal > div:nth-child(3){background:#111827!important;border-top:1px solid #374151!important}
+#bloque-resumen-semanal > div:nth-child(3) button{background:#374151!important;color:#f9fafb!important;border:0!important}
+#resumen-sem-semana{color:#9ca3af!important}
+#btn-ver-historial{background:#374151!important;color:#f9fafb!important;border-radius:12px!important}
+</style>
+<script id="v429-sin-emojis">
+(function(){
+  var RE=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?\s*/gu;
+  function limpia(){
+    try{
+      ['pantalla-detalles','pantalla-prestamos'].forEach(function(id){
+        var p=document.getElementById(id);if(!p||p.offsetParent===null)return;
+        var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null),n,l=[];
+        while((n=w.nextNode())){if(RE.test(n.nodeValue)){l.push(n);}RE.lastIndex=0;}
+        l.forEach(function(x){if(x.parentNode&&x.parentNode.closest&&x.parentNode.closest('button'))return;var v=x.nodeValue.replace(RE,'');if(v!==x.nodeValue)x.nodeValue=v;});
+      });
+    }catch(e){}
+  }
+  setInterval(limpia,1500);
+})();
+</script>
+<script id="busqueda-v430">
+(function(){
+  'use strict';
+  function nz(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  var memo={q:null,arr:null,ids:null};
+  function exacto(c,toks,nom){
+    var ced=String(c.cedula||'');
+    return toks.every(function(t){return nom.indexOf(t)>=0||(/^\d+$/.test(t)&&ced.indexOf(t)>=0);});
+  }
+  function difuso(c,toks){
+    var pals=nz(c.nombre).split(/\s+/).filter(Boolean);
+    return toks.every(function(t){
+      if(t.length<3)return nz(c.nombre).indexOf(t)>=0;
+      return pals.some(function(w){
+        if(w.indexOf(t)===0||w.indexOf(t)>=0&&t.length>=4)return true;
+        try{ if(_jFon(t).length<3)return false; if(_jFon(t)===_jFon(w)||_jFon(w).indexOf(_jFon(t))===0)return true;
+          var d=_jLev(_jFon(t),_jFon(w.slice(0,Math.max(t.length,w.length)))); var L=Math.min(t.length,w.length);
+          if(L>=4&&d<=(L>=7?2:1))return true;
+          var d2=_jLev(_jFon(t),_jFon(w.slice(0,t.length+1))); if(t.length>=4&&d2<=1)return true; }catch(e){}
+        return false;
+      });
+    });
+  }
+  window._bqOk=function(c,q,arr){
+    if(memo.q!==q||memo.arr!==arr){
+      var toks=nz(q).split(/\s+/).filter(Boolean),ids={},n=0;
+      arr.forEach(function(x){if(x&&x.saldo>0&&exacto(x,toks,nz(x.nombre))){ids[x.id]=1;n++;}});
+      if(!n&&q.replace(/\s/g,'').length>=3){arr.forEach(function(x){if(x&&x.saldo>0&&difuso(x,toks))ids[x.id]=1;});}
+      memo={q:q,arr:arr,ids:ids};
+    }
+    return !!memo.ids[c.id];
+  };
+})();
+</script>
+<script id="copias-auto-v430">
+(function(){
+  'use strict';
+  var DB='ae_copias',ST='c';
+  function abre(){return new Promise(function(ok,no){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST,{keyPath:'k'});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};});}
+  function tx(db,modo){return db.transaction(ST,modo).objectStore(ST);}
+  function todas(){return abre().then(function(db){return new Promise(function(ok){var q=tx(db,'readonly').getAll();q.onsuccess=function(){ok(q.result||[]);};q.onerror=function(){ok([]);};});});}
+  function pon(o){return abre().then(function(db){return new Promise(function(ok){var q=tx(db,'readwrite').put(o);q.onsuccess=q.onerror=function(){ok();};});});}
+  function quita(k){return abre().then(function(db){return new Promise(function(ok){var q=tx(db,'readwrite').delete(k);q.onsuccess=q.onerror=function(){ok();};});});}
+  function hoy(){try{return fechaHoy();}catch(e){return new Date().toISOString().slice(0,10);}}
+  function actual(){try{return localStorage.getItem('clientes_v1');}catch(e){return null;}}
+  function hacer(tipo){
+    var j=actual();if(!j||j.length<10)return Promise.resolve(false);
+    var n=0;try{n=JSON.parse(j).length;}catch(e){return Promise.resolve(false);}
+    if(!n)return Promise.resolve(false);
+    var k=tipo==='dia'?'d-'+hoy():'p-'+Date.now();
+    return pon({k:k,tipo:tipo,fecha:hoy(),ts:Date.now(),n:n,json:j}).then(poda).then(function(){return true;});
+  }
+  function poda(){return todas().then(function(l){
+    var d=l.filter(function(x){return x.tipo==='dia';}).sort(function(a,b){return b.ts-a.ts;}),p=l.filter(function(x){return x.tipo==='pre';}).sort(function(a,b){return b.ts-a.ts;});
+    return Promise.all(d.slice(7).concat(p.slice(3)).map(function(x){return quita(x.k);}));});}
+  function diaria(){
+    try{ if(!window.indexedDB)return;
+      todas().then(function(l){
+        if(l.some(function(x){return x.k==='d-'+hoy();}))return;
+        /* solo si la app ya cargó los clientes */ hacer('dia');
+      });
+    }catch(e){}
+  }
+  setTimeout(diaria,25000);setInterval(diaria,3600000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(diaria,3000);});
+
+  function fmtF(ts){var d=new Date(ts);return d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});}
+  window.abrirCopiasAuto=function(){
+    todas().then(function(l){
+      l.sort(function(a,b){return b.ts-a.ts;});
+      var o=document.getElementById('ov-copias430');if(o)o.remove();
+      o=document.createElement('div');o.id='ov-copias430';
+      o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px';
+      var h='<div style="background:#fff;border-radius:16px;padding:16px;max-width:360px;width:100%;max-height:80vh;overflow:auto;font-family:inherit;color:#111"><div style="font-size:16px;font-weight:800;margin-bottom:4px">Copias automáticas</div><div style="font-size:12px;color:#6b7280;margin-bottom:10px">Se guarda una por día en este celular (últimos 7 días). Al restaurar, primero guardo una copia de cómo está ahora.</div>';
+      if(!l.length)h+='<div style="padding:14px 0;color:#6b7280;font-size:14px">Todavía no hay copias. La primera se hace sola al abrir la app.</div>';
+      l.forEach(function(x){h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #eee"><div style="font-size:13px"><b>'+(x.tipo==='dia'?'Copia del día':'Antes de restaurar')+'</b><br><span style="color:#6b7280">'+fmtF(x.ts)+' · '+x.n+' clientes</span></div><button data-k="'+x.k+'" style="padding:8px 12px;border-radius:10px;border:0;background:#111;color:#fff;font-size:13px;font-weight:700;min-height:0">Restaurar</button></div>';});
+      h+='<button id="cp430-x" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid #ccc;background:#f4f4f5;color:#111;font-size:15px">Cerrar</button></div>';
+      o.innerHTML=h;document.body.appendChild(o);
+      o.querySelector('#cp430-x').onclick=function(){o.remove();};
+      o.querySelectorAll('button[data-k]').forEach(function(b){b.onclick=function(){
+        var x=l.filter(function(y){return y.k===b.getAttribute('data-k');})[0];if(!x)return;
+        if(!confirm('¿Restaurar la copia del '+fmtF(x.ts)+' ('+x.n+' clientes)? Lo de ahora se reemplaza.'))return;
+        hacer('pre').then(function(){
+          try{saveClientes(JSON.parse(x.json));}catch(e){try{localStorage.setItem('clientes_v1',x.json);}catch(e2){}}
+          window._datosHoy=null;try{recalcularCuentas();}catch(e){}try{renderClientes();}catch(e){}
+          o.remove();if(typeof showToast==='function')showToast('Copia restaurada: '+x.n+' clientes');
+        });
+      };});
+    });
+  };
 })();
 </script>
 </body>
