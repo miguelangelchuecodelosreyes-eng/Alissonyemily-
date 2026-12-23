@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v433">
+<meta name="app-version" content="2026-12-10 v434">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v433';
+const APP_VERSION = '2026-12-10 v434';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24126,6 +24126,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
   function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function ls(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
   function cls(){try{return getClientes()||[];}catch(e){return [];}}
+  function hoyReal(){try{return fechaHoy();}catch(e){return new Date().toISOString().slice(0,10);}}
   function fAct(){try{return getFechaActiva();}catch(e){return new Date().toISOString().slice(0,10);}}
   function cerrar(id){var o=document.getElementById(id);if(o)o.remove();}
 
@@ -24234,7 +24235,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
   /* ===== 5. lista de cobro del día ===== */
   var DN=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
   function lista(){
-    var f=fAct(),p=f.split('-'),dh=DN[new Date(+p[0],+p[1]-1,+p[2],12).getDay()],mp=cartones();
+    var f=hoyReal(),p=f.split('-'),dh=DN[new Date(+p[0],+p[1]-1,+p[2],12).getDay()],mp=cartones();
     var act=cls().filter(function(c){return c&&c.nombre&&!c.cancelado&&!c.volado&&(c.saldo||0)>0;});
     var faltan=[],pagaron=[];
     act.forEach(function(c,i){
@@ -24262,17 +24263,20 @@ body:not([data-pant="clientes"]) .header{display:none!important}
       if(L.pagaron.length){h+='<div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#6b7280;margin:16px 0 2px">YA PAGARON HOY ('+L.pagaron.length+')</div>';
         L.pagaron.forEach(function(it){h+='<div class="lc-f ok"><div class="n">'+it.pos+'</div><div class="m"><b>'+nomCt(it)+'</b><span>'+F(it.pagado)+'</span></div></div>';});}
       h+='</div><div style="padding:10px 16px 16px"><button id="lc431-x" style="width:100%;padding:13px;border-radius:10px;border:1px solid #ccc;background:#f4f4f5;color:#111;font-size:15px;min-height:0">Cerrar</button></div></div>';
-      var sc=o.querySelector('.lcb431'),st=sc?sc.scrollTop:0;
+      var sc=o.querySelector('.lcb431'),st=sc?sc.scrollTop:0,guard={};o.querySelectorAll('.lc-f[data-id] input').forEach(function(i){if(i.value)guard[i.parentNode.getAttribute('data-id')]=i.value;});
       o.innerHTML=h;var nb=o.querySelector('.lcb431');if(nb)nb.scrollTop=st;
+      o.querySelectorAll('.lc-f[data-id]').forEach(function(r){var g=guard[r.getAttribute('data-id')];if(g)r.querySelector('input').value=g;});
       o.querySelector('#lc431-x').onclick=function(){o.remove();};
       o.querySelectorAll('.lc-f[data-id] button').forEach(function(b){b.onclick=function(){
         var row=b.parentNode,id=row.getAttribute('data-id'),c=cls().filter(function(x){return String(x.id)===id;})[0];if(!c)return;
         var inp=row.querySelector('input'),v=parseFloat(inp.value)||0;
         if(v<=0){v=c.cuotaSugerida||0;if(!(v>0)){inp.focus();try{showToast('Escribe la cuota');}catch(e){}return;}if(!confirm('¿Cobrar '+F(v)+' a '+c.nombre+'?'))return;}
-        b.disabled=true;
-        try{window._jPagoOK=true;window._jDupOK=false;var r=_jRegistrarPagoJ(c,v);}catch(e){try{showToast('No pude cobrar: '+e.message);}catch(x){}}
+        b.disabled=true;var r='';
+        try{window._jPagoOK=true;window._jDupOK=false;try{setFechaActiva(hoyReal());}catch(e){}r=_jRegistrarPagoJ(c,v);}catch(e){r='No pude cobrar: '+e.message;}
         finally{window._jPagoOK=false;}
-        setTimeout(pinta,150);
+        if(!/^✅/.test(String(r))){try{alert(String(r).replace(/^[^A-Za-zÁÉÍÓÚ¿]+/,''));}catch(e){}}
+        else{try{showToast('Cobrado '+F(v)+' a '+c.nombre);}catch(e){}}
+        setTimeout(pinta,100);
       };});
     }
     pinta();
