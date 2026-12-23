@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v434">
+<meta name="app-version" content="2026-12-10 v435">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v434';
+const APP_VERSION = '2026-12-10 v435';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24175,11 +24175,6 @@ body:not([data-pant="clientes"]) .header{display:none!important}
         if(!c||c.id==null)return;
         var n=nm[c.id];
         if(!n){items.push({tipo:'cliente',ts:Date.now(),idx:i,cli:liviano(c)});return;}
-        var b0=bolsa(c),b1=bolsa(n);
-        (c.pagos||[]).forEach(function(p,pi){
-          var k=(p.fecha||'')+'|'+(p.monto||0);
-          if((b0[k]||0)>(b1[k]||0)){b0[k]--;items.push({tipo:'cuota',ts:Date.now(),cid:c.id,nombre:c.nombre,pi:pi,pago:p});}
-        });
       });
       return items;
     }catch(e){return [];}
@@ -24199,9 +24194,9 @@ body:not([data-pant="clientes"]) .header{display:none!important}
   function fmtF(ts){var d=new Date(ts);return d.toLocaleDateString('es-CO',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});}
   window.abrirPapelera=function(){
     cerrar('ov-pap431');
-    var l=pap().filter(function(x){return Date.now()-x.ts<DIAS30;}).sort(function(a,b){return b.ts-a.ts;});
+    var l=pap().filter(function(x){return x.tipo==='cliente'&&Date.now()-x.ts<DIAS30;}).sort(function(a,b){return b.ts-a.ts;});
     var o=document.createElement('div');o.id='ov-pap431';
-    var h='<div class="lcp431"><div class="lch431"><div style="font-size:16px;font-weight:800">Papelera</div><div style="font-size:12px;color:#6b7280">Lo que eliminaste en los últimos 30 días. Toca Restaurar para recuperarlo.</div></div><div class="lcb431">';
+    var h='<div class="lcp431"><div class="lch431"><div style="font-size:16px;font-weight:800">Papelera</div><div style="font-size:12px;color:#6b7280">Los clientes que eliminaste en los últimos 30 días. Toca Restaurar para recuperarlos.</div></div><div class="lcb431">';
     if(!l.length)h+='<div style="padding:18px 0;color:#6b7280;font-size:14px">La papelera está vacía.</div>';
     l.forEach(function(x,i){
       var et=x.tipo==='cliente'?'<b>Cliente '+(x.cli.nombre||'')+'</b><br><span style="color:#6b7280">saldo '+F(x.cli.saldo)+' · eliminado '+fmtF(x.ts)+'</span>':'<b>Cuota de '+(x.nombre||'')+'</b><br><span style="color:#6b7280">'+F(x.pago.monto)+' del '+String(x.pago.fecha||'').slice(0,10)+' · eliminada '+fmtF(x.ts)+'</span>';
