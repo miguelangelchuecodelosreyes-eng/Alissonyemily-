@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v432">
+<meta name="app-version" content="2026-12-10 v433">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v432';
+const APP_VERSION = '2026-12-10 v433';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24254,7 +24254,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
     o.onclick=function(e){if(e.target===o)o.remove();};
     function pinta(){
       var L=lista(),tot=L.pagaron.reduce(function(a,x){return a+x.pagado;},0),pend=L.faltan.reduce(function(a,x){return a+(x.c.cuotaSugerida||0);},0);
-      var h='<div class="lcp431"><div class="lch431"><div style="font-size:16px;font-weight:800">Lista de cobro de hoy</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Faltan '+L.faltan.length+' ('+F(pend)+' en cuotas) · Ya cobrado '+F(tot)+' en '+L.pagaron.length+'</div></div><div class="lcb431">';
+      var h='<div class="lcp431"><div class="lch431"><div style="font-size:16px;font-weight:800">Pendientes de hoy</div><div style="font-size:13px;color:#6b7280;margin-top:2px">Faltan '+L.faltan.length+' ('+F(pend)+' en cuotas) · Ya cobrado '+F(tot)+' en '+L.pagaron.length+'</div></div><div class="lcb431">';
       if(!L.faltan.length)h+='<div style="padding:16px 0;color:#6b7280">No falta nadie por cobrar hoy.</div>';
       L.faltan.forEach(function(it){
         h+='<div class="lc-f" data-id="'+it.c.id+'"><div class="n">'+it.pos+'</div><div class="m"><b>'+nomCt(it)+'</b><span>'+(it.sem?'Semanal':'Diario')+' · saldo '+F(it.c.saldo)+' · cuota '+F(it.c.cuotaSugerida||0)+'</span></div><input type="number" inputmode="decimal" placeholder="'+(it.c.cuotaSugerida||'')+'"><button>Cobrar</button></div>';
@@ -24282,10 +24282,19 @@ body:not([data-pant="clientes"]) .header{display:none!important}
   function menu(){
     var m=document.getElementById('cl-menu');if(!m||m.querySelector('[data-v431]'))return;
     function add(t,f){var b=document.createElement('button');b.setAttribute('data-v431','1');b.textContent=t;b.onclick=function(){try{clMenu(0);}catch(e){}f();};m.appendChild(b);}
-    add('Lista de cobro de hoy',function(){window.abrirListaCobro();});
     add('Papelera',function(){window.abrirPapelera();});
   }
   setInterval(menu,1500);
+  /* chip PENDIENTES junto a Todos / Diarios / Semanales / Hoy / Cartones parados */
+  function chipPend(){
+    try{
+      var bar=document.getElementById('filtro-tipo-bar');if(!bar)return;
+      var ch=document.getElementById('ft-pend-chip');
+      if(!ch){ch=document.createElement('button');ch.className='ftipo-chip';ch.id='ft-pend-chip';ch.style.cssText='font-size:8.5px!important;letter-spacing:-.3px;padding-left:1px!important;padding-right:1px!important;';ch.setAttribute('data-f','pendientes');ch.innerHTML='Pendientes<b id="ft-pend">0</b>';ch.onclick=function(){window.abrirListaCobro();};bar.appendChild(ch);}
+      var n=lista().faltan.length,b=document.getElementById('ft-pend');if(b&&b.textContent!==String(n))b.textContent=n;
+    }catch(e){}
+  }
+  setInterval(chipPend,1500);setTimeout(chipPend,800);
 })();
 </script>
 </body>
