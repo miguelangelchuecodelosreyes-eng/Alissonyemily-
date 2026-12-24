@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v435">
+<meta name="app-version" content="2026-12-10 v437">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6481,7 +6481,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v435';
+const APP_VERSION = '2026-12-10 v437';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -18916,7 +18916,7 @@ setTimeout(function(){ try{ _baseTipoRender(); }catch(e){} },1500);
     render();
   }
   window.negDesc=function(i){ var l=items(); if(!l[i]) return; var t=prompt('¿Qué es esta plata? (escribe la descripción)', l[i].d||''); if(t===null) return; l[i].d=t.trim(); guardar(l); };
-  window.negQuitar=function(i){ var l=items(); l.splice(i,1); guardar(l); if(typeof showToast==='function') showToast('Pago quitado'); };
+  window.negQuitar=function(i){ var l=items(); var _x=l[i]||{}; if(!confirm('¿Borrar este pago'+(_x.d?' («'+_x.d+'»)':'')+' de -$'+(_x.v||0)+'?')) return; l.splice(i,1); guardar(l); if(typeof showToast==='function') showToast('Pago quitado'); };
   window.negAgregar=function(){
     var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:80px 20px 20px';
     ov.innerHTML='<div style="background:#fff;border-radius:22px;padding:18px;width:100%;max-width:340px;font-family:Nunito,sans-serif"><div style="font-size:16px;font-weight:900;color:#b91c1c;margin-bottom:10px">− Pago a un cliente</div><div style="font-size:12px;font-weight:700;color:#6b7280">A quién y por qué</div><input id="neg-desc" type="text" placeholder="Ej: Ana Méndez · deuda" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #e5e7eb;border-radius:14px;font-size:15px;margin:4px 0 10px"><div style="font-size:12px;font-weight:700;color:#6b7280">Valor</div><input id="neg-val" type="number" inputmode="numeric" placeholder="0" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid #e5e7eb;border-radius:14px;font-size:15px;margin:4px 0 14px"><div style="display:flex;gap:10px"><button id="neg-no" type="button" style="flex:1;padding:12px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800;font-size:14px">Cancelar</button><button id="neg-ok" type="button" style="flex:2;padding:12px;border:none;border-radius:14px;background:#dc2626;color:#fff;font-weight:900;font-size:14px">Agregar a salidas</button></div></div>';
@@ -19769,7 +19769,7 @@ window.plenoNotifProbar=function(){
    l.map(function(x,i){ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-weight:800;color:#fcd9a0;font-size:14px"><span>👤 '+esc(x.n)+'</span><span style="display:flex;gap:8px;align-items:center"><b>'+f(x.v)+'</b><button type="button" onclick="deudaQuitar('+i+')" style="border:none;background:rgba(255,255,255,.1);color:#fcd9a0;border-radius:6px;width:24px;height:24px">✖</button></span></div>'; }).join('')+
    (l.length?'<div style="border-top:1px dashed rgba(245,158,11,.5);margin-top:4px;padding-top:6px;display:flex;justify-content:space-between;font-weight:900;color:#fbbf24"><span>Total debiendo</span><span>'+f(tot)+'</span></div>':'');
  }
- window.deudaQuitar=function(i){ var l=lst(KD()); l.splice(i,1); lsSet(KD(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
+ window.deudaQuitar=function(i){ var l=lst(KD()); var _x=l[i]||{}; if(!confirm('¿Borrar esta deuda'+(_x.d||_x.n?' («'+(_x.d||_x.n)+'»)':'')+' de $'+(_x.v||0)+'?')) return; l.splice(i,1); lsSet(KD(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
  window.deudaAgregar=function(){
   var cl=[]; try{ cl=getClientes().map(function(c){return c.nombre;}).filter(Boolean).sort(function(a,b){return a.localeCompare(b,'es');}); }catch(e){}
   var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
@@ -20006,7 +20006,7 @@ body.rd-pos #arr-prev{display:none!important}
    (tot?'<div style="font-size:11px;color:#c4b5fd;font-weight:700">Se resta de la base de mañana</div>':'');
   return tot;
  }
- window.admQuitar=function(i){ var l=lst(KA()); l.splice(i,1); lsSet(KA(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
+ window.admQuitar=function(i){ var l=lst(KA()); var _x=l[i]||{}; if(!confirm('¿Borrar este gasto administrativo'+(_x.d||_x.n?' («'+(_x.d||_x.n)+'»)':'')+' de $'+(_x.v||0)+'?')) return; l.splice(i,1); lsSet(KA(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
  window.admAgregar=function(){
   var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
   ov.innerHTML='<div style="background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:460px;font-family:Nunito,sans-serif"><div style="font-weight:900;font-size:17px;color:#7c3aed;margin-bottom:10px">🧾 Gasto administrativo</div><div style="font-size:12px;font-weight:800;color:#6b7280">¿En qué? (ej: Sueldo supervisor)</div><input id="ad-n" autocomplete="off" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:16px;font-weight:800;margin:4px 0 10px"><div style="font-size:12px;font-weight:800;color:#6b7280">¿Cuánto?</div><input id="ad-v" type="number" inputmode="numeric" placeholder="$ 0" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:20px;font-weight:900;color:#7c3aed;margin-top:4px"><div style="display:flex;gap:10px;margin-top:12px"><button id="ad-no" type="button" style="flex:1;padding:13px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800">Cancelar</button><button id="ad-ok" type="button" style="flex:2;padding:13px;border:none;border-radius:14px;background:#a855f7;color:#fff;font-weight:900">Agregar</button></div></div>';
@@ -23623,7 +23623,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
 #bc-ctl{position:absolute;right:10px;top:8px;display:flex;align-items:center;gap:6px;z-index:3}
 #bc-ctl i{font-style:normal;font-weight:900;font-size:20px;color:#ef4444;line-height:1}
 #bc-ctl button{border:none;background:#6b7280;color:#fff;font-weight:900;border-radius:9px;width:30px;height:30px;min-height:0;padding:0;font-size:18px;line-height:1}
-#bc-det{display:none;font-size:13px;font-weight:800;color:#f87171;margin-top:2px}
+#bc-det{display:none;font-size:22px;font-weight:900;color:#f87171;margin-top:2px}
 </style>
 <script id="v421-pagos-base-js">
 (function(){
@@ -23647,7 +23647,7 @@ body:not([data-pant="clientes"]) .header{display:none!important}
     try{
       if(!arma())return;
       var n=neg(),d=document.getElementById('bc-det'),b=parseFloat(document.getElementById('input-base').value)||0;
-      if(d){ if(n>0){d.style.display='block';d.textContent='Pagos −'+f(n)+' → queda '+(b-n<0?'-':'')+f(Math.abs(b-n));}else{d.style.display='none';d.textContent='';} }
+      if(d){ if(n>0){d.style.display='block';d.textContent=(b-n<0?'-':'')+f(Math.abs(b-n));}else{d.style.display='none';d.textContent='';} }
       if(n>0){
         [['total-entradas'],['r-entradas']].forEach(function(x){var e=document.getElementById(x[0]);if(e&&!e.dataset.v421){var v=parseFloat(String(e.textContent).replace(/[^0-9-]/g,''))||0;e.textContent=(v-n<0?'-':'')+f(Math.abs(v-n));}});
         [['total-salidas'],['r-salidas']].forEach(function(x){var e=document.getElementById(x[0]);if(e){var v=parseFloat(String(e.textContent).replace(/[^0-9-]/g,''))||0;e.textContent=f(Math.max(0,v-n));}});
