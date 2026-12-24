@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v439">
+<meta name="app-version" content="2026-12-10 v441">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v439';
+const APP_VERSION = '2026-12-10 v441';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23274,6 +23274,8 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
       var c=cs.find(function(x){return x.id===e.cid;}); if(!c||c.volado||c.parado||(c.saldo||0)<=0) return;
       if((c.pagos||[]).some(function(p){ return String(p.fecha||'').substring(0,10)>=e.fecha && (p.monto||0)>0; })) return;
       if(e.fecha>=hf) return;
+      if(String(c.fechaRenovacion||'').substring(0,10)>=e.fecha || String(c.fechaCreado||'').substring(0,10)>=e.fecha || (c.historialRenovaciones||[]).some(function(r){ return String(r.fecha||r.fechaCreado||'').substring(0,10)>=e.fecha; })) return;
+      if(c.diaSemana && e.dia && nrm(c.diaSemana)!==nrm(e.dia)) return;
       var o=por[c.id]; if(!o||e.fecha<o.fecha) por[c.id]={cid:c.id,nombre:c.nombre,fecha:e.fecha,dia:e.dia,cuota:c.cuotaSugerida||e.cuota||0,saldo:c.saldo||0};
     });
     return Object.keys(por).map(function(k){return por[k];}).sort(function(a,b){return a.fecha<b.fecha?-1:1;});
@@ -23285,7 +23287,7 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
     var L=pendLista(cs,hf);
     if(!L.length){ box.className=''; box.innerHTML=''; return; }
     var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; };
-    box.innerHTML='<div class="sp-t">PENDIENTES</div><div class="sp-l">'+L.map(function(e){ var n=dif(e.fecha,hf); return '<span data-cid="'+e.cid+'">'+nom(e.nombre)+' <b>'+fm(e.cuota)+'</b> · '+(e.dia||'')+' · '+n+(n===1?' día':' días')+'</span>'; }).join('')+'</div>';
+    box.innerHTML='<div class="sp-t">PENDIENTES</div><div class="sp-l">'+L.map(function(e){ return '<span data-cid="'+e.cid+'">'+nom(e.nombre)+' <b>'+fm(e.cuota)+'</b> · '+(e.dia||'')+'-'+(+e.fecha.slice(8))+'</span>'; }).join('')+'</div>';
     box.className='on';
     box.onclick=function(ev){ var t=ev.target.closest('[data-cid]'); if(!t) return; abrirPend(t.getAttribute('data-cid')); };
   }
@@ -23293,7 +23295,7 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
     var cs=getClientes()||[], hf=fechaHoy(); var e=pendLista(cs,hf).find(function(x){return String(x.cid)===String(cid);}); if(!e) return;
     var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; }, n=dif(e.fecha,hf);
     var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-    ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;font-family:Nunito,system-ui,sans-serif"><div style="font-weight:900;font-size:16px;color:#111">'+e.nombre+'</div><div style="font-size:13px;color:#555;margin:4px 0 14px">Semanal '+fm(e.cuota)+' · le tocó el '+(e.dia||e.fecha)+' · lleva '+n+(n===1?' día':' días')+' sin dar · saldo '+fm(e.saldo)+'</div><div style="display:flex;gap:8px"><button id="sp-q" style="flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;background:#111;color:#fff">Quitar de la lista</button><button id="sp-c" style="flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;background:#eee;color:#111">Cerrar</button></div><div style="font-size:11px;color:#777;margin-top:10px">Sale solo cuando da plata.</div></div>';
+    ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;font-family:Nunito,system-ui,sans-serif"><div style="font-weight:900;font-size:16px;color:#111">'+e.nombre+'</div><div style="font-size:13px;color:#555;margin:4px 0 14px">Semanal '+fm(e.cuota)+' · le tocó el '+(e.dia||'')+'-'+(+e.fecha.slice(8))+' y no ha dado · saldo '+fm(e.saldo)+'</div><div style="display:flex;gap:8px"><button id="sp-q" style="flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;background:#111;color:#fff">Quitar de la lista</button><button id="sp-c" style="flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;background:#eee;color:#111">Cerrar</button></div><div style="font-size:11px;color:#777;margin-top:10px">Sale solo cuando da plata.</div></div>';
     document.body.appendChild(ov);
     ov.querySelector('#sp-c').onclick=function(){ ov.remove(); };
     ov.addEventListener('click',function(x){ if(x.target===ov) ov.remove(); });
