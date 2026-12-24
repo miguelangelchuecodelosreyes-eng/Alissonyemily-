@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v441">
+<meta name="app-version" content="2026-12-10 v442">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v441';
+const APP_VERSION = '2026-12-10 v442';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -23287,9 +23287,10 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
     var L=pendLista(cs,hf);
     if(!L.length){ box.className=''; box.innerHTML=''; return; }
     var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; };
-    box.innerHTML='<div class="sp-t">PENDIENTES</div><div class="sp-l">'+L.map(function(e){ return '<span data-cid="'+e.cid+'">'+nom(e.nombre)+' <b>'+fm(e.cuota)+'</b> · '+(e.dia||'')+'-'+(+e.fecha.slice(8))+'</span>'; }).join('')+'</div>';
+    var _ab=false; try{ _ab=localStorage.getItem('ae_pend_abierto')==='1'; }catch(_){}
+    box.innerHTML='<div class="sp-t" data-tg="1" style="cursor:pointer">PENDIENTES ('+L.length+') &nbsp;'+(_ab?'−':'+')+'</div><div class="sp-l" style="'+(_ab?'':'display:none')+'">'+L.map(function(e){ return '<span data-cid="'+e.cid+'">'+nom(e.nombre)+' <b>'+fm(e.cuota)+'</b> · '+(e.dia||'')+'-'+(+e.fecha.slice(8))+'</span>'; }).join('')+'</div>';
     box.className='on';
-    box.onclick=function(ev){ var t=ev.target.closest('[data-cid]'); if(!t) return; abrirPend(t.getAttribute('data-cid')); };
+    box.onclick=function(ev){ if(ev.target.closest('[data-tg]')){ try{ localStorage.setItem('ae_pend_abierto',localStorage.getItem('ae_pend_abierto')==='1'?'0':'1'); }catch(_){} pintarPend(getClientes()||[],fechaHoy()); return; } var t=ev.target.closest('[data-cid]'); if(!t) return; abrirPend(t.getAttribute('data-cid')); };
   }
   function abrirPend(cid){
     var cs=getClientes()||[], hf=fechaHoy(); var e=pendLista(cs,hf).find(function(x){return String(x.cid)===String(cid);}); if(!e) return;
