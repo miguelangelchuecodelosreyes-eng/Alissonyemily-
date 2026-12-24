@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v437">
+<meta name="app-version" content="2026-12-10 v439">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -3338,6 +3338,7 @@ function _guardarEnHistorial(d){
   const idx = h.findIndex(x=>x.fecha===d.fecha);
   if(idx>=0) h[idx]=d; else h.unshift(d);
   lsSet('hist_v3', JSON.stringify(h));
+  try{ if(d.fecha<fechaHoy() && window._arrAplicar){ window._arrAplicar(fechaHoy()); window._arrPend=true; } }catch(e){}
 }
 function autoGuardarDia(d){
   if(!d || !d.fecha) return;
@@ -6481,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v437';
+const APP_VERSION = '2026-12-10 v439';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19721,6 +19722,7 @@ window.plenoNotifProbar=function(){
     if(prev.tipo==='neg'){ var l0=JSON.parse(lsGet('sup_neg_'+hoy)||'[]').filter(function(x){ return !x.arr; }); lsSet('sup_neg_'+hoy,JSON.stringify(l0)); manual.negativo=l0.reduce(function(a,x){ return a+(x.v||0); },0); }
     else { if(prev.v && manual.basec===prev.v) manual.basec=0; }
     if(prev.d && manual.dscd===prev.d) manual.dscd=0;
+    if(prev.tipo!=='neg' && manual.basec!=null) manual.base=(manual.basec||0)+(manual.basep||0)+(manual.dscd||0);
    }
    var calc=_arrCalc(e);
    lsSet('arr_'+hoy,JSON.stringify({sig:sig,tipo:calc.tipo,v:calc.v,d:calc.d||0}));
@@ -19737,6 +19739,9 @@ window.plenoNotifProbar=function(){
    lsSet('sup_manual_'+hoy,JSON.stringify(manual));
   }catch(err){}
  }
+ window._arrAplicar=aplicar;
+ var _sf=window.setFechaActiva;
+ if(typeof _sf==='function'&&!_sf._arr){ var _sw=function(x){ var r=_sf.apply(this,arguments); try{ if(window._arrPend && x===fechaHoy()){ window._arrPend=false; setTimeout(function(){ try{ if(getFechaActiva()===x) cargarDesdeSupervisor(); }catch(e){} },300); } }catch(e){} return r; }; _sw._arr=1; window.setFechaActiva=_sw; try{ setFechaActiva=_sw; }catch(e){} }
  var f=window.cargarDesdeSupervisor;
  if(typeof f==='function'&&!f._arr){
   var w=function(desdeHist){ var _h=getFechaActiva(); var _g=false; try{ _g=JSON.parse(lsGet('hist_v3')||'[]').some(function(x){return x&&x.fecha===_h;}); }catch(e){} if(!desdeHist||!_g){ try{ aplicar(_h); }catch(e){} } return f.apply(this,arguments); };
@@ -23253,6 +23258,7 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
 #sem-hoy-hdr b{color:#fde68a;font-weight:900}
 #sem-hoy-hdr span.pago{background:#16a34a;border-color:#bbf7d0}
 #sem-hoy-hdr span.pago b{color:#fff}
+#sem-pend-hdr{display:none;margin:8px 0 2px}#sem-pend-hdr.on{display:block}#sem-pend-hdr .sp-t{font:800 10px Nunito,system-ui,sans-serif;color:#fff;opacity:.85;letter-spacing:1px;margin-bottom:4px}#sem-pend-hdr .sp-l{display:flex;flex-wrap:wrap;gap:6px}#sem-pend-hdr span{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:4px 10px;font:800 12px Nunito,system-ui,sans-serif;color:#fff}#sem-pend-hdr b{color:#fde68a;font-weight:900}
 #sem-hoy-hdr .sem-res{flex-basis:100%;font:700 11px Nunito,system-ui,sans-serif;color:#fff;opacity:.92;background:none!important;border:0!important;padding:0 2px!important}
 </style>
 <script id="semanales-hoy-v387">
@@ -23260,6 +23266,44 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
   function nrm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
   var DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
   function nom(n){ var p=String(n||'').trim().split(/\s+/); return p.slice(0,2).join(' ').toLowerCase().replace(/(^|\s)\S/g,function(m){return m.toUpperCase();}); }
+  function dif(f1,f2){ return Math.round((new Date(f2+'T12:00:00')-new Date(f1+'T12:00:00'))/86400000); }
+  function pendLista(cs,hf){
+    var g=[]; try{ g=JSON.parse(localStorage.getItem('jrv_pend_sem')||'[]'); }catch(e){}
+    var por={};
+    g.forEach(function(e){
+      var c=cs.find(function(x){return x.id===e.cid;}); if(!c||c.volado||c.parado||(c.saldo||0)<=0) return;
+      if((c.pagos||[]).some(function(p){ return String(p.fecha||'').substring(0,10)>=e.fecha && (p.monto||0)>0; })) return;
+      if(e.fecha>=hf) return;
+      var o=por[c.id]; if(!o||e.fecha<o.fecha) por[c.id]={cid:c.id,nombre:c.nombre,fecha:e.fecha,dia:e.dia,cuota:c.cuotaSugerida||e.cuota||0,saldo:c.saldo||0};
+    });
+    return Object.keys(por).map(function(k){return por[k];}).sort(function(a,b){return a.fecha<b.fecha?-1:1;});
+  }
+  function pintarPend(cs,hf){
+    var f=document.getElementById('header-fecha'); if(!f) return;
+    var box=document.getElementById('sem-pend-hdr');
+    if(!box){ box=document.createElement('div'); box.id='sem-pend-hdr'; var ref=document.getElementById('sem-hoy-hdr')||(f.closest('.header-top')||f.parentNode); ref.parentNode.insertBefore(box,ref.nextSibling); }
+    var L=pendLista(cs,hf);
+    if(!L.length){ box.className=''; box.innerHTML=''; return; }
+    var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; };
+    box.innerHTML='<div class="sp-t">PENDIENTES</div><div class="sp-l">'+L.map(function(e){ var n=dif(e.fecha,hf); return '<span data-cid="'+e.cid+'">'+nom(e.nombre)+' <b>'+fm(e.cuota)+'</b> · '+(e.dia||'')+' · '+n+(n===1?' día':' días')+'</span>'; }).join('')+'</div>';
+    box.className='on';
+    box.onclick=function(ev){ var t=ev.target.closest('[data-cid]'); if(!t) return; abrirPend(t.getAttribute('data-cid')); };
+  }
+  function abrirPend(cid){
+    var cs=getClientes()||[], hf=fechaHoy(); var e=pendLista(cs,hf).find(function(x){return String(x.cid)===String(cid);}); if(!e) return;
+    var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; }, n=dif(e.fecha,hf);
+    var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;font-family:Nunito,system-ui,sans-serif"><div style="font-weight:900;font-size:16px;color:#111">'+e.nombre+'</div><div style="font-size:13px;color:#555;margin:4px 0 14px">Semanal '+fm(e.cuota)+' · le tocó el '+(e.dia||e.fecha)+' · lleva '+n+(n===1?' día':' días')+' sin dar · saldo '+fm(e.saldo)+'</div><div style="display:flex;gap:8px"><button id="sp-q" style="flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;background:#111;color:#fff">Quitar de la lista</button><button id="sp-c" style="flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;background:#eee;color:#111">Cerrar</button></div><div style="font-size:11px;color:#777;margin-top:10px">Sale solo cuando da plata.</div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#sp-c').onclick=function(){ ov.remove(); };
+    ov.addEventListener('click',function(x){ if(x.target===ov) ov.remove(); });
+    ov.querySelector('#sp-q').onclick=function(){
+      var g=[]; try{ g=JSON.parse(localStorage.getItem('jrv_pend_sem')||'[]'); }catch(_){}
+      g=g.filter(function(x){ return String(x.cid)!==String(cid); });
+      try{ localStorage.setItem('jrv_pend_sem',JSON.stringify(g)); }catch(_){}
+      ov.remove(); pintar();
+    };
+  }
   function pintar(){
     try{
       var f=document.getElementById('header-fecha'); if(!f) return;
@@ -23269,6 +23313,7 @@ body .header,body:not(.nv-on) .header{background:linear-gradient(135deg,#7c3aed 
       try{ cs=getClientes()||[]; }catch(e){}
       var hf=(typeof fechaHoy==='function')?fechaHoy():'';
       var pagoHoy=function(c){ return (c.pagos||[]).filter(function(p){return p.fecha===hf;}).reduce(function(a,p){return a+(p.monto||0);},0); };
+      pintarPend(cs,hf);
       var L=cs.filter(function(c){ return c&&c.tipo==='semanal'&&!c.volado&&!c.parado&&nrm(c.diaSemana)===hoy&&((c.saldo||0)>0||pagoHoy(c)>0); });
       if(!L.length){ box.className=''; box.innerHTML=''; return; }
       var fm=function(v){ return typeof fmt==='function'?fmt(v):'$'+v; }, np=0, tp=0;
