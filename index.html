@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v443">
+<meta name="app-version" content="2026-12-10 v444">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v443';
+const APP_VERSION = '2026-12-10 v444';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24344,6 +24344,30 @@ body:not([data-pant="clientes"]) .header{display:none!important}
     }catch(e){}
   }
   setInterval(chipPend,1500);setTimeout(chipPend,800);
+})();
+</script>
+<script id="menu-orden-v444">
+(function(){
+ var ORDEN=['buscar cliente','nuevo','notas','pdf ruta','backup','vista','subir fotos','papelera','copias autom','notificaci','ajustes'];
+ function nrm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim(); }
+ function notifOn(){ try{ return localStorage.getItem('pleno_notif')==='1' && window.Notification && Notification.permission==='granted'; }catch(e){ return false; } }
+ function sw(on){ return '<span style="display:inline-block;width:42px;height:24px;border-radius:12px;background:'+(on?'#16a34a':'#9ca3af')+';position:relative;flex:none"><span style="position:absolute;top:3px;'+(on?'right':'left')+':3px;width:18px;height:18px;border-radius:9px;background:#fff"></span></span>'; }
+ function pintaNotif(){ var b=document.getElementById('cl-notif-fila'); if(b) b.innerHTML='<span>Notificación</span>'+sw(notifOn()); }
+ function armar(){
+  var m=document.getElementById('cl-menu'); if(!m) return;
+  if(!document.getElementById('cl-notif-fila')){
+   var b=document.createElement('button'); b.id='cl-notif-fila'; b.type='button'; b.style.cssText='display:flex;justify-content:space-between;align-items:center;width:100%';
+   b.onclick=function(ev){ ev.stopPropagation(); try{ window.plenoNotifToggle(); }catch(e){} setTimeout(pintaNotif,300); setTimeout(pintaNotif,2500); setTimeout(pintaNotif,6000); };
+   m.appendChild(b);
+  }
+  pintaNotif();
+  var bs=[].slice.call(m.children).filter(function(x){ return x.tagName==='BUTTON'; });
+  function pos(x){ var t=nrm(x.textContent); for(var i=0;i<ORDEN.length;i++){ if(t.indexOf(ORDEN[i])===0||t.indexOf(ORDEN[i])>=0&&i>=0&&t.indexOf(ORDEN[i])<4) return i; } return 50; }
+  bs.map(function(x,i){ return {x:x,p:pos(x),i:i}; }).sort(function(a,b){ return a.p-b.p||a.i-b.i; }).forEach(function(o){ m.appendChild(o.x); });
+ }
+ var o=window.clMenu;
+ if(typeof o==='function'&&!o._ord){ var w=function(){ try{ armar(); }catch(e){} return o.apply(this,arguments); }; w._ord=1; window.clMenu=w; try{ clMenu=w; }catch(e){} }
+ setTimeout(function(){ try{ armar(); }catch(e){} },2500);
 })();
 </script>
 </body>
