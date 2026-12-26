@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v446">
+<meta name="app-version" content="2026-12-10 v447">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v446';
+const APP_VERSION = '2026-12-10 v447';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24396,6 +24396,124 @@ body:not([data-pant="clientes"]) .header{display:none!important}
  var o=window.clMenu;
  if(typeof o==='function'&&!o._ord){ var w=function(){ try{ armar(); }catch(e){} return o.apply(this,arguments); }; w._ord=1; window.clMenu=w; try{ clMenu=w; }catch(e){} }
  setTimeout(function(){ try{ armar(); }catch(e){} },2500);
+})();
+</script>
+<style id="perrito-v447">
+body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fab{width:25px!important;height:34px!important}
+body .ch-wrap{width:25px!important;height:34px!important;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)!important}
+body #pleno-fab .pfab-burbuja{width:25px!important;height:34px!important}
+body #pleno-fab .pfab-monto{font-size:9px!important;-webkit-text-stroke:2px #0b1236!important;top:-11px!important}
+#chispa-v447{position:fixed;left:0;top:0;width:40px;height:22px;z-index:8000;pointer-events:none;display:none;will-change:transform}
+#chispa-v447 svg{width:40px;height:22px;overflow:visible;display:block}
+.chispa-b{position:fixed;z-index:8004;pointer-events:none;background:#fff;color:#111;border-radius:9px;padding:3px 7px;font:800 10px Nunito,Arial,sans-serif;max-width:170px;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:chispaPop .25s ease-out}
+.chispa-b.d{background:#fde68a}
+@keyframes chispaPop{from{opacity:0;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
+</style>
+<script id="perrito-v447">
+(function(){
+ 'use strict';
+ var SVG='<svg viewBox="-85 -80 235 130" aria-hidden="true"><ellipse cx="30" cy="48" rx="68" ry="5" fill="rgba(0,0,0,.28)"/><defs><linearGradient id="chfur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b45f"/><stop offset=".6" stop-color="#d9983e"/><stop offset="1" stop-color="#c98a35"/></linearGradient><linearGradient id="chfurd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8782b"/><stop offset="1" stop-color="#9a6322"/></linearGradient><linearGradient id="chear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8651f"/><stop offset="1" stop-color="#7d4915"/></linearGradient><radialGradient id="chchest" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#f6dca0"/><stop offset="1" stop-color="#f6dca0" stop-opacity="0"/></radialGradient></defs><g class="d-dog"> <!-- patas lejanas --> <g class="d-l2" style="fill:url(#chfurd)"><path d="M-12 -2 L-2 -2 L-2 40 Q-2 46 -9 46 L-18 46 Q-22 46 -20 42 L-12 38Z" stroke="#5b3510" stroke-width="1.5"/></g> <g class="d-l4" style="fill:url(#chfurd)"><path d="M40 -2 L50 -2 L49 40 Q49 46 42 46 L33 46 Q29 46 31 42 L39 38Z" stroke="#5b3510" stroke-width="1.5"/></g> <!-- cola --> <g class="d-tail"><path d="M-44 -22 Q-78 -50 -64 -78 Q-56 -60 -34 -34Z" fill="#d9983e" stroke="#5b3510" stroke-width="1.5"/><path d="M-62 -70 Q-58 -60 -46 -44" fill="none" stroke="#f1c777" stroke-width="3" stroke-linecap="round"/></g> <!-- cuerpo --> <path d="M-48 -26 Q-52 14 -30 22 L34 22 Q58 18 60 -8 Q58 -34 30 -38 Q-10 -44 -48 -26Z" fill="url(#chfur)" stroke="#5b3510" stroke-width="1.8"/> <ellipse cx="50" cy="2" rx="20" ry="24" fill="url(#chchest)"/> <path d="M-30 -30 Q0 -40 30 -34" fill="none" stroke="#f1c777" stroke-width="3" stroke-linecap="round" opacity=".8"/> <!-- patas cercanas --> <g class="d-l1" style="fill:url(#chfur)"><path d="M-30 2 L-16 2 L-17 40 Q-17 47 -24 47 L-33 47 Q-37 47 -35 43 L-28 38Z" stroke="#5b3510" stroke-width="1.5"/></g> <g class="d-l3" style="fill:url(#chfur)"><path d="M26 2 L40 2 L38 40 Q38 47 31 47 L22 47 Q18 47 20 43 L28 38Z" stroke="#5b3510" stroke-width="1.5"/></g> <!-- cabeza --> <g class="d-head">  <path d="M44 -34 Q50 -22 54 -30 L70 -44 Q78 -52 92 -48 Q112 -44 120 -24 L136 -20 Q146 -18 144 -8 Q142 4 128 6 L100 8 Q80 8 68 -2Z" fill="url(#chfur)" stroke="#5b3510" stroke-width="1.8"/>  <path d="M104 -18 Q126 -22 138 -14 Q144 -10 140 -4 Q128 2 108 0Z" fill="#f3d595" opacity=".9"/>  <ellipse cx="142" cy="-14" rx="6.5" ry="5" fill="#2a1a12"/><ellipse cx="140.5" cy="-16" rx="2" ry="1.2" fill="#6b4a3a"/>  <path d="M120 -3 Q130 2 138 -2" fill="none" stroke="#3b2414" stroke-width="2" stroke-linecap="round"/>  <g class="d-tongue"><path d="M124 0 Q124 20 132 20 Q140 20 138 0Z" fill="#f2748f" stroke="#a3304c" stroke-width="1.5"/><path d="M131 2 V14" stroke="#c9506b" stroke-width="1.4"/></g>  <path d="M120 -3 Q130 4 138 -2 L138 -4 Q130 0 120 -5Z" fill="#3b2414"/>  <g class="d-eye"><ellipse cx="108" cy="-26" rx="5.6" ry="6.4" fill="#2a1a12"/><circle cx="110" cy="-28" r="2" fill="#fff"/><circle cx="106.5" cy="-23.5" r="1" fill="#fff" opacity=".7"/></g>  <path d="M98 -38 Q108 -42 116 -37" fill="none" stroke="#7d4915" stroke-width="2.2" stroke-linecap="round"/>  <g class="d-ear"><path d="M74 -42 Q52 -48 48 -20 Q46 4 62 12 Q76 4 80 -14Z" fill="url(#chear)" stroke="#4a2a0c" stroke-width="1.6"/><path d="M60 -30 Q56 -10 64 4" fill="none" stroke="#c98a35" stroke-width="2" opacity=".6"/></g> </g> <!-- collar --> <path d="M58 -22 Q66 -2 62 14" fill="none" stroke="#b91c1c" stroke-width="6" stroke-linecap="round"/> <g class="d-coin"><circle cx="64" cy="16" r="6.5" fill="#facc15" stroke="#a16207" stroke-width="1.6"/><path d="M61 16 H67 M64 13 V19" stroke="#a16207" stroke-width="1.3"/></g></g></svg>';
+ var S=.17;
+ var el=null, q=function(c){return el.querySelector('.d-'+c);};
+ var st={x:null,dir:1,walk:false,mode:'idle',next:Date.now()+9000,tgt:null,after:null,t0:Date.now(),paso:0};
+ function lg(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+ function apagado(){ return lg('ae_perrito')==='0'; }
+ function vis(id){ var f=document.getElementById(id); if(!f) return null; var cs=getComputedStyle(f); if(cs.display==='none'||cs.visibility==='hidden') return null; var r=f.getBoundingClientRect(); return r.width?r:null; }
+ function ocupado(){
+  try{
+   var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+   var app=document.getElementById('app'); if(app&&getComputedStyle(app).display==='none') return true;
+   var o=document.getElementById('vf-ov'); if(o&&o.classList.contains('on')) return true;
+   var ob=document.querySelector('.orb-panel.on,#orb-panel.on,.orb-sheet.on'); if(ob) return true;
+   var ps=[].slice.call(document.querySelectorAll('div')).some(function(d){ return d.id&&/^(pin|ov-|modal)/i.test(d.id)&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).position==='fixed'&&d.offsetWidth>200&&d.offsetHeight>200; });
+   if(ps) return true;
+  }catch(e){}
+  return false;
+ }
+ function crear(){
+  if(el) return;
+  el=document.createElement('div'); el.id='chispa-v447'; el.innerHTML=SVG; document.body.appendChild(el);
+ }
+ function suelo(){ var a=vis('pleno-fab'),b=vis('viernes-fab'); var l=[a,b].filter(Boolean); if(!l.length) return null; return Math.max.apply(null,l.map(function(r){return r.bottom;})); }
+ function pose(t,walk,tongue){
+  var w=t/1000*10, pause=!walk;
+  function leg(c,off){ var a=walk?Math.sin(w+off)*24:0; q(c).setAttribute('transform','rotate('+a+' -10 0)'); }
+  leg('l1',0);leg('l2',Math.PI);leg('l3',Math.PI);leg('l4',0);
+  var ts=t/1000;
+  q('tail').setAttribute('transform','rotate('+(Math.sin(ts*(pause?16:11))*(pause?26:16))+' -44 -22)');
+  q('ear').setAttribute('transform','rotate('+(Math.sin(ts*(walk?9:5))*(walk?9:6)+(Math.sin(ts*1.3)>.92?-16:0))+' 70 -36)');
+  var tl=(tongue||Math.sin(ts*1.7)>.8)?(.8+Math.sin(ts*14)*.2):0, tg=q('tongue');
+  tg.setAttribute('transform','translate(0,-3) scale(1,'+tl+')'); tg.style.display=tl>.05?'block':'none';
+  q('head').setAttribute('transform','rotate('+(walk?Math.sin(w*2)*1.5:Math.sin(ts*2)*2)+' 70 0)');
+  q('eye').setAttribute('transform','translate(0,-26) scale(1,'+((Math.sin(ts*2.3)>.97)?.15:1)+') translate(0,26)');
+  q('dog').setAttribute('transform','translate(0,'+(walk?Math.sin(w*2)*2:0)+')');
+ }
+ function bub(txt,cx,top,dorado,ms){
+  var b=document.createElement('div'); b.className='chispa-b'+(dorado?' d':''); b.textContent=txt; document.body.appendChild(b);
+  var w=b.offsetWidth,h=b.offsetHeight, vw=window.innerWidth;
+  b.style.left=Math.max(6,Math.min(vw-w-6,cx-w/2))+'px'; b.style.top=Math.max(6,top-h)+'px';
+  setTimeout(function(){ b.remove(); },ms||2600);
+ }
+ function datos(){
+  var hoy; try{ hoy=fechaHoy(); }catch(e){ hoy=''; }
+  var cs=[]; try{ cs=getClientes()||[]; }catch(e){}
+  var act=cs.filter(function(c){return c&&(c.saldo||0)>0;}), tot=0, n=0;
+  act.forEach(function(c){ var s=0; (c.pagos||[]).forEach(function(p){ if(String(p.fecha||'').slice(0,10)===hoy) s+=p.monto||0; }); if(s>0){ tot+=s; n++; } });
+  var F=function(v){ try{ return fmt(v); }catch(e){ return '$'+v; } };
+  var r=[ '¡Guau! Hoy van '+F(tot)+' cobrados', '¡Guau! Han pagado '+n+' de '+act.length ];
+  return r[Math.floor(Math.random()*r.length)];
+ }
+ function hablarCh(id,ms){ try{ var f=document.getElementById(id); var w=f&&f.querySelector('.ch-wrap'); if(w){ w.classList.add('hab'); setTimeout(function(){ w.classList.remove('hab'); },ms); } }catch(e){} }
+ function visita(quien){
+  var id=quien==='V'?'viernes-fab':'pleno-fab', r=vis(id); if(!r) return false;
+  var vw=window.innerWidth, izq=(r.left+r.width/2)>vw/2; // el personaje esta a la derecha -> el perro llega por su izquierda
+  var x=izq?(r.left-44):(r.right+4);
+  st.tgt=Math.max(4,Math.min(vw-44,x)); st.dirFin=izq?1:-1; st.mode='ir'; st.after=function(){ conversar(id,quien,r); };
+  return true;
+ }
+ function conversar(id,quien,r0){
+  st.mode='habla'; st.t0=Date.now(); st.dir=st.dirFin;
+  var f=document.getElementById(id); var r=f?f.getBoundingClientRect():r0; var cx=r.left+r.width/2, top=r.top-14;
+  var P=quien==='V'?['Chispa, ¿cuánto hemos cobrado?','Chispa, ¿cómo vamos hoy?']:['Chispa, ¿cuánto llevamos hoy?','Chispa, ¿cómo va la ruta?'];
+  bub(P[Math.floor(Math.random()*P.length)],cx,top,false,2300); hablarCh(id,1800);
+  setTimeout(function(){ if(st.mode!=='habla') return; var rr=el.getBoundingClientRect(); bub(datos(),rr.left+20,rr.top-4,true,2800); },2400);
+  setTimeout(function(){ if(st.mode!=='habla') return; var f2=document.getElementById(id); var r2=f2?f2.getBoundingClientRect():r; bub('¡Buen perrito!',r2.left+r2.width/2,r2.top-14,false,1800); hablarCh(id,1400); },5400);
+  setTimeout(function(){ st.mode='idle'; st.next=Date.now()+25000+Math.random()*35000; },7600);
+ }
+ function paseo(){
+  var vw=window.innerWidth, aDer=st.x<vw/2; st.tgt=aDer?vw-46:6; st.mode='ir'; st.after=function(){ st.mode='idle'; st.next=Date.now()+25000+Math.random()*35000; };
+ }
+ function decidir(){
+  if(ocupado()||apagado()) { st.next=Date.now()+8000; return; }
+  var r=Math.random();
+  if(r<.4) paseo();
+  else if(r<.7){ if(!visita('J')) paseo(); }
+  else { if(!visita('V')&&!visita('J')) paseo(); }
+ }
+ var last=Date.now();
+ function tick(){
+  try{
+   crear(); var now=Date.now(), dt=Math.min(100,now-last); last=now;
+   var g=suelo(), oc=ocupado()||apagado()||g===null;
+   if(oc&&st.mode==='idle'){ el.style.display='none'; return; }
+   if(oc){ /* en medio de algo: seguir */ }
+   if(st.x===null){ st.x=Math.max(10,window.innerWidth/2-20); }
+   el.style.display='block';
+   var walk=false, tongue=false;
+   if(st.mode==='ir'){
+     var d=st.tgt-st.x, v=55*dt/1000;
+     if(Math.abs(d)<=v){ st.x=st.tgt; st.mode='idle'; var fn=st.after; st.after=null; if(st.dirFin){ st.dir=st.dirFin; st.dirFin=0; } if(fn) fn(); }
+     else { st.x+=Math.sign(d)*v; st.dir=Math.sign(d); walk=true; }
+   } else if(st.mode==='habla'){ tongue=true; }
+   else if(st.mode==='idle'&&now>st.next) decidir();
+   pose(now,walk,tongue);
+   var y=g-23;
+   el.style.transform='translate('+st.x+'px,'+y+'px)';
+   el.firstChild.style.transform='scaleX('+(st.dir>0?1:-1)+')';
+  }catch(e){}
+ }
+ window._chispa={st:st,visita:visita,paseo:paseo};
+ setTimeout(function(){ crear(); setInterval(tick,60); },2500);
 })();
 </script>
 </body>
