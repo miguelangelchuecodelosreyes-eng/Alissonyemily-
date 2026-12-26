@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v447">
+<meta name="app-version" content="2026-12-10 v448">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v447';
+const APP_VERSION = '2026-12-10 v448';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24402,10 +24402,10 @@ body:not([data-pant="clientes"]) .header{display:none!important}
 body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fab{width:25px!important;height:34px!important}
 body .ch-wrap{width:25px!important;height:34px!important;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)!important}
 body #pleno-fab .pfab-burbuja{width:25px!important;height:34px!important}
-body #pleno-fab .pfab-monto{font-size:9px!important;-webkit-text-stroke:2px #0b1236!important;top:-11px!important}
+body #pleno-fab .pfab-monto{font-size:14px!important;-webkit-text-stroke:3px #0b1236!important;top:-17px!important;z-index:2}
 #chispa-v447{position:fixed;left:0;top:0;width:40px;height:22px;z-index:8000;pointer-events:none;display:none;will-change:transform}
 #chispa-v447 svg{width:40px;height:22px;overflow:visible;display:block}
-.chispa-b{position:fixed;z-index:8004;pointer-events:none;background:#fff;color:#111;border-radius:9px;padding:3px 7px;font:800 10px Nunito,Arial,sans-serif;max-width:170px;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:chispaPop .25s ease-out}
+.chispa-b{position:fixed;z-index:8004;pointer-events:none;background:#fff;color:#111;border-radius:9px;padding:3px 7px;font:800 12px Nunito,Arial,sans-serif;max-width:190px;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:chispaPop .25s ease-out}
 .chispa-b.d{background:#fde68a}
 @keyframes chispaPop{from{opacity:0;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
 </style>
@@ -24425,7 +24425,7 @@ body #pleno-fab .pfab-monto{font-size:9px!important;-webkit-text-stroke:2px #0b1
    var app=document.getElementById('app'); if(app&&getComputedStyle(app).display==='none') return true;
    var o=document.getElementById('vf-ov'); if(o&&o.classList.contains('on')) return true;
    var ob=document.querySelector('.orb-panel.on,#orb-panel.on,.orb-sheet.on'); if(ob) return true;
-   var ps=[].slice.call(document.querySelectorAll('div')).some(function(d){ return d.id&&/^(pin|ov-|modal)/i.test(d.id)&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).position==='fixed'&&d.offsetWidth>200&&d.offsetHeight>200; });
+   var ps=[].slice.call(document.querySelectorAll('div')).some(function(d){ if(!(d.id&&/^(pin|ov-|modal)/i.test(d.id))) return false; var c=getComputedStyle(d); return c.display!=='none'&&c.visibility!=='hidden'&&parseFloat(c.opacity)>.5&&c.pointerEvents!=='none'&&c.position==='fixed'&&d.offsetWidth>200&&d.offsetHeight>200; });
    if(ps) return true;
   }catch(e){}
   return false;
@@ -24512,7 +24512,7 @@ body #pleno-fab .pfab-monto{font-size:9px!important;-webkit-text-stroke:2px #0b1
    el.firstChild.style.transform='scaleX('+(st.dir>0?1:-1)+')';
   }catch(e){}
  }
- window._chispa={st:st,visita:visita,paseo:paseo};
+ window._chispa={st:st,visita:visita,paseo:paseo,ocupado:ocupado,suelo:suelo};
  setTimeout(function(){ crear(); setInterval(tick,60); },2500);
 })();
 </script>
