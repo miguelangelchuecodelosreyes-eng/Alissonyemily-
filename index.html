@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v448">
+<meta name="app-version" content="2026-12-10 v449">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v448';
+const APP_VERSION = '2026-12-10 v449';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24405,8 +24405,10 @@ body #pleno-fab .pfab-burbuja{width:25px!important;height:34px!important}
 body #pleno-fab .pfab-monto{font-size:14px!important;-webkit-text-stroke:3px #0b1236!important;top:-17px!important;z-index:2}
 #chispa-v447{position:fixed;left:0;top:0;width:40px;height:22px;z-index:8000;pointer-events:none;display:none;will-change:transform}
 #chispa-v447 svg{width:40px;height:22px;overflow:visible;display:block}
-.chispa-b{position:fixed;z-index:8004;pointer-events:none;background:#fff;color:#111;border-radius:9px;padding:3px 7px;font:800 12px Nunito,Arial,sans-serif;max-width:190px;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:chispaPop .25s ease-out}
-.chispa-b.d{background:#fde68a}
+.chispa-b{position:fixed;z-index:8004;pointer-events:none;background:none;color:#fff;padding:0;font:900 12px Nunito,Arial,sans-serif;max-width:190px;-webkit-text-stroke:3px #0b1236;paint-order:stroke fill;text-shadow:0 0 4px rgba(0,0,0,.6);animation:chispaPop .25s ease-out}
+.chispa-b.d{color:#fde047}
+body .jv-globo,body .vf-globo{background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;-webkit-text-stroke:3px #0b1236;paint-order:stroke fill;text-shadow:0 0 4px rgba(0,0,0,.6)!important;padding:0!important;backdrop-filter:none!important}
+body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fab{top:auto!important;bottom:var(--piso-b,70px)!important}
 @keyframes chispaPop{from{opacity:0;transform:translateY(4px) scale(.9)}to{opacity:1;transform:none}}
 </style>
 <script id="perrito-v447">
@@ -24434,7 +24436,11 @@ body #pleno-fab .pfab-monto{font-size:14px!important;-webkit-text-stroke:3px #0b
   if(el) return;
   el=document.createElement('div'); el.id='chispa-v447'; el.innerHTML=SVG; document.body.appendChild(el);
  }
- function suelo(){ var a=vis('pleno-fab'),b=vis('viernes-fab'); var l=[a,b].filter(Boolean); if(!l.length) return null; return Math.max.apply(null,l.map(function(r){return r.bottom;})); }
+ function piso(){ var n=document.getElementById('nav-v273'), h=window.innerHeight; try{ if(n&&getComputedStyle(n).display!=='none'){ var r=n.getBoundingClientRect(); if(r.height>0&&r.top>h*.5) return r.top; } }catch(e){} return h-8; }
+ function fijaPiso(){ try{ document.documentElement.style.setProperty('--piso-b',Math.max(0,Math.round(window.innerHeight-piso()-1))+'px'); }catch(e){} }
+ var _an=Element.prototype.animate;
+ Element.prototype.animate=function(kf,o){ try{ if((this.id==='pleno-fab'||this.id==='viernes-fab')&&Array.isArray(kf)){ kf=kf.map(function(k){ if(k&&typeof k.translate==='string'){ var m=k.translate.split(/\s+/), y=parseFloat(m[1]||'0'); if(!(y<=0)) y=0; if(y<-40) y=-40; return Object.assign({},k,{translate:m[0]+' '+y+'px'}); } return k; }); } }catch(e){} return _an.call(this,kf,o); };
+ function suelo(){ if(!vis('pleno-fab')&&!vis('viernes-fab')) return null; return piso(); }
  function pose(t,walk,tongue){
   var w=t/1000*10, pause=!walk;
   function leg(c,off){ var a=walk?Math.sin(w+off)*24:0; q(c).setAttribute('transform','rotate('+a+' -10 0)'); }
@@ -24493,7 +24499,7 @@ body #pleno-fab .pfab-monto{font-size:14px!important;-webkit-text-stroke:3px #0b
  var last=Date.now();
  function tick(){
   try{
-   crear(); var now=Date.now(), dt=Math.min(100,now-last); last=now;
+   crear(); fijaPiso(); var now=Date.now(), dt=Math.min(100,now-last); last=now;
    var g=suelo(), oc=ocupado()||apagado()||g===null;
    if(oc&&st.mode==='idle'){ el.style.display='none'; return; }
    if(oc){ /* en medio de algo: seguir */ }
@@ -24507,7 +24513,7 @@ body #pleno-fab .pfab-monto{font-size:14px!important;-webkit-text-stroke:3px #0b
    } else if(st.mode==='habla'){ tongue=true; }
    else if(st.mode==='idle'&&now>st.next) decidir();
    pose(now,walk,tongue);
-   var y=g-23;
+   fijaPiso(); var y=g-21.5;
    el.style.transform='translate('+st.x+'px,'+y+'px)';
    el.firstChild.style.transform='scaleX('+(st.dir>0?1:-1)+')';
   }catch(e){}
