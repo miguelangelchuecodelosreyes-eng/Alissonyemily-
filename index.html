@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v451">
+<meta name="app-version" content="2026-12-10 v452">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -3264,7 +3264,7 @@ function recalcularCuentas(){
 
   // Pleno
   const lp=document.getElementById('pleno-label'),np=document.getElementById('pleno-num');
-  if(!cancelados){lp.textContent='PLENO';lp.style.color='#94a3b8';np.textContent='—';np.style.color='white';}
+  if(!cancelados){lp.textContent='PLENO';lp.style.color='#94a3b8';np.textContent=fmt(pleno);np.style.color='white';}
   else{lp.textContent='🎯 PLENO';lp.style.color=pleno>=0?'#10b981':'#ef4444';np.textContent=pleno>=0?fmt(pleno):'-'+fmt(Math.abs(pleno));np.style.color=pleno>=0?'#10b981':'#ef4444';}
 
   // Desglose gastos en pantalla Cuentas
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v451';
+const APP_VERSION = '2026-12-10 v452';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -20017,11 +20017,12 @@ body.rd-pos #arr-prev{display:none!important}
  window.admQuitar=function(i){ var l=lst(KA()); var _x=l[i]||{}; if(!confirm('¿Borrar este gasto administrativo'+(_x.d||_x.n?' («'+(_x.d||_x.n)+'»)':'')+' de $'+(_x.v||0)+'?')) return; l.splice(i,1); lsSet(KA(),JSON.stringify(l)); try{ recalcularCuentas(); }catch(e){} };
  window.admAgregar=function(){
   var ov=document.createElement('div'); ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
-  ov.innerHTML='<div style="background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:460px;font-family:Nunito,sans-serif"><div style="font-weight:900;font-size:17px;color:#7c3aed;margin-bottom:10px">🧾 Gasto administrativo</div><div style="font-size:12px;font-weight:800;color:#6b7280">¿En qué? (ej: Sueldo supervisor)</div><input id="ad-n" autocomplete="off" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:16px;font-weight:800;margin:4px 0 10px"><div style="font-size:12px;font-weight:800;color:#6b7280">¿Cuánto?</div><input id="ad-v" type="number" inputmode="numeric" placeholder="$ 0" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:20px;font-weight:900;color:#7c3aed;margin-top:4px"><div style="display:flex;gap:10px;margin-top:12px"><button id="ad-no" type="button" style="flex:1;padding:13px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800">Cancelar</button><button id="ad-ok" type="button" style="flex:2;padding:13px;border:none;border-radius:14px;background:#a855f7;color:#fff;font-weight:900">Agregar</button></div></div>';
+  ov.innerHTML='<div style="background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:460px;font-family:Nunito,sans-serif"><div style="font-weight:900;font-size:17px;color:#7c3aed;margin-bottom:10px">🧾 Gasto administrativo</div><div style="font-size:12px;font-weight:800;color:#6b7280">¿En qué?</div><div id="ad-op" style="margin:6px 0 4px"><button type="button" class="ad-c" data-n="Devolución de base" style="display:inline-block;border:2px solid #e5e7eb;background:#fff;color:#374151;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:900;margin:0 6px 6px 0">Devolución de base</button><button type="button" class="ad-c" data-n="Sueldo" style="display:inline-block;border:2px solid #e5e7eb;background:#fff;color:#374151;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:900;margin:0 6px 6px 0">Sueldo</button><button type="button" class="ad-c" data-n="Gasto administrativo" style="display:inline-block;border:2px solid #e5e7eb;background:#fff;color:#374151;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:900;margin:0 6px 6px 0">Gasto administrativo</button><button type="button" class="ad-c" data-n="Otro" style="display:inline-block;border:2px solid #e5e7eb;background:#fff;color:#374151;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:900;margin:0 6px 6px 0">Otro</button></div><input id="ad-n" autocomplete="off" placeholder="Describe el gasto" style="display:none;width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:16px;font-weight:800;margin:0 0 10px"><div style="font-size:12px;font-weight:800;color:#6b7280">¿Cuánto?</div><input id="ad-v" type="number" inputmode="numeric" placeholder="$ 0" style="width:100%;border:2px solid #e5e7eb;border-radius:14px;padding:11px;font-size:20px;font-weight:900;color:#7c3aed;margin-top:4px"><div style="display:flex;gap:10px;margin-top:12px"><button id="ad-no" type="button" style="flex:1;padding:13px;border:none;border-radius:14px;background:#f3f4f6;font-weight:800">Cancelar</button><button id="ad-ok" type="button" style="flex:2;padding:13px;border:none;border-radius:14px;background:#a855f7;color:#fff;font-weight:900">Agregar</button></div></div>';
   document.body.appendChild(ov); var c=function(){ ov.remove(); };
   ov.querySelector('#ad-no').onclick=c; ov.addEventListener('click',function(e){ if(e.target===ov) c(); });
-  ov.querySelector('#ad-ok').onclick=function(){ var n=ov.querySelector('#ad-n').value.trim()||'Gasto administrativo', v=parseFloat(ov.querySelector('#ad-v').value)||0; if(v<=0){ try{ showToast('⚠️ Escribe cuánto'); }catch(e){} return; } var l=lst(KA()); l.push({n:n,v:v}); lsSet(KA(),JSON.stringify(l)); c(); try{ recalcularCuentas(); }catch(e){} };
-  setTimeout(function(){ ov.querySelector('#ad-n').focus(); },50);
+  var _sel='';
+  [].forEach.call(ov.querySelectorAll('.ad-c'),function(bt){ bt.onclick=function(){ _sel=bt.getAttribute('data-n'); [].forEach.call(ov.querySelectorAll('.ad-c'),function(x){ var on=x===bt; x.style.background=on?'#7c3aed':'#fff'; x.style.color=on?'#fff':'#374151'; x.style.borderColor=on?'#7c3aed':'#e5e7eb'; }); var inp=ov.querySelector('#ad-n'); if(_sel==='Otro'){ inp.style.display='block'; setTimeout(function(){ inp.focus(); },30); } else { inp.style.display='none'; } }; });
+  ov.querySelector('#ad-ok').onclick=function(){ if(!_sel){ try{ showToast('⚠️ Escoge en qué'); }catch(e){} return; } var n=(_sel==='Otro'?(ov.querySelector('#ad-n').value.trim()||'Otro'):_sel), v=parseFloat(ov.querySelector('#ad-v').value)||0; if(v<=0){ try{ showToast('⚠️ Escribe cuánto'); }catch(e){} return; } var l=lst(KA()); l.push({n:n,v:v}); lsSet(KA(),JSON.stringify(l)); c(); try{ recalcularCuentas(); }catch(e){} };
  };
  function pintar(){
   try{
