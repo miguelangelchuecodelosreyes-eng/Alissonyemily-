@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v455">
+<meta name="app-version" content="2026-12-10 v456">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v455';
+const APP_VERSION = '2026-12-10 v456';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -24697,6 +24697,52 @@ body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fa
  function envolver(n){ var f=window[n]; if(typeof f!=='function'||f._h454) return; var w=function(){ var r=f.apply(this,arguments); try{ setTimeout(pinta,0); }catch(e){} return r; }; w._h454=1; for(var k in f){ try{w[k]=f[k];}catch(e){} } window[n]=w; try{ (0,eval)(n+'=window.'+n); }catch(e){} }
  setTimeout(function(){ envolver('cargarDesdeSupervisor'); envolver('setFechaActiva'); pinta(); },2000);
  setInterval(pinta,1500);
+})();
+</script>
+<style id="salidas-v456">
+#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div.sal-oculta-v456.sal-oculta-v456.sal-oculta-v456{display:none!important}
+#pantalla-cuentas[data-cutab="s"] #cu-grid>div>div.sal-gasto-v456.sal-gasto-v456.sal-gasto-v456{grid-column:1/-1!important}
+#pap-lista-v456{display:none;padding:2px 4px 6px}
+#pap-lista-v456.on{display:block}
+#pap-lista-v456 .pl-f{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700}
+#pap-lista-v456 .pl-f b{font-weight:900}
+#pap-lista-v456 .pl-v{padding:9px 10px;color:rgba(255,255,255,.6);font-size:14px;font-weight:700}
+#pap-flecha-v456{margin-left:6px;font-size:12px;opacity:.8}
+</style>
+<script id="salidas-v456">
+(function(){
+ function hijoDe(id){ var e=document.getElementById(id); if(!e) return null; var col=document.querySelector('#cu-grid>div:nth-child(2)'); while(e&&e.parentNode!==col) e=e.parentNode; return e; }
+ function lista(){
+  var f=getFechaActiva(), out=[];
+  getClientes().forEach(function(c){
+   if((c.fechaCreado||'').substring(0,10)===f && !(c.renovaciones>0) && c.papeleriaCreacion>0) out.push({n:c.nombre,v:c.papeleriaCreacion});
+   (c.historialRenovaciones||[]).forEach(function(r){ if((r.fecha||'').substring(0,10)===f && r.papeleriaRenovacion>0) out.push({n:c.nombre,v:r.papeleriaRenovacion}); });
+  });
+  return out;
+ }
+ function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+ function pinta(){
+  try{
+   var n=hijoDe('input-neki'); if(n) n.classList.add('sal-oculta-v456');
+   var g=hijoDe('input-gasto'); if(g) g.classList.add('sal-gasto-v456');
+   var tot=document.getElementById('entradas-papeleria-total'); if(!tot) return;
+   var cont=hijoDe('entradas-papeleria-total'); if(!cont) return;
+   var li=document.getElementById('pap-lista-v456');
+   if(!li){
+    var viejo=document.getElementById('entradas-papeleria-lista'); if(viejo) viejo.style.display='none';
+    li=document.createElement('div'); li.id='pap-lista-v456'; cont.appendChild(li);
+    var fila=tot.parentNode; fila.style.cursor='pointer';
+    var fl=document.createElement('span'); fl.id='pap-flecha-v456'; fl.textContent='▸';
+    fila.firstElementChild.appendChild(fl);
+    fila.addEventListener('click',function(){ li.classList.toggle('on'); fl.textContent=li.classList.contains('on')?'▾':'▸'; pinta(); });
+   }
+   var l=lista();
+   li.innerHTML=l.length?l.map(function(x){ return '<div class="pl-f"><span>'+esc(x.n)+'</span><b>'+fmt(x.v)+'</b></div>'; }).join(''):'<div class="pl-v">Sin papelería</div>';
+  }catch(e){}
+ }
+ function envolver(nm){ var f=window[nm]; if(typeof f!=='function'||f._v456) return; var w=function(){ var r=f.apply(this,arguments); try{ pinta(); }catch(e){} return r; }; w._v456=1; window[nm]=w; try{ (0,eval)(nm+'=window.'+nm); }catch(e){} }
+ setTimeout(function(){ envolver('recalcularCuentas'); envolver('cargarDesdeSupervisor'); pinta(); },2500);
+ setInterval(pinta,2000);
 })();
 </script>
 </body>
