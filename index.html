@@ -51,7 +51,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Alisson & Emily</title>
-<meta name="app-version" content="2026-12-10 v452">
+<meta name="app-version" content="2026-12-10 v454">
 
 <!-- PWA Manifest -->
 <meta name="application-name" content="Alisson & Emily">
@@ -3290,7 +3290,7 @@ function recalcularCuentas(){
   // Descuadre
   const cd=document.getElementById('caja-descuadre'),ld=document.getElementById('descuadre-label'),nd=document.getElementById('descuadre-num');
   if(!entregado){cd.className='descuadre-caja neutro';ld.className='descuadre-label neutro';ld.textContent='DESCUADRE';nd.className='descuadre-num neutro';nd.textContent='—';}
-  else{const desc=window._jvCuentas.diferencia(res,entregado,0);if(desc===0){cd.className='descuadre-caja ok';ld.className='descuadre-label ok';ld.textContent='✅ CUADRA PERFECTO';nd.className='descuadre-num ok';nd.textContent='$0';}else if(desc>0){cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='FALTA ENTREGAR';nd.className='descuadre-num mal';nd.textContent=fmt(desc);}else{cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='➖ NEGATIVO';nd.className='descuadre-num mal';nd.textContent='−'+fmt(Math.abs(desc));}}
+  else{const desc=window._jvCuentas.diferencia(res,entregado,0);if(desc===0){cd.className='descuadre-caja ok';ld.className='descuadre-label ok';ld.textContent='✅ CUADRA PERFECTO';nd.className='descuadre-num ok';nd.textContent='$0';}else if(desc>0){cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='FALTANTE';nd.className='descuadre-num mal';nd.textContent=fmt(desc);}else{cd.className='descuadre-caja mal';ld.className='descuadre-label mal';ld.textContent='➖ NEGATIVO';nd.className='descuadre-num mal';nd.textContent='−'+fmt(Math.abs(desc));}}
 
   renderNuevosRenovacionesHoy();
 
@@ -3338,7 +3338,7 @@ function _guardarEnHistorial(d){
   const idx = h.findIndex(x=>x.fecha===d.fecha);
   if(idx>=0) h[idx]=d; else h.unshift(d);
   lsSet('hist_v3', JSON.stringify(h));
-  try{ if(d.fecha<fechaHoy() && window._arrAplicar){ window._arrAplicar(fechaHoy()); window._arrPend=true; } }catch(e){}
+  try{ if(d.fecha<fechaHoy() && window._arrAplicar){ window._arrAplicar(fechaHoy()); if(window._arrMarca) window._arrMarca(d.fecha); } }catch(e){}
 }
 function autoGuardarDia(d){
   if(!d || !d.fecha) return;
@@ -6482,7 +6482,7 @@ function cerrarDetalle(){
   } catch(e){}
 })();
 // ===== ACTUALIZACIÓN DE LA APP =====
-const APP_VERSION = '2026-12-10 v452';
+const APP_VERSION = '2026-12-10 v454';
 (function(){ // salida de emergencia: 5 toques seguidos en la fecha del encabezado muestran el panel manual
   let n=0,t0=0;
   document.addEventListener('click',function(e){
@@ -19716,7 +19716,7 @@ window.plenoNotifProbar=function(){
    var D=0; try{ D=JSON.parse(lsGet('sup_deuda_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){}
    var Adm=0; try{ Adm=JSON.parse(lsGet('sup_admin_'+e.fecha)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} var sig=e.fecha+'|'+res+'|'+(e.neki||0)+'|'+(e.entregado||0)+'|'+D+(Adm?'|'+Adm:'');
    var fl=lsGet('arr_'+hoy), prev=null;
-   var force=false; if(window._arrForceT && Date.now()-window._arrForceT<120000 && hoy===fechaHoy()){ force=true; window._arrForceT=0; }
+   var force=false; if(window._arrForceT && Date.now()-window._arrForceT<120000 && (hoy===fechaHoy()||hoy===window._arrForceFor)){ force=true; window._arrForceT=0; }
    if(fl){ try{ prev=JSON.parse(fl); }catch(_){ prev=null; } if(!prev){ return; } if(prev.sig===sig && !force) return; }
    var manual=JSON.parse(lsGet('sup_manual_'+hoy)||'{}');
    /* si ya se había puesto algo con otra cuenta, se quita primero */
@@ -19728,7 +19728,7 @@ window.plenoNotifProbar=function(){
    }
    var calc=_arrCalc(e);
    lsSet('arr_'+hoy,JSON.stringify({sig:sig,tipo:calc.tipo,v:calc.v,d:calc.d||0}));
-   if(!res && !D) return;
+   if(!res && !D){ lsSet('sup_manual_'+hoy,JSON.stringify(manual)); return; }
    if(calc.tipo==='neg'){
     var l=JSON.parse(lsGet('sup_neg_'+hoy)||'[]');
     l.unshift({d:'',v:calc.v,arr:1}); if(calc.d && !manual.dscd) manual.dscd=calc.d;
@@ -19742,9 +19742,47 @@ window.plenoNotifProbar=function(){
   }catch(err){}
  }
  window._arrAplicar=aplicar;
+
+ function sigDe(f){
+  try{
+   var e=JSON.parse(lsGet('hist_v3')||'[]').filter(function(x){return x&&x.fecha===f;})[0]; if(!e) return '';
+   var res=(e.resultado!=null)?e.resultado:((e.totalEntradas||0)-(e.totalSalidas||0));
+   var D=0,A=0; try{ D=JSON.parse(lsGet('sup_deuda_'+f)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){} try{ A=JSON.parse(lsGet('sup_admin_'+f)||'[]').reduce(function(a,x){return a+(x.v||0);},0); }catch(_){}
+   return res+'|'+(e.neki||0)+'|'+(e.entregado||0)+'|'+D+'|'+A;
+  }catch(x){ return ''; }
+ }
+ /* se llama cada vez que se guarda un dia anterior: si cambio algo que afecta lo de mañana, avisa */
+ window._arrMarca=function(f){
+  try{ var sg=sigDe(f), ant=lsGet('arrsig_'+f); lsSet('arrsig_'+f,sg); if(window._arrCasc) return; if(ant!=null&&ant!==sg){ window._arrPend=true; if(!window._arrEd||f<window._arrEd) window._arrEd=f; } }catch(e){}
+ };
+ /* rehace, dia por dia, lo que arrastra el dia editado hasta hoy */
+ function cascada(ed){
+  var hoy=fechaHoy(), act=null; try{ act=getFechaActiva(); }catch(e){}
+  var fs=[]; try{ fs=JSON.parse(lsGet('hist_v3')||'[]').map(function(x){return x&&x.fecha;}).filter(function(x){ return x&&(!ed||x>ed)&&x<hoy; }); }catch(e){}
+  fs=fs.filter(function(v,i,a){return a.indexOf(v)===i;}).sort();
+  window._arrCasc=true;
+  try{
+   fs.forEach(function(F){
+    window._arrForceT=Date.now(); window._arrForceFor=F;
+    setFechaActiva(F); try{ cargarDesdeSupervisor(); }catch(e){} try{ recalcularCuentas(); }catch(e){}
+    var d=window._datosHoy;
+    if(d&&d.fecha===F&&!(d.base||d.general||d.papeleria||d.prestamos||d.neki||d.negativo||d.gasto||d.entregado)){
+     try{ var h=JSON.parse(lsGet('hist_v3')||'[]').filter(function(x){return !(x&&x.fecha===F);}); lsSet('hist_v3',JSON.stringify(h)); }catch(e){}
+    }
+    lsSet('arrsig_'+F,sigDe(F));
+   });
+   window._arrForceT=Date.now(); window._arrForceFor=hoy;
+   setFechaActiva(hoy); try{ cargarDesdeSupervisor(); }catch(e){} try{ recalcularCuentas(); }catch(e){}
+   var d2=window._datosHoy; if(d2&&d2.fecha===hoy&&!(d2.base||d2.general||d2.papeleria||d2.prestamos||d2.neki||d2.negativo||d2.gasto||d2.entregado)){ try{ var h2=JSON.parse(lsGet('hist_v3')||'[]').filter(function(x){return !(x&&x.fecha===hoy);}); lsSet('hist_v3',JSON.stringify(h2)); }catch(e){} }
+  }catch(e){}
+  window._arrCasc=false; window._arrForceT=0;
+ }
+ window._arrCascada=cascada;
+ window._arrInit=function(){ try{ JSON.parse(lsGet('hist_v3')||'[]').forEach(function(e){ if(e&&e.fecha&&e.fecha<fechaHoy()&&lsGet('arrsig_'+e.fecha)==null) lsSet('arrsig_'+e.fecha,sigDe(e.fecha)); }); }catch(x){} };
+ setTimeout(window._arrInit,1500);
  var _gd=window.guardarDia; if(typeof _gd==='function'&&!_gd._arr){ var _gw=function(){ try{ window._arrForceT=(getFechaActiva()<fechaHoy())?Date.now():0; }catch(e){} return _gd.apply(this,arguments); }; _gw._arr=1; window.guardarDia=_gw; try{ guardarDia=_gw; }catch(e){} }
  var _sf=window.setFechaActiva;
- if(typeof _sf==='function'&&!_sf._arr){ var _sw=function(x){ var r=_sf.apply(this,arguments); try{ if(window._arrPend && x===fechaHoy()){ window._arrPend=false; setTimeout(function(){ try{ if(getFechaActiva()===x) cargarDesdeSupervisor(); }catch(e){} },300); } }catch(e){} return r; }; _sw._arr=1; window.setFechaActiva=_sw; try{ setFechaActiva=_sw; }catch(e){} }
+ if(typeof _sf==='function'&&!_sf._arr){ var _sw=function(x){ var r=_sf.apply(this,arguments); try{ if(window._arrPend && x===fechaHoy() && !window._arrCasc){ window._arrPend=false; var _ed=window._arrEd; window._arrEd=null; setTimeout(function(){ try{ cascada(_ed); }catch(e){} },300); } }catch(e){} return r; }; _sw._arr=1; window.setFechaActiva=_sw; try{ setFechaActiva=_sw; }catch(e){} }
  var f=window.cargarDesdeSupervisor;
  if(typeof f==='function'&&!f._arr){
   var w=function(desdeHist){ var _h=getFechaActiva(); var _g=false; try{ _g=JSON.parse(lsGet('hist_v3')||'[]').some(function(x){return x&&x.fecha===_h;}); }catch(e){} if(!desdeHist||!_g){ try{ aplicar(_h); }catch(e){} } return f.apply(this,arguments); };
@@ -19797,7 +19835,7 @@ window.plenoNotifProbar=function(){
    if(!(D>0)||!(d.resultado<0)) return;
    var desc=D-Math.abs(d.resultado), cd=$('caja-descuadre'), ld=$('descuadre-label'), nd=$('descuadre-num');
    if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
-   else if(desc>0){ cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='FALTA ENTREGAR'; nd.className='descuadre-num mal'; nd.textContent=f(desc); }
+   else if(desc>0){ cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='FALTANTE'; nd.className='descuadre-num mal'; nd.textContent=f(desc); }
    else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='➖ NEGATIVO'; nd.className='descuadre-num mal'; nd.textContent='−'+f(Math.abs(desc)); }
   }catch(e){}
  }
@@ -19860,7 +19898,7 @@ window.plenoNotifProbar=function(){
    var ld=$('descuadre-label'), nd=$('descuadre-num');
    if(!res&&!d.entregado&&!D){ cd.className='descuadre-caja neutro'; ld.className='descuadre-label neutro'; ld.textContent='DESCUADRE'; nd.className='descuadre-num neutro'; nd.textContent='—'; return; }
    if(desc===0){ cd.className='descuadre-caja ok'; ld.className='descuadre-label ok'; ld.textContent='✅ CUADRA PERFECTO'; nd.className='descuadre-num ok'; nd.textContent='$0'; }
-   else if(desc>0){ cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='⚖️ FALTA ENTREGAR'; nd.className='descuadre-num mal'; nd.textContent=f(desc); }
+   else if(desc>0){ cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='FALTANTE'; nd.className='descuadre-num mal'; nd.textContent=f(desc); }
    else { cd.className='descuadre-caja mal'; ld.className='descuadre-label mal'; ld.textContent='➖ NEGATIVO'; nd.className='descuadre-num mal'; nd.textContent='−'+f(Math.abs(desc)); }
   }catch(e){}
  }
@@ -20034,7 +20072,7 @@ body.rd-pos #arr-prev{display:none!important}
    var r=$('rd-neki'); if(r&&document.activeElement!==r){ var iv=($('input-neki')||{}).value||''; if(r.value!==iv) r.value=iv; }
    var A=pintarAdm();
    var pos=res>=0; document.body.classList.toggle('rd-pos',pos);
-   if(pos){ var b=Math.max(0,ne+en-A); base.style.display='flex'; base.innerHTML='<div><div style="font-size:11px;letter-spacing:2px;font-weight:900">💵 BASE MAÑANA</div><div style="font-size:11px;font-weight:700;opacity:.85">Neki '+f(ne)+' + oficina '+f(en)+(A?' − gasto admin '+f(A):'')+'</div></div><b style="font-size:30px;color:#fff">'+f(b)+'</b>'; }
+   if(pos){ var b=Math.max(0,ne+en-A); base.style.display='flex'; base.innerHTML='<div style="font-size:11px;letter-spacing:2px;font-weight:900">BASE</div><b style="font-size:30px;color:#fff">'+f(b)+'</b>'; }
    else base.style.display='none';
    Array.prototype.forEach.call(body.querySelectorAll('.acc-h'),function(h){ if(h.__cnt) h.__cnt(); });
   }catch(e){}
@@ -24595,6 +24633,46 @@ body #pleno-fab,body.nav-on #pleno-fab,body #viernes-fab,body.nav-on #viernes-fa
  }
  window._chispa={st:st,visita:visita,paseo:paseo,pelota:pelota,comida:comida,ocupado:ocupado,suelo:suelo};
  setTimeout(function(){ crear(); setInterval(tick,60); },2500);
+})();
+</script>
+<script id="hoy-btn-v454">
+(function(){
+ function esHoy(){ try{ return getFechaActiva()===fechaHoy(); }catch(e){ return true; } }
+ function pinta(){
+  var sp=document.getElementById('vista-fecha'); if(!sp) return;
+  var b=document.getElementById('btn-hoy-v454');
+  if(!b){ b=document.createElement('button'); b.id='btn-hoy-v454'; b.textContent='HOY';
+   b.style.cssText='margin-left:8px;border:0;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:900;letter-spacing:1px;background:#0b1236;color:#fff;cursor:pointer';
+   b.onclick=function(e){ e.stopPropagation(); irHoy(); };
+   sp.parentNode.insertBefore(b,sp.nextSibling); sp.parentNode.style.flexWrap='wrap'; }
+  b.style.display=esHoy()?'none':'inline-block';
+  if(!esHoy() && sp.textContent.indexOf('Editando')!==0) sp.textContent='Editando: '+sp.textContent;
+ }
+ function cerrar(){ var o=document.getElementById('hoy-dlg-v454'); if(o) o.remove(); }
+ function aHoy(){
+  cerrar();
+  try{ window._editandoDiaAnterior=false; setFechaActiva(fechaHoy()); }catch(e){}
+  try{ var i=document.getElementById('det-filtro-fecha'); if(i) i.value=fechaHoy(); }catch(e){}
+  try{ var p=document.getElementById('pres-filtro-fecha'); if(p) p.value=fechaHoy(); }catch(e){}
+  try{ cargarDesdeSupervisor(); }catch(e){} try{ recalcularCuentas(); }catch(e){} try{ renderClientes(); }catch(e){}
+  pinta(); try{ showToast('Estás en hoy'); }catch(e){}
+ }
+ function irHoy(){
+  if(esHoy()){ pinta(); return; }
+  cerrar();
+  var o=document.createElement('div'); o.id='hoy-dlg-v454';
+  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px';
+  var bs='border:0;border-radius:12px;padding:12px;font-size:14px;font-weight:800;width:100%;margin-top:8px;cursor:pointer;font-family:inherit';
+  o.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;max-width:320px;width:100%;text-align:center"><div style="font-size:16px;font-weight:900;color:#0b1236">¿Guardar el día que estás editando?</div><div style="font-size:13px;color:#555;margin-top:6px">'+fechaBonita(getFechaActiva())+'</div><button id="hd-g" style="'+bs+';background:#0b1236;color:#fff">Guardar y ir a hoy</button><button id="hd-n" style="'+bs+';background:#e5e7eb;color:#0b1236">Ir a hoy sin guardar</button><button id="hd-c" style="'+bs+';background:transparent;color:#666">Cancelar</button></div>';
+  document.body.appendChild(o);
+  document.getElementById('hd-c').onclick=cerrar;
+  document.getElementById('hd-n').onclick=aHoy;
+  document.getElementById('hd-g').onclick=function(){ cerrar(); try{ guardarDia(false); }catch(e){} setTimeout(function(){ if(!esHoy()) {} pinta(); },400); };
+ }
+ window._irHoy=irHoy;
+ function envolver(n){ var f=window[n]; if(typeof f!=='function'||f._h454) return; var w=function(){ var r=f.apply(this,arguments); try{ setTimeout(pinta,0); }catch(e){} return r; }; w._h454=1; for(var k in f){ try{w[k]=f[k];}catch(e){} } window[n]=w; try{ (0,eval)(n+'=window.'+n); }catch(e){} }
+ setTimeout(function(){ envolver('cargarDesdeSupervisor'); envolver('setFechaActiva'); pinta(); },2000);
+ setInterval(pinta,1500);
 })();
 </script>
 </body>
